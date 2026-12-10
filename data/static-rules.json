@@ -1,5 +1,5 @@
 {
-  "version": "2026.12.v2",
+  "version": "2026.12.v8",
   "currencies": [
     {
       "code": "JPY",
@@ -615,5 +615,262 @@
       }
     ],
     "chartNote": "以上為國泰航空 Asia Miles 2026年5月最新標準飛行獎勵單程所需里數（來回 ×2，稅項及附加費另計）。"
-  }
+  },
+  "milesBanks": [
+    {
+      "id": "dbs",
+      "name": "DBS 星展銀行",
+      "shortBadge": "DBS$",
+      "color": "#e11d48",
+      "summary": "Black World MC $48=1,000里 · 免手續費",
+      "unitName": "DBS$",
+      "defaultInput": 480,
+      "programs": [
+        "亞洲萬里通 Asia Miles",
+        "英航 Avios",
+        "新航 KrisFlyer",
+        "鳳凰知音"
+      ],
+      "cards": [
+        {
+          "id": "dbs_black_mc",
+          "name": "DBS Black World Mastercard®",
+          "unitName": "DBS$",
+          "unitsPer1000": 48,
+          "feeType": "free",
+          "feeNote": "豁免兌換手續費（每次最少 1,000 里）",
+          "earnRef": "本地 HK$6/里 · 海外 HK$4/里"
+        },
+        {
+          "id": "dbs_black_ae",
+          "name": "DBS Black American Express®",
+          "unitName": "DBS$",
+          "unitsPer1000": 72,
+          "feeType": "free",
+          "feeNote": "豁免兌換手續費",
+          "earnRef": "本地 HK$9/里 · 海外 HK$6/里"
+        },
+        {
+          "id": "dbs_other",
+          "name": "其他 DBS 信用卡 (Eminent / Live Fresh)",
+          "unitName": "DBS$",
+          "unitsPer1000": 72,
+          "feeType": "per5000",
+          "feeRate": 100,
+          "feeMin": 100,
+          "feeMax": 0,
+          "feeNote": "每換領 5,000 里（或其部分）收 HK$100",
+          "earnRef": "視乎卡種簽賬回贈"
+        },
+        {
+          "id": "dbs_compass",
+          "name": "DBS COMPASS VISA",
+          "unitName": "COMPASS$",
+          "unitsPer1000": 100,
+          "feeType": "per5000",
+          "feeRate": 100,
+          "feeMin": 100,
+          "feeMax": 0,
+          "feeNote": "每換領 5,000 里（或其部分）收 HK$100",
+          "earnRef": "COMPASS Dollar 兌換"
+        }
+      ]
+    },
+    {
+      "id": "hsbc",
+      "name": "HSBC 滙豐銀行",
+      "shortBadge": "獎賞錢 RC",
+      "color": "#dc2626",
+      "summary": "EveryMile $1 RC=20里 · 全部免手續費",
+      "unitName": "獎賞錢 (RC)",
+      "defaultInput": 500,
+      "programs": [
+        "亞洲萬里通 Asia Miles",
+        "英航 Avios",
+        "新航 KrisFlyer",
+        "長榮 / Aeroplan 等 19 個計劃"
+      ],
+      "cards": [
+        {
+          "id": "hsbc_everymile",
+          "name": "滙豐 EveryMile / Privé 信用卡",
+          "unitName": "獎賞錢 RC",
+          "unitsPer1000": 50,
+          "feeType": "free",
+          "feeNote": "豁免手續費（經 Reward+ App 即時兌換，最少 $40 RC = 800 里）",
+          "earnRef": "指定/海外低至 HK$2/里 · 本地 HK$5/里"
+        },
+        {
+          "id": "hsbc_other",
+          "name": "滙豐 Visa Signature / Red / 其他卡",
+          "unitName": "獎賞錢 RC",
+          "unitsPer1000": 100,
+          "feeType": "free",
+          "feeNote": "豁免手續費（經 Reward+ App 兌換，最少 $40 RC = 400 里）",
+          "earnRef": "$1 RC = 10 里（配合最紅自主獎賞更快）"
+        }
+      ]
+    },
+    {
+      "id": "sc",
+      "name": "渣打銀行 Standard Chartered",
+      "shortBadge": "國泰卡 / 360°分",
+      "color": "#059669",
+      "summary": "國泰卡 HK$3–$6=1里自動轉 · 0 手續費",
+      "unitName": "簽賬額 (HK$)",
+      "defaultInput": 40000,
+      "programs": [
+        "亞洲萬里通 Asia Miles（國泰卡每月自動免費存入）"
+      ],
+      "cards": [
+        {
+          "id": "sc_cx_dining",
+          "name": "渣打國泰 Mastercard（食肆 / 酒店 / 海外簽賬）",
+          "unitName": "簽賬 HK$",
+          "unitsPer1000": 4000,
+          "feeType": "free",
+          "feeNote": "免手續費！每月結單後自動轉入國泰 Asia Miles 戶口",
+          "earnRef": "食肆 / 酒店 / 海外 HK$4 = 1 里"
+        },
+        {
+          "id": "sc_cx_airline",
+          "name": "渣打國泰 Mastercard（國泰 / HK Express 簽賬）",
+          "unitName": "簽賬 HK$",
+          "unitsPer1000": 3000,
+          "feeType": "free",
+          "feeNote": "免手續費！優先私人理財版本低至 HK$2 = 1 里",
+          "earnRef": "國泰 / HK Express HK$3 = 1 里"
+        },
+        {
+          "id": "sc_cx_local",
+          "name": "渣打國泰 Mastercard（一般本地簽賬）",
+          "unitName": "簽賬 HK$",
+          "unitsPer1000": 6000,
+          "feeType": "free",
+          "feeNote": "免手續費！每月結單後自動轉入國泰戶口",
+          "earnRef": "其他合資格本地簽賬 HK$6 = 1 里"
+        },
+        {
+          "id": "sc_360",
+          "name": "渣打 360° 全面賞積分卡（一般積分兌換）",
+          "unitName": "360° 積分",
+          "unitsPer1000": 15000,
+          "feeType": "per5000",
+          "feeRate": 50,
+          "feeMin": 100,
+          "feeMax": 300,
+          "feeNote": "每 5,000 里收 HK$50（每次最低 HK$100，最高 HK$300）",
+          "earnRef": "15 積分 = 1 里"
+        }
+      ]
+    },
+    {
+      "id": "ae",
+      "name": "美國運通 American Express",
+      "shortBadge": "AE 積分 MR",
+      "color": "#2563eb",
+      "summary": "18,000分=1,000里 · Explorer 免手續費",
+      "unitName": "AE 積分",
+      "defaultInput": 180000,
+      "programs": [
+        "亞洲萬里通 Asia Miles",
+        "英航 Avios",
+        "新航 KrisFlyer",
+        "維珍 / 芬蘭 / 澳洲航空等"
+      ],
+      "cards": [
+        {
+          "id": "ae_explorer",
+          "name": "AE Explorer® 信用卡",
+          "unitName": "AE 積分",
+          "unitsPer1000": 18000,
+          "feeType": "free",
+          "feeNote": "豁免兌換手續費（最少換 18,000 分 = 1,000 里，每 9,000 分遞增）",
+          "earnRef": "外幣低至 HK$1.68/里 · 本地 HK$6/里"
+        },
+        {
+          "id": "ae_plat",
+          "name": "AE 白金卡 / 金卡 / 其他 MR 卡",
+          "unitName": "AE 積分",
+          "unitsPer1000": 18000,
+          "feeType": "flat",
+          "feeRate": 400,
+          "feeNote": "每次兌換劃一收 HK$400（建議儲多啲一次過換；Centurion 豁免）",
+          "earnRef": "18 AE 積分 = 1 里（白金卡外幣 3X）"
+        }
+      ]
+    },
+    {
+      "id": "boc",
+      "name": "中銀香港 BOCHK",
+      "shortBadge": "中銀積分",
+      "color": "#b91c1c",
+      "summary": "15,000分=1,000里 · Cheers 免手續費",
+      "unitName": "中銀積分",
+      "defaultInput": 150000,
+      "programs": [
+        "亞洲萬里通 Asia Miles"
+      ],
+      "cards": [
+        {
+          "id": "boc_cheers",
+          "name": "中銀 Cheers Card / Private Card",
+          "unitName": "中銀積分",
+          "unitsPer1000": 15000,
+          "feeType": "free",
+          "feeNote": "豁免兌換手續費（每次最少 7,500 分 = 500 里）",
+          "earnRef": "餐飲/旅遊低至 HK$1.5/里（需達簽賬門檻）"
+        },
+        {
+          "id": "boc_other",
+          "name": "其他中銀信用卡 (Chill / SOGO / 雙幣卡)",
+          "unitName": "中銀積分",
+          "unitsPer1000": 15000,
+          "feeType": "per5000",
+          "feeRate": 50,
+          "feeMin": 100,
+          "feeMax": 300,
+          "feeNote": "每 5,000 里收 HK$50（每次最低 HK$100，封頂 HK$300）",
+          "earnRef": "15 中銀積分 = 1 里"
+        }
+      ]
+    },
+    {
+      "id": "citi",
+      "name": "花旗銀行 Citi",
+      "shortBadge": "Citi 積分",
+      "color": "#0284c7",
+      "summary": "Prestige/PM 12,000分=1,000里 · 每次$200",
+      "unitName": "Citi 積分",
+      "defaultInput": 120000,
+      "programs": [
+        "亞洲萬里通 Asia Miles",
+        "英航 Avios",
+        "新航 KrisFlyer",
+        "長榮 / 維珍 / 卡塔爾等 10 間"
+      ],
+      "cards": [
+        {
+          "id": "citi_pm",
+          "name": "Citi Prestige / PremierMiles 信用卡",
+          "unitName": "Citi 積分",
+          "unitsPer1000": 12000,
+          "feeType": "flat",
+          "feeRate": 200,
+          "feeNote": "2026年3月起每次轉移劃一收 HK$200（最低 18,000 分 = 1,500 里起，以 18,000 分倍數遞增）",
+          "earnRef": "海外低至 HK$3–$4/里 · 本地 HK$6–$8/里"
+        },
+        {
+          "id": "citi_other",
+          "name": "Citi Rewards / Plus / 其他 Citi 卡",
+          "unitName": "Citi 積分",
+          "unitsPer1000": 15000,
+          "feeType": "flat",
+          "feeRate": 200,
+          "feeNote": "每次轉移劃一收 HK$200（最低 18,000 分 = 1,200 里起）",
+          "earnRef": "15 Citi 積分 = 1 里"
+        }
+      ]
+    }
+  ]
 }
