@@ -1,10 +1,19 @@
-name: R! Money Auto Market Update (Groq)
+name: R! Money Auto Market Update (Groq + NVIDIA NIM)
 
 on:
   schedule:
     # Hong Kong Time (UTC+8): 09:30, 13:30, 17:30 daily
     - cron: '30 1,5,9 * * *'
   workflow_dispatch:
+    inputs:
+      ai_mode:
+        description: 'AI 引擎模式（auto = Groq 主力 → NIM 後備；nvidia = 強制實測 NIM）'
+        required: false
+        default: 'auto'
+        type: choice
+        options:
+          - auto
+          - nvidia
 
 permissions:
   contents: write
@@ -21,9 +30,11 @@ jobs:
         with:
           node-version: '20'
 
-      - name: Fetch HK market data & parse via Groq
+      - name: Fetch HK market data & parse via Groq / NVIDIA NIM
         env:
           GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          NVIDIA_API_KEY: ${{ secrets.NVIDIA_API_KEY }}
+          FORCE_AI_PROVIDER: ${{ inputs.ai_mode || 'auto' }}
         run: node scripts/update-market.mjs
 
       - name: Commit updated data/market.json
@@ -34,6 +45,6 @@ jobs:
           if git diff --staged --quiet; then
             echo "No changes to commit."
           else
-            git commit -m "chore: auto update HK market data via Groq"
+            git commit -m "chore: auto update HK market data"
             git push
           fi
