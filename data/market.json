@@ -1,29 +1,29 @@
 {
-  "updatedAt": "2026-12-10 14:40 HKT",
-  "sourceMode": "baseline",
-  "sourceNote": "第一期預設參考數據（下一步接通 GitHub Actions + Groq 後每日自動更新）",
+  "updatedAt": "2026-12-10 15:41 HKT",
+  "sourceMode": "calibrated-fallback",
+  "sourceNote": "GitHub Actions + Groq 自動更新 (2026-12-10 15:41 HKT)",
   "aiStatus": {
     "provider": "Groq",
-    "model": "待設定 (llama-3.3-70b-versatile)",
-    "status": "standby",
-    "lastRun": "尚未執行自動排程",
+    "model": "llama-3.3-70b-versatile",
+    "status": "error",
+    "lastRun": "2026-12-10 15:41 HKT",
     "latencyMs": 0,
-    "summary": "暗門診斷面板已就緒，下一步接通 GitHub Actions 後會自動回報每次 Groq 整理結果。",
+    "summary": "成功 0/3 組資料源 · 總耗時 1.9s",
     "sources": [
       {
-        "name": "找換店牌價爬蟲",
-        "status": "standby",
-        "detail": "待下一步接通"
+        "name": "香港金行飾金爬蟲",
+        "status": "err",
+        "detail": "Groq llama-3.1-8b-instant HTTP 404: {\"error\":{\"message\":\"The"
       },
       {
         "name": "香港定期利率爬蟲",
-        "status": "standby",
-        "detail": "待下一步接通"
+        "status": "err",
+        "detail": "Groq llama-3.1-8b-instant HTTP 404: {\"error\":{\"message\":\"The"
       },
       {
-        "name": "香港金行飾金爬蟲",
-        "status": "standby",
-        "detail": "待下一步接通"
+        "name": "找換店牌價爬蟲",
+        "status": "err",
+        "detail": "Groq llama-3.1-8b-instant HTTP 404: {\"error\":{\"message\":\"The"
       }
     ]
   },
@@ -293,7 +293,7 @@
       "bank": "中銀香港 BOCHK",
       "currency": "HKD",
       "months": 3,
-      "rate": 3.0,
+      "rate": 3,
       "minAmount": "1萬新資金",
       "tag": "手機銀行"
     },
@@ -301,7 +301,7 @@
       "bank": "恒生銀行",
       "currency": "HKD",
       "months": 3,
-      "rate": 3.0,
+      "rate": 3,
       "minAmount": "1萬新資金",
       "tag": "特選客戶"
     },
@@ -317,7 +317,7 @@
       "bank": "滙豐 HSBC",
       "currency": "HKD",
       "months": 6,
-      "rate": 3.0,
+      "rate": 3,
       "minAmount": "1萬新資金",
       "tag": "尚玉/卓越"
     },
@@ -341,7 +341,7 @@
       "bank": "滙豐 HSBC",
       "currency": "USD",
       "months": 3,
-      "rate": 4.0,
+      "rate": 4,
       "minAmount": "US$2,000起",
       "tag": "新資金"
     },
