@@ -693,6 +693,14 @@ body.keypad-collapsed {
   font-weight: 700;
   cursor: pointer;
 }
+.calc-mini-btn.clear-all-btn {
+  padding: 0 11px;
+  font-size: 0.84rem;
+  font-weight: 800;
+  white-space: nowrap;
+  color: #fca5a5;
+  border-color: rgba(248, 113, 113, 0.35);
+}
 .calc-mini-btn.eq-mini {
   background: var(--accent);
   border-color: var(--accent);
@@ -761,7 +769,8 @@ body.keypad-collapsed {
   font-weight: 600;
 }
 .calc-key.del-key {
-  font-size: 1.15rem;
+  font-size: 0.96rem;
+  font-weight: 700;
 }
 
 /* Secret Console Modal */
