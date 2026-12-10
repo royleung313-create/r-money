@@ -117,7 +117,7 @@
           <h2>💱 多幣種即時換算</h2>
           <div class="board-head-actions">
             <button type="button" class="mini-btn" id="toggleExtraCurBtn">展開全部</button>
-            <button type="button" class="mini-btn accent-mini" id="openKeypadFromBoardBtn">⌨️ 計數機</button>
+            <button type="button" class="mini-btn accent-mini" id="openAddCurBoardBtn">＋ 加貨幣</button>
           </div>
         </div>
         <p class="note-line" id="boardHintLine">點擊任何貨幣即把目前數值轉去該幣種並重算全部（支援 + − × ÷）</p>
@@ -506,6 +506,49 @@
         <div class="secret-actions">
           <button type="button" class="primary-soft-btn" id="forceReloadBtn" style="margin-top:0">🔄 強制抓最新匯率＋數據</button>
           <button type="button" class="mini-btn danger-btn" id="clearCacheBtn">🗑️ 清除本機快取重設</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== ADD CUSTOM CURRENCY MODAL ==================== -->
+  <div class="modal-backdrop" id="addCurModal" aria-hidden="true">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <div>
+          <div class="modal-title">➕ 自訂新增貨幣</div>
+          <div class="small-muted">支援越南盾 VND 及全球 160+ 貨幣（自動記低）</div>
+        </div>
+        <button type="button" class="icon-btn" id="closeAddCurBtn" aria-label="關閉">✕</button>
+      </div>
+
+      <div class="secret-body">
+        <div class="field" style="margin-bottom: 10px;">
+          <input type="text" id="curSearchInput" class="search-input" placeholder="搜尋貨幣名稱或代碼（例如：越南、VND、馬來、澳門、瑞士）..." autocomplete="off" />
+        </div>
+
+        <div id="customAddedSection" class="secret-section" style="display:none;">
+          <div class="secret-sec-head">
+            <span>✅ 已加入的自訂貨幣（點擊可移除）</span>
+          </div>
+          <div class="cur-catalog-grid" id="customAddedList"></div>
+        </div>
+
+        <div class="secret-section">
+          <div class="secret-sec-head">
+            <span>🌏 熱門旅遊貨幣（一撳加入）</span>
+          </div>
+          <div class="cur-catalog-grid" id="curCatalogGrid"></div>
+        </div>
+
+        <div class="secret-section" style="margin-bottom: 0;">
+          <div class="secret-sec-head">
+            <span>🔤 其他冷門貨幣（輸入 3 位國際代碼）</span>
+          </div>
+          <div class="duration-input">
+            <input type="text" id="manualIsoInput" maxlength="3" placeholder="例如：NPR / LKR / KZT" style="text-transform:uppercase;" />
+            <button type="button" class="mini-btn accent-mini" id="addManualIsoBtn" style="padding: 0 14px;">加入</button>
+          </div>
         </div>
       </div>
     </div>

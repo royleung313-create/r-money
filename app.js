@@ -11,7 +11,8 @@ const STORAGE_KEYS = {
   theme: "rmoney_theme",
   currency: "rmoney_last_currency",
   city: "rmoney_last_city",
-  fxCache: "rmoney_fx_rates_cache"
+  fxCache: "rmoney_fx_rates_cache",
+  customCurrencies: "rmoney_custom_currencies"
 };
 
 const FALLBACK_RATES_FROM_HKD = {
@@ -26,7 +27,17 @@ const FALLBACK_RATES_FROM_HKD = {
   EUR: 0.117,
   AUD: 0.198,
   SGD: 0.171,
-  CAD: 0.181
+  CAD: 0.181,
+  VND: 3260,
+  MYR: 0.57,
+  MOP: 1.03,
+  PHP: 7.45,
+  IDR: 2040,
+  NZD: 0.218,
+  CHF: 0.113,
+  INR: 10.85,
+  AED: 0.472,
+  TRY: 4.45
 };
 
 const HKD_META = { code: "HKD", name: "港幣", symbol: "HK$", unit: 1 };
@@ -46,17 +57,107 @@ const FLAG_SVGS = {
   EUR: `<svg viewBox="0 0 30 22"><rect width="30" height="22" fill="#003399"/><g fill="#ffcc00" transform="translate(15,11)"><circle cy="-6.5" r="0.9"/><circle cx="3.3" cy="-5.6" r="0.9"/><circle cx="5.6" cy="-3.3" r="0.9"/><circle cx="6.5" r="0.9"/><circle cx="5.6" cy="3.3" r="0.9"/><circle cx="3.3" cy="5.6" r="0.9"/><circle cy="6.5" r="0.9"/><circle cx="-3.3" cy="5.6" r="0.9"/><circle cx="-5.6" cy="3.3" r="0.9"/><circle cx="-6.5" r="0.9"/><circle cx="-5.6" cy="-3.3" r="0.9"/><circle cx="-3.3" cy="-5.6" r="0.9"/></g></svg>`,
   AUD: `<svg viewBox="0 0 30 22"><rect width="30" height="22" fill="#00008b"/><rect width="13" height="10" fill="#012169"/><path d="M0 0 L13 10 M13 0 L0 10" stroke="#fff" stroke-width="2"/><path d="M6.5 0 V10 M0 5 H13" stroke="#fff" stroke-width="3"/><path d="M6.5 0 V10 M0 5 H13" stroke="#c8102e" stroke-width="1.6"/><g fill="#fff"><circle cx="22" cy="6" r="1.1"/><circle cx="25" cy="11" r="1"/><circle cx="21" cy="15" r="1.2"/><circle cx="18" cy="11" r="0.9"/><circle cx="7" cy="16" r="1.5"/></g></svg>`,
   SGD: `<svg viewBox="0 0 30 22"><rect width="30" height="11" fill="#ef3340"/><rect y="11" width="30" height="11" fill="#ffffff"/><circle cx="7.5" cy="5.5" r="3.4" fill="#fff"/><circle cx="8.8" cy="5.5" r="3.1" fill="#ef3340"/><g fill="#fff"><circle cx="11.5" cy="4.2" r="0.7"/><circle cx="13.2" cy="5.4" r="0.7"/><circle cx="12.5" cy="7.2" r="0.7"/><circle cx="10.5" cy="7.2" r="0.7"/><circle cx="9.9" cy="5.4" r="0.7"/></g></svg>`,
-  CAD: `<svg viewBox="0 0 30 22"><rect width="30" height="22" fill="#ff0000"/><rect x="7.5" width="15" height="22" fill="#ffffff"/><polygon points="15,4.5 16.5,8.5 19.5,7.8 18,11 20,12.5 16.2,13.2 15.8,17.2 14.2,17.2 13.8,13.2 10,12.5 12,11 10.5,7.8 13.5,8.5" fill="#ff0000"/></svg>`
+  CAD: `<svg viewBox="0 0 30 22"><rect width="30" height="22" fill="#ff0000"/><rect x="7.5" width="15" height="22" fill="#ffffff"/><polygon points="15,4.5 16.5,8.5 19.5,7.8 18,11 20,12.5 16.2,13.2 15.8,17.2 14.2,17.2 13.8,13.2 10,12.5 12,11 10.5,7.8 13.5,8.5" fill="#ff0000"/></svg>`,
+  VND: `<svg viewBox="0 0 30 22"><rect width="30" height="22" fill="#da251d"/><polygon points="15,4.8 16.6,9.6 21.6,9.6 17.5,12.5 19.1,17.3 15,14.3 10.9,17.3 12.5,12.5 8.4,9.6 13.4,9.6" fill="#ffff00"/></svg>`,
+  MYR: `<svg viewBox="0 0 30 22"><rect width="30" height="22" fill="#fff"/><g fill="#cc0001"><rect y="0" width="30" height="1.6"/><rect y="3.2" width="30" height="1.6"/><rect y="6.4" width="30" height="1.6"/><rect y="9.6" width="30" height="1.6"/><rect y="12.8" width="30" height="1.6"/><rect y="16" width="30" height="1.6"/><rect y="19.2" width="30" height="1.6"/></g><rect width="15" height="11.2" fill="#010066"/><circle cx="6.2" cy="5.6" r="3.2" fill="#ffcc00"/><circle cx="7.3" cy="5.6" r="2.7" fill="#010066"/><polygon points="10.8,3.2 11.4,4.8 13,4.8 11.7,5.8 12.2,7.3 10.8,6.4 9.4,7.3 9.9,5.8 8.6,4.8 10.2,4.8" fill="#ffcc00"/></svg>`,
+  MOP: `<svg viewBox="0 0 30 22"><rect width="30" height="22" fill="#00785e"/><g fill="#fff" transform="translate(15,12)"><ellipse rx="2" ry="4.5"/><ellipse rx="2" ry="4" transform="rotate(-35)"/><ellipse rx="2" ry="4" transform="rotate(35)"/><rect x="-6" y="4.5" width="12" height="1.1"/></g><polygon points="15,2.5 15.6,4.2 17.3,4.2 15.9,5.2 16.4,6.8 15,5.8 13.6,6.8 14.1,5.2 12.7,4.2 14.4,4.2" fill="#ffde00"/></svg>`,
+  PHP: `<svg viewBox="0 0 30 22"><rect width="30" height="11" fill="#0038a8"/><rect y="11" width="30" height="11" fill="#ce1126"/><polygon points="0,0 13,11 0,22" fill="#ffffff"/><circle cx="4.8" cy="11" r="2.3" fill="#fcd116"/></svg>`,
+  IDR: `<svg viewBox="0 0 30 22"><rect width="30" height="11" fill="#ce1126"/><rect y="11" width="30" height="11" fill="#ffffff"/></svg>`,
+  NZD: `<svg viewBox="0 0 30 22"><rect width="30" height="22" fill="#00247d"/><rect width="13" height="10" fill="#012169"/><path d="M0 0 L13 10 M13 0 L0 10" stroke="#fff" stroke-width="2"/><path d="M6.5 0 V10 M0 5 H13" stroke="#fff" stroke-width="3"/><path d="M6.5 0 V10 M0 5 H13" stroke="#cc142b" stroke-width="1.6"/><g fill="#cc142b" stroke="#fff" stroke-width="0.6"><circle cx="22" cy="5" r="1.2"/><circle cx="25" cy="10" r="1.1"/><circle cx="22" cy="16" r="1.3"/><circle cx="18.5" cy="10" r="1.1"/></g></svg>`,
+  CHF: `<svg viewBox="0 0 30 22"><rect width="30" height="22" fill="#d52b1e"/><rect x="13" y="4.5" width="4" height="13" fill="#ffffff"/><rect x="8.5" y="9" width="13" height="4" fill="#ffffff"/></svg>`,
+  INR: `<svg viewBox="0 0 30 22"><rect width="30" height="7.3" fill="#ff9933"/><rect y="7.3" width="30" height="7.4" fill="#ffffff"/><rect y="14.7" width="30" height="7.3" fill="#138808"/><circle cx="15" cy="11" r="2.6" fill="none" stroke="#000080" stroke-width="1.1"/></svg>`,
+  AED: `<svg viewBox="0 0 30 22"><rect width="30" height="7.3" fill="#00732f"/><rect y="7.3" width="30" height="7.4" fill="#ffffff"/><rect y="14.7" width="30" height="7.3" fill="#000000"/><rect width="7.5" height="22" fill="#ff0000"/></svg>`,
+  TRY: `<svg viewBox="0 0 30 22"><rect width="30" height="22" fill="#e30a17"/><circle cx="12.5" cy="11" r="5" fill="#ffffff"/><circle cx="13.8" cy="11" r="4" fill="#e30a17"/><polygon points="17.5,11 20.5,12 19.3,9.5 19.3,12.5 20.5,10" fill="#ffffff"/></svg>`
 };
 
+const EXTRA_CURRENCY_CATALOG = [
+  {
+    code: "VND", name: "越南盾", symbol: "₫", countryCodes: ["VN"], unit: 10000, defaultAmount: 500000,
+    cities: [
+      { name: "胡志明市", lat: 10.8231, lon: 106.6297 },
+      { name: "河內", lat: 21.0278, lon: 105.8342 },
+      { name: "峴港", lat: 16.0544, lon: 108.2022 }
+    ],
+    taxPresets: [
+      { label: "-8% 退稅參考", factor: 0.92, note: "越南旅客退稅參考" },
+      { label: "+10% 含稅", factor: 1.1, note: "餐廳/酒店加稅" }
+    ]
+  },
+  {
+    code: "MYR", name: "馬來西亞林吉特", symbol: "RM", countryCodes: ["MY"], unit: 100, defaultAmount: 200,
+    cities: [
+      { name: "吉隆坡", lat: 3.1390, lon: 101.6869 },
+      { name: "檳城", lat: 5.4141, lon: 100.3288 }
+    ],
+    taxPresets: [
+      { label: "+16% 稅及服務費", factor: 1.16, note: "10% 服務費 + 6% SST" }
+    ]
+  },
+  {
+    code: "MOP", name: "澳門幣", symbol: "MOP$", countryCodes: ["MO"], unit: 100, defaultAmount: 500,
+    cities: [{ name: "澳門", lat: 22.1987, lon: 113.5439 }],
+    taxPresets: [{ label: "+10% 服務費", factor: 1.1, note: "澳門餐廳加一" }]
+  },
+  {
+    code: "PHP", name: "菲律賓披索", symbol: "₱", countryCodes: ["PH"], unit: 100, defaultAmount: 2000,
+    cities: [
+      { name: "馬尼拉", lat: 14.5995, lon: 120.9842 },
+      { name: "宿霧", lat: 10.3157, lon: 123.8854 }
+    ],
+    taxPresets: [{ label: "+12% VAT", factor: 1.12, note: "菲律賓增值稅" }]
+  },
+  {
+    code: "IDR", name: "印尼盾", symbol: "Rp", countryCodes: ["ID"], unit: 10000, defaultAmount: 500000,
+    cities: [
+      { name: "峇里島", lat: -8.4095, lon: 115.1889 },
+      { name: "雅加達", lat: -6.2088, lon: 106.8456 }
+    ],
+    taxPresets: [{ label: "+15% 稅及加一", factor: 1.15, note: "峇里島餐廳稅費參考" }]
+  },
+  {
+    code: "NZD", name: "紐西蘭元", symbol: "NZ$", countryCodes: ["NZ"], unit: 1, defaultAmount: 100,
+    cities: [
+      { name: "奧克蘭", lat: -36.8485, lon: 174.7633 },
+      { name: "皇后鎮", lat: -45.0312, lon: 168.6626 }
+    ],
+    taxPresets: [{ label: "-13% 退稅參考", factor: 0.87, note: "15% GST 退稅參考" }]
+  },
+  {
+    code: "CHF", name: "瑞士法郎", symbol: "CHF", countryCodes: ["CH"], unit: 1, defaultAmount: 100,
+    cities: [
+      { name: "蘇黎世", lat: 47.3769, lon: 8.5417 },
+      { name: "日內瓦", lat: 46.2044, lon: 6.1432 }
+    ],
+    taxPresets: [{ label: "-6% 退稅參考", factor: 0.94, note: "瑞士 8.1% VAT 退稅參考" }]
+  },
+  {
+    code: "INR", name: "印度盧比", symbol: "₹", countryCodes: ["IN"], unit: 100, defaultAmount: 2000,
+    cities: [{ name: "新德里", lat: 28.6139, lon: 77.2090 }],
+    taxPresets: []
+  },
+  {
+    code: "AED", name: "阿聯酋迪拉姆", symbol: "AED", countryCodes: ["AE"], unit: 1, defaultAmount: 200,
+    cities: [{ name: "杜拜", lat: 25.2048, lon: 55.2708 }],
+    taxPresets: [{ label: "-4% 退稅參考", factor: 0.96, note: "杜拜 5% VAT 退稅參考" }]
+  },
+  {
+    code: "TRY", name: "土耳其里拉", symbol: "₺", countryCodes: ["TR"], unit: 100, defaultAmount: 1000,
+    cities: [{ name: "伊斯坦堡", lat: 41.0082, lon: 28.9784 }],
+    taxPresets: [{ label: "-10% 退稅參考", factor: 0.9, note: "土耳其旅客退稅參考" }]
+  }
+];
+
 const COUNTRY_TO_FLAG_CODE = {
-  TW: "TWD", KR: "KRW", JP: "JPY", AU: "AUD", GB: "GBP", US: "USD", HK: "HKD"
+  TW: "TWD", KR: "KRW", JP: "JPY", AU: "AUD", GB: "GBP", US: "USD", HK: "HKD", VN: "VND", MY: "MYR", MO: "MOP", PH: "PHP", ID: "IDR", NZ: "NZD", CH: "CHF", IN: "INR", AE: "AED", TR: "TRY"
 };
 
 function flagHTML(code, small = false) {
   const c = COUNTRY_TO_FLAG_CODE[code] || code;
-  const svg = FLAG_SVGS[c] || FLAG_SVGS.HKD;
-  return `<span class="${small ? "flag-svg-sm" : "flag-svg"}">${svg}</span>`;
+  const svg = FLAG_SVGS[c];
+  if (svg) {
+    return `<span class="${small ? "flag-svg-sm" : "flag-svg"}">${svg}</span>`;
+  }
+  return `<span class="flag-iso-badge${small ? " sm" : ""}">${c}</span>`;
 }
 
 const state = {
@@ -176,7 +277,7 @@ function hasOperator(expr) {
 
 function formatMoneyDisplay(val, code) {
   if (!isFinite(val)) return "0";
-  const decimals = (code === "JPY" || code === "KRW") ? (val < 10 ? 2 : 0) : 2;
+  const decimals = ["JPY", "KRW", "VND", "IDR"].includes(code) ? (val < 10 ? 2 : 0) : 2;
   return val.toLocaleString("en-US", {
     minimumFractionDigits: decimals === 0 ? 0 : 2,
     maximumFractionDigits: decimals
@@ -316,10 +417,7 @@ function initKeypad() {
     }
   });
 
-  bindFastNoZoomTap($("openKeypadFromBoardBtn"), () => {
-    state.keypadCollapsed = false;
-    updateKeypadVisibility();
-  });
+
 
   // Physical keyboard support (for desktop convenience)
   document.addEventListener("keydown", (e) => {
@@ -411,6 +509,7 @@ async function loadAppData(bypassCache = false) {
   ]);
   state.rules = await rulesRes.json();
   state.market = await marketRes.json();
+  mergeSavedCustomCurrencies();
 
   if (!bypassCache) {
     try {
@@ -470,6 +569,12 @@ function initFXTab() {
     btn.addEventListener("click", () => selectHomeCurrency(cur.code));
     chipsWrap.appendChild(btn);
   });
+  const addChip = document.createElement("button");
+  addChip.type = "button";
+  addChip.className = "cur-chip add-cur-chip";
+  addChip.innerHTML = `<span>＋ 加貨幣</span>`;
+  addChip.addEventListener("click", openAddCurModal);
+  chipsWrap.appendChild(addChip);
 
   $("swapDualOrderBtn").addEventListener("click", () => {
     state.dualHkdFirst = !state.dualHkdFirst;
@@ -825,7 +930,9 @@ function renderMultiCurrencyBoard() {
   const wrap = $("multiCurrencyList");
   wrap.innerHTML = "";
   const allCodes = ["HKD", ...state.rules.currencies.map((c) => c.code)];
-  const codes = state.boardShowAll ? allCodes : CORE_BOARD_CODES;
+  const customCodes = state.rules.currencies.filter((c) => c.isCustom).map((c) => c.code);
+  const corePlusCustom = [...new Set([...CORE_BOARD_CODES, ...customCodes])];
+  const codes = state.boardShowAll ? allCodes : corePlusCustom;
   const activeVal = evaluateExpression(state.boardExpr);
   const exprHasOp = hasOperator(state.boardExpr);
 
@@ -889,7 +996,7 @@ function renderMoneyChangers() {
     tr.innerHTML = `
       <td>
         <strong>${r.shop}</strong>${idx === 0 ? '<span class="best-tag">最抵唱</span>' : ''}
-        <div class="small-muted">${r.area}</div>
+        <div class="small-muted">${r.area}${r.updated ? `<span class="shop-time-tag">· ${r.updated}</span>` : ""}</div>
       </td>
       <td><strong>${r.sellHKD.toFixed(decimals)}</strong></td>
       <td class="small-muted">${r.buyHKD.toFixed(decimals)}</td>
@@ -1321,6 +1428,235 @@ async function runLiveDiagnostics() {
   $("pingMarket").className = "diag-val " + (mRes.ok ? "diag-ok" : "diag-err");
 }
 
+
+// ==================== CUSTOM CURRENCIES (e.g. VND 越南盾) ====================
+function getSavedCustomList() {
+  try {
+    const arr = JSON.parse(localStorage.getItem(STORAGE_KEYS.customCurrencies) || "[]");
+    return Array.isArray(arr) ? arr : [];
+  } catch (_) {
+    return [];
+  }
+}
+
+function saveCustomList(arr) {
+  localStorage.setItem(STORAGE_KEYS.customCurrencies, JSON.stringify(arr));
+}
+
+function buildCustomCurrencyObj(code, customName = "") {
+  const upper = String(code || "").trim().toUpperCase();
+  const preset = EXTRA_CURRENCY_CATALOG.find((c) => c.code === upper);
+  if (preset) {
+    return { ...preset, isCustom: true };
+  }
+  return {
+    code: upper,
+    name: customName || upper,
+    symbol: upper,
+    countryCodes: [],
+    unit: 1,
+    defaultAmount: 100,
+    cities: [{ name: "香港 (參考)", lat: 22.3193, lon: 114.1694 }],
+    taxPresets: [],
+    isCustom: true
+  };
+}
+
+function mergeSavedCustomCurrencies() {
+  const saved = getSavedCustomList();
+  for (const item of saved) {
+    const code = typeof item === "string" ? item : item.code;
+    const name = typeof item === "string" ? "" : item.name;
+    if (!code) continue;
+    if (!state.rules.currencies.some((c) => c.code === code)) {
+      state.rules.currencies.push(buildCustomCurrencyObj(code, name));
+    }
+  }
+}
+
+function addCustomCurrency(code, customName = "") {
+  const upper = String(code || "").trim().toUpperCase();
+  if (!/^[A-Z]{3}$/.test(upper) || upper === "HKD") {
+    alert("請輸入有效的 3 位貨幣代碼（例如 VND、MYR、MOP）");
+    return;
+  }
+  if (!state.rules.currencies.some((c) => c.code === upper)) {
+    const obj = buildCustomCurrencyObj(upper, customName);
+    state.rules.currencies.push(obj);
+    const saved = getSavedCustomList();
+    if (!saved.some((x) => (typeof x === "string" ? x : x.code) === upper)) {
+      saved.push({ code: upper, name: obj.name });
+      saveCustomList(saved);
+    }
+  }
+  refreshCurrencyUI();
+  renderAddCurModalContent();
+}
+
+function removeCustomCurrency(code) {
+  const upper = String(code || "").toUpperCase();
+  state.rules.currencies = state.rules.currencies.filter((c) => !(c.isCustom && c.code === upper));
+  const saved = getSavedCustomList().filter((x) => (typeof x === "string" ? x : x.code) !== upper);
+  saveCustomList(saved);
+
+  if (state.selectedCurrency === upper) {
+    state.selectedCurrency = "JPY";
+    localStorage.setItem(STORAGE_KEYS.currency, "JPY");
+  }
+  if (state.boardActiveCode === upper) {
+    state.boardActiveCode = "JPY";
+  }
+  refreshCurrencyUI();
+  renderAddCurModalContent();
+}
+
+function refreshCurrencyUI() {
+  // Re-render Tab 1 chips
+  const chipsWrap = $("currencyChips");
+  if (chipsWrap) {
+    chipsWrap.innerHTML = "";
+    state.rules.currencies.forEach((cur) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "cur-chip" + (cur.code === state.selectedCurrency ? " active" : "");
+      btn.dataset.code = cur.code;
+      btn.innerHTML = `${flagHTML(cur.code, true)}<span>${cur.code}</span>`;
+      btn.addEventListener("click", () => selectHomeCurrency(cur.code));
+      chipsWrap.appendChild(btn);
+    });
+    const addChip = document.createElement("button");
+    addChip.type = "button";
+    addChip.className = "cur-chip add-cur-chip";
+    addChip.innerHTML = `<span>＋ 加貨幣</span>`;
+    addChip.addEventListener("click", openAddCurModal);
+    chipsWrap.appendChild(addChip);
+  }
+
+  // Re-render Tab 2 board + compare dropdown
+  renderMultiCurrencyBoard();
+  const compSel = $("compareCurrency");
+  if (compSel) {
+    const prevVal = compSel.value;
+    compSel.innerHTML = "";
+    state.rules.currencies.forEach((cur) => {
+      const opt = document.createElement("option");
+      opt.value = cur.code;
+      opt.textContent = `${cur.name} (${cur.code})`;
+      compSel.appendChild(opt);
+    });
+    compSel.value = state.rules.currencies.some((c) => c.code === prevVal) ? prevVal : state.selectedCurrency;
+    updatePaymentComparison();
+  }
+}
+
+function initAddCurrencyModal() {
+  const boardBtn = $("openAddCurBoardBtn");
+  if (boardBtn) boardBtn.addEventListener("click", openAddCurModal);
+
+  $("closeAddCurBtn").addEventListener("click", closeAddCurModal);
+  $("addCurModal").addEventListener("click", (e) => {
+    if (e.target === $("addCurModal")) closeAddCurModal();
+  });
+
+  $("curSearchInput").addEventListener("input", renderAddCurModalContent);
+
+  $("addManualIsoBtn").addEventListener("click", () => {
+    const iso = ($("manualIsoInput").value || "").trim().toUpperCase();
+    if (!/^[A-Z]{3}$/.test(iso)) {
+      alert("請輸入 3 位英文字母貨幣代碼，例如 VND、NPR、LKR");
+      return;
+    }
+    if (state.ratesFromHKD && !state.ratesFromHKD[iso] && iso !== "HKD") {
+      alert(`暫時找不到「${iso}」的匯率數據，請檢查代碼是否正確。`);
+      return;
+    }
+    addCustomCurrency(iso, iso);
+    $("manualIsoInput").value = "";
+    selectHomeCurrency(iso);
+    closeAddCurModal();
+  });
+}
+
+function openAddCurModal() {
+  $("curSearchInput").value = "";
+  renderAddCurModalContent();
+  $("addCurModal").classList.add("open");
+  $("addCurModal").setAttribute("aria-hidden", "false");
+}
+
+function closeAddCurModal() {
+  $("addCurModal").classList.remove("open");
+  $("addCurModal").setAttribute("aria-hidden", "true");
+}
+
+function renderAddCurModalContent() {
+  const q = ($("curSearchInput").value || "").trim().toUpperCase();
+  const existingCodes = new Set(state.rules.currencies.map((c) => c.code));
+
+  // 1. User-added custom currencies section
+  const customList = state.rules.currencies.filter((c) => c.isCustom);
+  const customSec = $("customAddedSection");
+  const customWrap = $("customAddedList");
+  if (customList.length > 0) {
+    customSec.style.display = "block";
+    customWrap.innerHTML = "";
+    customList.forEach((c) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "cur-catalog-item added";
+      btn.innerHTML = `
+        <div class="cur-catalog-left">
+          ${flagHTML(c.code, true)}
+          <div>
+            <div class="cur-catalog-name">${c.name}</div>
+            <div class="cur-catalog-code">${c.code}</div>
+          </div>
+        </div>
+        <span class="cur-catalog-badge" style="color:#ef4444;">移除</span>
+      `;
+      btn.addEventListener("click", () => removeCustomCurrency(c.code));
+      customWrap.appendChild(btn);
+    });
+  } else {
+    customSec.style.display = "none";
+  }
+
+  // 2. Catalog grid
+  const grid = $("curCatalogGrid");
+  grid.innerHTML = "";
+  const filtered = EXTRA_CURRENCY_CATALOG.filter(
+    (c) => !q || c.code.includes(q) || c.name.toUpperCase().includes(q)
+  );
+
+  filtered.forEach((c) => {
+    const isAdded = existingCodes.has(c.code);
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "cur-catalog-item" + (isAdded ? " added" : "");
+    btn.innerHTML = `
+      <div class="cur-catalog-left">
+        ${flagHTML(c.code, true)}
+        <div>
+          <div class="cur-catalog-name">${c.name}</div>
+          <div class="cur-catalog-code">${c.code}</div>
+        </div>
+      </div>
+      <span class="cur-catalog-badge">${isAdded ? "已加入" : "＋加入"}</span>
+    `;
+    btn.addEventListener("click", () => {
+      if (isAdded) {
+        selectHomeCurrency(c.code);
+        closeAddCurModal();
+      } else {
+        addCustomCurrency(c.code, c.name);
+        selectHomeCurrency(c.code);
+        closeAddCurModal();
+      }
+    });
+    grid.appendChild(btn);
+  });
+}
+
 // ==================== BOOTSTRAP ====================
 function renderAllModules() {
   initFXTab();
@@ -1336,6 +1672,7 @@ document.addEventListener("DOMContentLoaded", () => {
   initTabs();
   initKeypad();
   initSecretConsole();
+  initAddCurrencyModal();
   $("refreshBtn").addEventListener("click", fetchLiveFX);
   loadAppData();
 });

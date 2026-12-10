@@ -1143,3 +1143,103 @@ body.keypad-collapsed {
 @media (max-width: 390px) {
   .form-grid, .gold-cards { grid-template-columns: 1fr; }
 }
+
+
+/* Custom Currency Modal & Chips */
+.add-cur-chip {
+  border-style: dashed;
+  border-color: var(--accent);
+  color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.search-input {
+  width: 100%;
+  background: var(--input-bg);
+  color: var(--text);
+  border: 1px solid var(--card-border);
+  border-radius: 12px;
+  padding: 10px 12px;
+  font-size: 16px;
+  font-weight: 600;
+  outline: none;
+}
+
+.cur-catalog-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.cur-catalog-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 9px 10px;
+  border-radius: 11px;
+  border: 1px solid var(--card-border);
+  background: var(--bg-elevated);
+  color: var(--text);
+  cursor: pointer;
+  text-align: left;
+}
+.cur-catalog-item:active {
+  transform: scale(0.97);
+}
+.cur-catalog-item.added {
+  border-color: var(--green);
+  background: var(--green-soft);
+}
+.cur-catalog-left {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+}
+.cur-catalog-name {
+  font-size: 0.78rem;
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.cur-catalog-code {
+  font-size: 0.68rem;
+  color: var(--text-muted);
+  font-weight: 700;
+}
+.cur-catalog-badge {
+  font-size: 0.7rem;
+  font-weight: 800;
+  color: var(--accent);
+  flex-shrink: 0;
+}
+.cur-catalog-item.added .cur-catalog-badge {
+  color: var(--green);
+}
+
+.flag-iso-badge {
+  width: 30px;
+  height: 22px;
+  border-radius: 4px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 0.64rem;
+  font-weight: 900;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.flag-iso-badge.sm {
+  width: 20px;
+  height: 14px;
+  font-size: 0.54rem;
+}
+
+.shop-time-tag {
+  font-size: 0.66rem;
+  color: var(--text-muted);
+  margin-left: 4px;
+}
