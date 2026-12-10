@@ -2,7 +2,7 @@
  * R! Money — Automated Market Data Updater (GitHub Actions + Groq)
  * Zero external npm dependencies (Node 20+ built-in fetch).
  * Reads GROQ_API_KEY strictly from environment variable (GitHub Secrets).
- * Auto-discovers active Groq models so model deprecations never break updates.
+ * Includes smart keyword line-filtering to keep prompts compact & avoid Groq free-tier token limits.
  */
 
 import fs from "node:fs/promises";
@@ -15,7 +15,8 @@ const GROQ_API_KEY = process.env.GROQ_API_KEY || "";
 const PREFERRED_GROQ_MODELS = [
   "openai/gpt-oss-120b",
   "openai/gpt-oss-20b",
-  "qwen/qwen3.8-27b"
+  "qwen/qwen3.8-27b",
+  "qwen/qwen3-32b"
 ];
 
 let cachedGroqModels = null;
@@ -26,6 +27,8 @@ const HEADERS = {
   "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
   "Accept-Language": "zh-HK,zh-TW;q=0.9,zh;q=0.8,en;q=0.7"
 };
+
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 function getHKTStamp() {
   const now = new Date();
@@ -41,7 +44,7 @@ function getHKTStamp() {
   return `${fmt.format(now)} HKT`;
 }
 
-function stripHtmlToText(html, maxChars = 12000) {
+function stripHtmlToText(html, maxChars = 40000) {
   return html
     .replace(/<script[\s\S]*?<\/script>/gi, " ")
     .replace(/<style[\s\S]*?<\/style>/gi, " ")
@@ -57,6 +60,30 @@ function stripHtmlToText(html, maxChars = 12000) {
     .replace(/\n\s*\n+/g, "\n")
     .trim()
     .slice(0, maxChars);
+}
+
+// Keep only data-rich lines matching keyword regex so we never blow Groq context/TPM limits
+function filterRelevantLines(text, regex, maxChars = 3600) {
+  const seen = new Set();
+  const kept = [];
+  let total = 0;
+
+  for (const rawLine of text.split("\n")) {
+    const line = rawLine.trim();
+    if (line.length < 2 || line.length > 260) continue;
+    if (!regex.test(line)) continue;
+    if (seen.has(line)) continue;
+    seen.add(line);
+    if (total + line.length + 1 > maxChars) break;
+    kept.push(line);
+    total += line.length + 1;
+  }
+
+  // Fallback if filter was too strict
+  if (kept.length < 5) {
+    return text.slice(0, maxChars);
+  }
+  return kept.join("\n");
 }
 
 function extractJSONFromText(raw) {
@@ -120,7 +147,7 @@ async function fetchLiveSpotFX() {
   return null;
 }
 
-// Auto-discover available chat models on user's Groq account so deprecations never cause 404
+// Auto-discover available chat models on user's Groq account (exclude audio/guard/tiny non-Chinese models)
 async function resolveGroqModels() {
   if (cachedGroqModels) return cachedGroqModels;
   if (!GROQ_API_KEY) return PREFERRED_GROQ_MODELS;
@@ -131,19 +158,18 @@ async function resolveGroqModels() {
     });
     if (res.ok) {
       const json = await res.json();
-      const excluded = /(whisper|guard|safeguard|orpheus|tts|stt|embed|moderation|audio)/i;
+      const excluded = /(whisper|guard|safeguard|orpheus|tts|stt|embed|moderation|audio|allam|compound)/i;
       const available = (json?.data || [])
         .map((m) => m.id)
         .filter((id) => id && !excluded.test(id));
 
       if (available.length > 0) {
-        // Put our preferred models first if available, followed by any other active chat models
         const ordered = [
           ...PREFERRED_GROQ_MODELS.filter((m) => available.includes(m)),
           ...available.filter((m) => !PREFERRED_GROQ_MODELS.includes(m))
         ];
         console.log("Auto-discovered Groq models:", ordered.slice(0, 6).join(", "));
-        cachedGroqModels = ordered.slice(0, 5);
+        cachedGroqModels = ordered.slice(0, 4);
         return cachedGroqModels;
       }
     }
@@ -170,6 +196,7 @@ async function callGroqJSON(systemPrompt, userPrompt) {
         const payload = {
           model,
           temperature: 0.1,
+          max_tokens: 1800,
           messages: [
             { role: "system", content: systemPrompt },
             { role: "user", content: userPrompt }
@@ -192,11 +219,15 @@ async function callGroqJSON(systemPrompt, userPrompt) {
         if (!res.ok) {
           const errBody = await res.text();
           lastError = new Error(`Groq ${model} HTTP ${res.status}: ${errBody.slice(0, 140)}`);
-          // If 404 / model_not_found / decommissioned -> skip straight to next model
+
+          // If rate-limited (429), pause briefly and retry once on next model
+          if (res.status === 429) {
+            await sleep(4000);
+            break;
+          }
           if (res.status === 404 || /decommissioned|not found|access/i.test(errBody)) {
             break;
           }
-          // If 400 on json_object mode -> retry same model without response_format
           if (res.status === 400 && useJsonMode) {
             continue;
           }
@@ -233,27 +264,21 @@ async function updateGoldPrices(existingGold, sourceLogs) {
     return { data: existingGold, usedModel: null, latencyMs: 0, updated: false };
   }
 
-  const sys = `你是香港金融數據整理專家。只輸出合法 JSON，不要任何解釋文字或 markdown 標記。
-從提供的網頁文字中提取香港主要金行今日「999.9 飾金」及「金粒/金條」的每司馬兩港幣價格。
-輸出格式必須嚴格為：
-{
-  "goldPrices": [
-    {
-      "brand": "周大福",
-      "jewelrySell": 43232,
-      "jewelryBuy": 34323,
-      "barSell": 40950,
-      "barBuy": 35300
-    }
-  ]
-}
-規則：
-- 價格單位必須是「港幣 / 司馬兩」（數字一般在 20000 到 95000 之間）。
-- 如果某金行沒有金粒價，請按飾金賣出價約 0.945 倍推算 barSell，飾金買入價約 1.03 倍推算 barBuy，並四捨五入為整數。
-- 優先提取：周大福、周生生、六福珠寶、謝瑞麟 TSL（如果頁面上只有「六福」請寫成「六福珠寶」，「謝瑞麟」寫成「謝瑞麟 TSL」）。
-- 跳過價格為 0 或寫「等待更新」的金行。`;
+  const compactText = filterRelevantLines(
+    fetched.text,
+    /(周大福|周生生|六福|謝瑞麟|景福|鎮金店|飾金|金粒|金條|賣出|買入|999|\d{2},?\d{3})/,
+    3400
+  );
 
-  const { parsed, model, latencyMs } = await callGroqJSON(sys, `來源：${fetched.label}\n\n${fetched.text.slice(0, 8000)}`);
+  const sys = `你是香港金融數據整理專家。只輸出合法 JSON，不要任何解釋文字。
+從文字中提取香港主要金行今日「999.9 飾金」及「金粒/金條」的每司馬兩港幣價格：
+{"goldPrices":[{"brand":"周大福","jewelrySell":43232,"jewelryBuy":34323,"barSell":40950,"barBuy":35300}]}
+規則：
+- 單位為港幣/司馬兩（約 20000–95000）。
+- 若無金粒價，barSell 約飾金賣出×0.945，barBuy 約飾金買入×1.03，取整數。
+- 優先提取：周大福、周生生、六福珠寶、謝瑞麟 TSL。`;
+
+  const { parsed, model, latencyMs } = await callGroqJSON(sys, `來源：${fetched.label}\n${compactText}`);
 
   const urlMap = {
     "周大福": "https://www.chowtaifook.com/zh-hk/eshop/realtime-gold-price.html",
@@ -286,14 +311,19 @@ async function updateGoldPrices(existingGold, sourceLogs) {
 
 // ==================== 2. 香港定期存款利率 ====================
 async function updateTimeDeposits(existingDeposits, sourceLogs) {
-  const [hkdRes, multiRes] = await Promise.all([
+  const [hkdRes, usdRes] = await Promise.all([
     fetchTextSafe("https://www.moneyhero.com.hk/zh/banking/blog/time-deposit/hkd"),
-    fetchTextSafe("https://www.moneyhero.com.hk/zh/banking/blog/time-deposit")
+    fetchTextSafe("https://www.moneyhero.com.hk/zh/banking/blog/time-deposit/usd")
   ]);
 
+  const depRegex = /(\d+(\.\d+)?%|定期|定存|個月|天|港元|美元|人民幣|HKD|USD|CNY|富邦|滙豐|匯豐|HSBC|中銀|BOCHK|恒生|渣打|東亞|星展|DBS|工銀|建行|信銀|創興|招商|南洋|Mox|PAO|ZA|眾安|livi|WeLab|天星|螞蟻|新資金)/i;
+
+  const hkdCompact = hkdRes.ok ? filterRelevantLines(hkdRes.text, depRegex, 2600) : "";
+  const usdCompact = usdRes.ok ? filterRelevantLines(usdRes.text, depRegex, 1200) : "";
+
   const combined = [
-    hkdRes.ok ? `=== 港元定期頁 ===\n${hkdRes.text.slice(0, 7500)}` : "",
-    multiRes.ok ? `=== 多幣定期頁 ===\n${multiRes.text.slice(0, 5000)}` : ""
+    hkdCompact ? `=== 港元定期 ===\n${hkdCompact}` : "",
+    usdCompact ? `=== 美元定期 ===\n${usdCompact}` : ""
   ].filter(Boolean).join("\n\n");
 
   if (!combined) {
@@ -301,33 +331,21 @@ async function updateTimeDeposits(existingDeposits, sourceLogs) {
     return { data: existingDeposits, usedModel: null, latencyMs: 0, updated: false };
   }
 
-  const sys = `你是香港銀行定存數據整理專家。只輸出合法 JSON，不要任何解釋文字或 markdown 標記。
-從提供的網頁文字中提取香港各大銀行最新定期存款年利率（優先涵蓋 HKD、USD、CNY，期數為 3、6、12 個月）。
-輸出格式必須嚴格為：
-{
-  "timeDeposits": [
-    {
-      "bank": "富邦銀行",
-      "currency": "HKD",
-      "months": 3,
-      "rate": 3.35,
-      "minAmount": "100萬新資金",
-      "tag": "手機銀行"
-    }
-  ]
-}
+  const sys = `你是香港銀行定存數據整理專家。只輸出合法 JSON，不要任何解釋文字。
+提取香港各大銀行最新定期年利率（HKD、USD、CNY；期數 3、6、12 個月）：
+{"timeDeposits":[{"bank":"富邦銀行","currency":"HKD","months":3,"rate":3.35,"minAmount":"50萬新資金","tag":"手機銀行"}]}
 規則：
-- currency 只能是 "HKD"、"USD" 或 "CNY"。
-- months 只能是整數 3、6 或 12（98天可歸類為3，188天為6，388天為12，並在 tag 註明）。
-- rate 必須是純數字百分比（例如 3.35，不要加 % 號，範圍 0.1 至 12）。
-- 盡量收錄 12 至 22 筆最新、具代表性的香港銀行（如富邦、滙豐、中銀、恒生、渣打、東亞、星展、工銀亞洲、Mox、PAObank、ZA Bank、livi、WeLab 等）。`;
+- currency 只能為 "HKD"、"USD"、"CNY"。
+- months 只能為整數 3、6 或 12。
+- rate 為純數字（例如 3.35，不要 % 號）。
+- 提取 12 至 20 筆最具代表性且有明確數字利率的香港銀行方案。`;
 
   const { parsed, model, latencyMs } = await callGroqJSON(sys, combined);
 
   const validCurrencies = new Set(["HKD", "USD", "CNY"]);
   const cleaned = (parsed?.timeDeposits || [])
     .filter((d) => d && d.bank && validCurrencies.has(String(d.currency).toUpperCase()) && Number(d.rate) > 0.1 && Number(d.rate) < 12 && [1, 3, 6, 12].includes(Number(d.months)))
-    .slice(0, 26)
+    .slice(0, 24)
     .map((d) => ({
       bank: String(d.bank).trim(),
       currency: String(d.currency).toUpperCase(),
@@ -372,31 +390,22 @@ async function updateMoneyChangers(existingChangers, spotRatesFromHKD, sourceLog
     return { data: existingChangers, usedModel: null, latencyMs: 0, updated: false };
   }
 
+  const fxRegex = /(JPY|KRW|TWD|CNY|RMB|THB|USD|GBP|EUR|AUD|SGD|日圓|日元|韓元|韓圓|台幣|新台幣|人民幣|泰銖|美元|美金|英鎊|歐元|歐羅|\d+\.\d{2,5})/i;
   const snippet = okShops
-    .map((s) => `=== ${s.shop} (${s.area}) ===\n${s.res.text.slice(0, 4000)}`)
+    .map((s) => `=== ${s.shop} (${s.area}) ===\n${filterRelevantLines(s.res.text, fxRegex, 1400)}`)
     .join("\n\n");
 
   const spotSummary = spotRatesFromHKD
     ? ["JPY", "KRW", "TWD", "CNY", "THB", "USD", "GBP", "EUR"]
-        .map((c) => `${c}: 1 ${c} ≈ ${(1 / spotRatesFromHKD[c]).toFixed(5)} HKD`)
+        .map((c) => `${c}≈${(1 / spotRatesFromHKD[c]).toFixed(5)}`)
         .join(", ")
     : "無";
 
-  const sys = `你是香港找換店匯率整理專家。只輸出合法 JSON，不要任何解釋文字或 markdown 標記。
-從提供的找換店網頁文字中提取主要貨幣（JPY, KRW, TWD, CNY, THB, USD, GBP, EUR）的「賣出價 sellHKD（客人用港幣唱外幣，每1單位外幣需幾多港幣）」及「買入價 buyHKD（找換店收外幣）」。
-參考市場中間價（防單位錯誤）：${spotSummary}
-輸出格式嚴格為：
-{
-  "moneyChangers": {
-    "JPY": [
-      { "shop": "發達鳥找換店", "area": "深水埗", "sellHKD": 0.0489, "buyHKD": 0.0479 }
-    ]
-  }
-}
-規則：
-- sellHKD 與 buyHKD 必須換算成「每 1 單位外幣等於多少港幣」（例如日圓約 0.048–0.052，切勿寫成每100日圓或倒數）。
-- 通常 sellHKD 略高於 buyHKD。
-- 只輸出網頁中確實找到數字的找換店與貨幣。`;
+  const sys = `你是香港找換店匯率整理專家。只輸出合法 JSON，不要任何解釋文字。
+提取 JPY, KRW, TWD, CNY, THB, USD, GBP, EUR 的「每 1 單位外幣等於多少港幣」賣出價 sellHKD（港幣唱外幣）與買入價 buyHKD。
+參考市場價(防單位錯)：${spotSummary}
+格式：{"moneyChangers":{"JPY":[{"shop":"發達鳥找換店","area":"深水埗","sellHKD":0.0489,"buyHKD":0.0479}]}}
+規則：sellHKD 通常略高於 buyHKD；只輸出文字中確有數字的項目。`;
 
   const { parsed, model, latencyMs } = await callGroqJSON(sys, snippet);
 
@@ -506,6 +515,9 @@ async function main() {
     sourceLogs.push({ name: "香港金行飾金爬蟲", status: "err", detail: err.message.slice(0, 90) });
   }
 
+  // Short breather so Groq free-tier TPM doesn't burst
+  await sleep(2500);
+
   try {
     const dRes = await updateTimeDeposits(current.timeDeposits, sourceLogs);
     nextDeposits = dRes.data;
@@ -514,6 +526,8 @@ async function main() {
   } catch (err) {
     sourceLogs.push({ name: "香港定期利率爬蟲", status: "err", detail: err.message.slice(0, 90) });
   }
+
+  await sleep(2500);
 
   try {
     const cRes = await updateMoneyChangers(current.moneyChangers, spotRates, sourceLogs);
