@@ -1,14 +1,14 @@
 {
-  "updatedAt": "2026-12-10 16:12 HKT",
+  "updatedAt": "2026-12-10 16:38 HKT",
   "sourceMode": "groq-auto",
-  "sourceNote": "GitHub Actions + Groq 自動更新 (2026-12-10 16:12 HKT)",
+  "sourceNote": "GitHub Actions + Groq 自動更新 (2026-12-10 16:38 HKT)",
   "aiStatus": {
     "provider": "Groq",
     "model": "openai/gpt-oss-120b",
     "status": "online",
-    "lastRun": "2026-12-10 16:12 HKT",
-    "latencyMs": 8844,
-    "summary": "成功 3/3 組資料源 · 總耗時 15.7s",
+    "lastRun": "2026-12-10 16:38 HKT",
+    "latencyMs": 4081,
+    "summary": "成功 1/3 組資料源 · 總耗時 13.5s",
     "sources": [
       {
         "name": "香港金行飾金爬蟲",
@@ -17,13 +17,13 @@
       },
       {
         "name": "香港定期利率爬蟲",
-        "status": "ok",
-        "detail": "MoneyHero · 更新 21 筆利率"
+        "status": "warn",
+        "detail": "解析筆數不足，沿用舊值"
       },
       {
         "name": "找換店牌價爬蟲",
-        "status": "ok",
-        "detail": "成功解析 發達鳥找換店/百年找換 (5筆)"
+        "status": "warn",
+        "detail": "已按即時匯率校準參考價"
       }
     ]
   },
@@ -83,8 +83,8 @@
       {
         "shop": "百年找換",
         "area": "中環",
-        "sellHKD": 0.00657,
-        "buyHKD": 0.0064,
+        "sellHKD": 0.00598,
+        "buyHKD": 0.00582,
         "url": "https://bcel1985.blogspot.com/"
       },
       {
@@ -173,8 +173,8 @@
       {
         "shop": "百年找換",
         "area": "中環",
-        "sellHKD": 0.23502,
-        "buyHKD": 0.23,
+        "sellHKD": 0.233,
+        "buyHKD": 0.2269,
         "url": "https://bcel1985.blogspot.com/"
       }
     ],
@@ -189,8 +189,8 @@
       {
         "shop": "百年找換",
         "area": "中環",
-        "sellHKD": 7.81,
-        "buyHKD": 7.781,
+        "sellHKD": 7.88,
+        "buyHKD": 7.703,
         "url": "https://bcel1985.blogspot.com/"
       },
       {
@@ -205,8 +205,8 @@
       {
         "shop": "百年找換",
         "area": "中環",
-        "sellHKD": 10.688,
-        "buyHKD": 10.607,
+        "sellHKD": 10.258,
+        "buyHKD": 10.069,
         "url": "https://bcel1985.blogspot.com/"
       },
       {
@@ -228,8 +228,8 @@
       {
         "shop": "百年找換",
         "area": "中環",
-        "sellHKD": 8.885,
-        "buyHKD": 8.84,
+        "sellHKD": 8.556,
+        "buyHKD": 8.399,
         "url": "https://bcel1985.blogspot.com/"
       },
       {
@@ -433,18 +433,18 @@
       "jewelrySell": 43568,
       "jewelryBuy": 34621,
       "barSell": 41172,
-      "barBuy": 35661,
+      "barBuy": 35660,
       "unit": "港幣 / 司馬兩 (37.429克)",
       "url": "https://www.chowsangsang.com/tc/gold-price/"
     },
     {
-      "brand": "六福",
+      "brand": "六福珠寶",
       "jewelrySell": 43560,
       "jewelryBuy": 34622,
       "barSell": 41164,
       "barBuy": 35661,
       "unit": "港幣 / 司馬兩 (37.429克)",
-      "url": "https://hkgoldking.com/"
+      "url": "https://www.lukfook.com/tc/gold-price"
     }
   ]
 }
