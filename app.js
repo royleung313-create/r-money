@@ -1,5 +1,10 @@
-/* R! Money — Step 1 Frontend Application
- * Zero API Keys exposed. Uses localStorage for offline FX cache & currency memory.
+/* R! Money — v2 Frontend Application
+ * Features:
+ * 1. Dual-currency Home + Multi-currency Board with click-to-transfer amount & + - x / Calculator Keypad
+ * 2. One-tap GPS location -> auto local weather & auto local currency
+ * 3. Dark default + Pure White theme toggle
+ * 4. Triple-tap R! Logo -> Secret Diagnostic Console (Connection Ping, Groq AI status, Data counts)
+ * 5. Crisp inline SVG flags (works cleanly on Windows & iOS)
  */
 
 const STORAGE_KEYS = {
@@ -9,39 +14,182 @@ const STORAGE_KEYS = {
   fxCache: "rmoney_fx_rates_cache"
 };
 
-// Fallback FX rates (1 HKD = X Foreign) if offline on very first load
 const FALLBACK_RATES_FROM_HKD = {
   HKD: 1,
-  JPY: 19.6,
-  KRW: 178.0,
-  TWD: 4.13,
-  THB: 4.40,
-  CNY: 0.928,
-  USD: 0.1285,
-  GBP: 0.1005,
-  EUR: 0.1208,
+  JPY: 20.5,
+  KRW: 169.0,
+  TWD: 4.22,
+  THB: 4.33,
+  CNY: 0.855,
+  USD: 0.128,
+  GBP: 0.098,
+  EUR: 0.117,
   AUD: 0.198,
-  SGD: 0.172,
+  SGD: 0.171,
   CAD: 0.181
 };
+
+const HKD_META = { code: "HKD", name: "港幣", symbol: "HK$", unit: 1 };
+
+const CORE_BOARD_CODES = ["HKD", "JPY", "THB", "CNY", "KRW", "TWD", "USD"];
+
+// Crisp inline SVG Flags so Windows Chrome & iOS Safari both look sharp
+const FLAG_SVGS = {
+  HKD: `<svg viewBox="0 0 30 22"><rect width="30" height="22" fill="#de2910"/><g transform="translate(15,11)" fill="#fff"><circle r="1.4"/><ellipse rx="1.6" ry="3.6" transform="rotate(0) translate(0,-4.4)"/><ellipse rx="1.6" ry="3.6" transform="rotate(72) translate(0,-4.4)"/><ellipse rx="1.6" ry="3.6" transform="rotate(144) translate(0,-4.4)"/><ellipse rx="1.6" ry="3.6" transform="rotate(216) translate(0,-4.4)"/><ellipse rx="1.6" ry="3.6" transform="rotate(288) translate(0,-4.4)"/></g></svg>`,
+  JPY: `<svg viewBox="0 0 30 22"><rect width="30" height="22" fill="#ffffff"/><circle cx="15" cy="11" r="5.6" fill="#bc002d"/></svg>`,
+  THB: `<svg viewBox="0 0 30 22"><rect width="30" height="22" fill="#a51931"/><rect y="3.7" width="30" height="14.6" fill="#fff"/><rect y="7.3" width="30" height="7.4" fill="#2d2a4a"/></svg>`,
+  CNY: `<svg viewBox="0 0 30 22"><rect width="30" height="22" fill="#de2910"/><polygon points="6,3.2 7.1,6.5 10.5,6.5 7.7,8.5 8.8,11.8 6,9.8 3.2,11.8 4.3,8.5 1.5,6.5 4.9,6.5" fill="#ffde00"/><circle cx="12.2" cy="3.5" r="0.9" fill="#ffde00"/><circle cx="14" cy="5.8" r="0.9" fill="#ffde00"/><circle cx="14" cy="8.7" r="0.9" fill="#ffde00"/><circle cx="12.2" cy="10.9" r="0.9" fill="#ffde00"/></svg>`,
+  KRW: `<svg viewBox="0 0 30 22"><rect width="30" height="22" fill="#ffffff"/><circle cx="15" cy="11" r="5" fill="#cd2e3a"/><path d="M10 11 A5 5 0 0 0 20 11 A2.5 2.5 0 0 0 15 11 A2.5 2.5 0 0 1 10 11 Z" fill="#0047a0"/><g stroke="#111" stroke-width="1.2"><line x1="5" y1="5" x2="8.5" y2="2.5"/><line x1="6" y1="6.5" x2="9.5" y2="4"/><line x1="21.5" y1="2.5" x2="25" y2="5"/><line x1="20.5" y1="4" x2="24" y2="6.5"/><line x1="5" y1="17" x2="8.5" y2="19.5"/><line x1="21.5" y1="19.5" x2="25" y2="17"/></g></svg>`,
+  TWD: `<svg viewBox="0 0 30 22"><rect width="30" height="22" fill="#fe0000"/><rect width="15" height="11" fill="#000095"/><circle cx="7.5" cy="5.5" r="3" fill="#ffffff"/></svg>`,
+  USD: `<svg viewBox="0 0 30 22"><rect width="30" height="22" fill="#fff"/><g fill="#b22234"><rect y="0" width="30" height="1.7"/><rect y="3.4" width="30" height="1.7"/><rect y="6.8" width="30" height="1.7"/><rect y="10.2" width="30" height="1.7"/><rect y="13.6" width="30" height="1.7"/><rect y="17" width="30" height="1.7"/><rect y="20.3" width="30" height="1.7"/></g><rect width="13.5" height="11.9" fill="#3c3b6e"/><g fill="#fff"><circle cx="3" cy="3" r="0.8"/><circle cx="6.8" cy="3" r="0.8"/><circle cx="10.5" cy="3" r="0.8"/><circle cx="4.8" cy="6" r="0.8"/><circle cx="8.6" cy="6" r="0.8"/><circle cx="3" cy="9" r="0.8"/><circle cx="6.8" cy="9" r="0.8"/><circle cx="10.5" cy="9" r="0.8"/></g></svg>`,
+  GBP: `<svg viewBox="0 0 30 22"><rect width="30" height="22" fill="#012169"/><path d="M0 0 L30 22 M30 0 L0 22" stroke="#fff" stroke-width="4"/><path d="M0 0 L30 22 M30 0 L0 22" stroke="#c8102e" stroke-width="2"/><path d="M15 0 V22 M0 11 H30" stroke="#fff" stroke-width="6"/><path d="M15 0 V22 M0 11 H30" stroke="#c8102e" stroke-width="3.2"/></svg>`,
+  EUR: `<svg viewBox="0 0 30 22"><rect width="30" height="22" fill="#003399"/><g fill="#ffcc00" transform="translate(15,11)"><circle cy="-6.5" r="0.9"/><circle cx="3.3" cy="-5.6" r="0.9"/><circle cx="5.6" cy="-3.3" r="0.9"/><circle cx="6.5" r="0.9"/><circle cx="5.6" cy="3.3" r="0.9"/><circle cx="3.3" cy="5.6" r="0.9"/><circle cy="6.5" r="0.9"/><circle cx="-3.3" cy="5.6" r="0.9"/><circle cx="-5.6" cy="3.3" r="0.9"/><circle cx="-6.5" r="0.9"/><circle cx="-5.6" cy="-3.3" r="0.9"/><circle cx="-3.3" cy="-5.6" r="0.9"/></g></svg>`,
+  AUD: `<svg viewBox="0 0 30 22"><rect width="30" height="22" fill="#00008b"/><rect width="13" height="10" fill="#012169"/><path d="M0 0 L13 10 M13 0 L0 10" stroke="#fff" stroke-width="2"/><path d="M6.5 0 V10 M0 5 H13" stroke="#fff" stroke-width="3"/><path d="M6.5 0 V10 M0 5 H13" stroke="#c8102e" stroke-width="1.6"/><g fill="#fff"><circle cx="22" cy="6" r="1.1"/><circle cx="25" cy="11" r="1"/><circle cx="21" cy="15" r="1.2"/><circle cx="18" cy="11" r="0.9"/><circle cx="7" cy="16" r="1.5"/></g></svg>`,
+  SGD: `<svg viewBox="0 0 30 22"><rect width="30" height="11" fill="#ef3340"/><rect y="11" width="30" height="11" fill="#ffffff"/><circle cx="7.5" cy="5.5" r="3.4" fill="#fff"/><circle cx="8.8" cy="5.5" r="3.1" fill="#ef3340"/><g fill="#fff"><circle cx="11.5" cy="4.2" r="0.7"/><circle cx="13.2" cy="5.4" r="0.7"/><circle cx="12.5" cy="7.2" r="0.7"/><circle cx="10.5" cy="7.2" r="0.7"/><circle cx="9.9" cy="5.4" r="0.7"/></g></svg>`,
+  CAD: `<svg viewBox="0 0 30 22"><rect width="30" height="22" fill="#ff0000"/><rect x="7.5" width="15" height="22" fill="#ffffff"/><polygon points="15,4.5 16.5,8.5 19.5,7.8 18,11 20,12.5 16.2,13.2 15.8,17.2 14.2,17.2 13.8,13.2 10,12.5 12,11 10.5,7.8 13.5,8.5" fill="#ff0000"/></svg>`
+};
+
+const COUNTRY_TO_FLAG_CODE = {
+  TW: "TWD", KR: "KRW", JP: "JPY", AU: "AUD", GB: "GBP", US: "USD", HK: "HKD"
+};
+
+function flagHTML(code, small = false) {
+  const c = COUNTRY_TO_FLAG_CODE[code] || code;
+  const svg = FLAG_SVGS[c] || FLAG_SVGS.HKD;
+  return `<span class="${small ? "flag-svg-sm" : "flag-svg"}">${svg}</span>`;
+}
 
 const state = {
   rules: null,
   market: null,
   ratesFromHKD: { ...FALLBACK_RATES_FROM_HKD },
   fxUpdatedAt: "離線預設",
+  currentTab: "tab-fx",
+
+  // Tab 1 Dual-Currency State
   selectedCurrency: localStorage.getItem(STORAGE_KEYS.currency) || "JPY",
   selectedCity: localStorage.getItem(STORAGE_KEYS.city) || "",
+  dualActiveCode: null, // either selectedCurrency or "HKD"
+  dualExpr: "10000",
+  dualHkdFirst: false,
   activeTaxFactor: 1,
-  activeTaxLabel: "基準市場匯率",
+  activeTaxLabel: "原價基準",
+
+  // Tab 2 Multi-Currency Board State
+  boardActiveCode: "JPY",
+  boardExpr: "100",
+  boardShowAll: false,
+
+  // Keypad state
+  keypadCollapsed: false,
+
+  // GPS state
+  gpsActive: false,
+  gpsCityName: "",
+  gpsCountryCode: "",
+  gpsCurrencyCode: "",
+  gpsLat: null,
+  gpsLon: null,
+
+  // Tab 4 & 5
   selectedGoldIndex: 0,
   dbsMode: "dbsToMiles",
-  tripMultiplier: 1
+  tripMultiplier: 1,
+
+  // Secret triple tap tracker
+  logoTapCount: 0,
+  logoTapTimer: null
 };
 
 const $ = (id) => document.getElementById(id);
 
-// Generate crisp Apple Touch Icon & Favicon dynamically using Canvas (R! Red Gradient Square)
+// ==================== SAFE ARITHMETIC PARSER (+ - * /) ====================
+function evaluateExpression(rawExpr) {
+  if (!rawExpr) return 0;
+  // Clean spaces & trailing operators
+  let expr = String(rawExpr).replace(/×/g, "*").replace(/÷/g, "/").replace(/−/g, "-").replace(/\s+/g, "");
+  while (expr.length && /[+\-*/.]$/.test(expr)) {
+    expr = expr.slice(0, -1);
+  }
+  if (!expr) return 0;
+  // Tokenize numbers and operators
+  const tokens = [];
+  let numBuf = "";
+  for (let i = 0; i < expr.length; i++) {
+    const ch = expr[i];
+    if ((ch >= "0" && ch <= "9") || ch === ".") {
+      numBuf += ch;
+    } else if (["+", "-", "*", "/"].includes(ch)) {
+      if (numBuf !== "") {
+        tokens.push(parseFloat(numBuf));
+        numBuf = "";
+      } else if (ch === "-" && tokens.length === 0) {
+        numBuf = "-";
+        continue;
+      }
+      tokens.push(ch);
+    }
+  }
+  if (numBuf !== "" && numBuf !== "-") {
+    tokens.push(parseFloat(numBuf));
+  }
+  if (tokens.length === 0 || typeof tokens[0] !== "number" || isNaN(tokens[0])) return 0;
+
+  // Pass 1: * and /
+  const pass1 = [tokens[0]];
+  for (let i = 1; i < tokens.length; i += 2) {
+    const op = tokens[i];
+    const next = tokens[i + 1];
+    if (typeof next !== "number" || isNaN(next)) break;
+    if (op === "*") {
+      pass1[pass1.length - 1] = pass1[pass1.length - 1] * next;
+    } else if (op === "/") {
+      pass1[pass1.length - 1] = next === 0 ? 0 : pass1[pass1.length - 1] / next;
+    } else {
+      pass1.push(op, next);
+    }
+  }
+
+  // Pass 2: + and -
+  let result = pass1[0];
+  for (let i = 1; i < pass1.length; i += 2) {
+    const op = pass1[i];
+    const next = pass1[i + 1];
+    if (typeof next !== "number" || isNaN(next)) break;
+    if (op === "+") result += next;
+    else if (op === "-") result -= next;
+  }
+  return isFinite(result) ? Math.max(0, result) : 0;
+}
+
+function prettyExpr(expr) {
+  return String(expr || "0")
+    .replace(/\*/g, " × ")
+    .replace(/\//g, " ÷ ")
+    .replace(/\+/g, " + ")
+    .replace(/-/g, " − ");
+}
+
+function hasOperator(expr) {
+  return /[+\-*/]/.test(String(expr || ""));
+}
+
+function formatMoneyDisplay(val, code) {
+  if (!isFinite(val)) return "0";
+  const decimals = (code === "JPY" || code === "KRW") ? (val < 10 ? 2 : 0) : 2;
+  return val.toLocaleString("en-US", {
+    minimumFractionDigits: decimals === 0 ? 0 : 2,
+    maximumFractionDigits: decimals
+  });
+}
+
+function formatTransferNumber(val) {
+  if (!isFinite(val) || val <= 0) return "0";
+  const rounded = Math.round(val * 100) / 100;
+  return String(rounded);
+}
+
+// ==================== DYNAMIC R! ICON ====================
 function generateRLogoIcons() {
   try {
     const canvas = document.createElement("canvas");
@@ -81,12 +229,10 @@ function generateRLogoIcons() {
     favIcon.rel = "icon";
     favIcon.href = dataUrl;
     document.head.appendChild(favIcon);
-  } catch (e) {
-    console.warn("Icon generation skipped", e);
-  }
+  } catch (e) {}
 }
 
-// Theme Handling
+// ==================== THEME (Dark Default + Pure White) ====================
 function initTheme() {
   const saved = localStorage.getItem(STORAGE_KEYS.theme) || "dark";
   applyTheme(saved);
@@ -100,50 +246,179 @@ function applyTheme(theme) {
   document.documentElement.setAttribute("data-theme", theme);
   localStorage.setItem(STORAGE_KEYS.theme, theme);
   $("themeIcon").textContent = theme === "dark" ? "☀️" : "🌙";
+  $("themeLabel").textContent = theme === "dark" ? "純白" : "深色";
   const metaTheme = document.querySelector('meta[name="theme-color"]');
-  if (metaTheme) metaTheme.content = theme === "dark" ? "#0b0f19" : "#f1f5f9";
+  if (metaTheme) metaTheme.content = theme === "dark" ? "#0b0f19" : "#ffffff";
 }
 
-// Tab Switching
+// ==================== TABS & KEYPAD DOCK VISIBILITY ====================
 function initTabs() {
-  const buttons = document.querySelectorAll(".nav-item");
-  buttons.forEach((btn) => {
+  document.querySelectorAll(".nav-item").forEach((btn) => {
     btn.addEventListener("click", () => switchTab(btn.dataset.tab));
   });
 }
 
 function switchTab(tabId) {
+  state.currentTab = tabId;
   document.querySelectorAll(".tab-panel").forEach((p) => p.classList.remove("active"));
   document.querySelectorAll(".nav-item").forEach((b) => b.classList.remove("active"));
   const panel = $(tabId);
   const btn = document.querySelector(`.nav-item[data-tab="${tabId}"]`);
   if (panel) panel.classList.add("active");
   if (btn) btn.classList.add("active");
+  updateKeypadVisibility();
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
-// Fetch Local JSON Data + Live Free FX Rates
-async function loadAppData() {
+function updateKeypadVisibility() {
+  const dock = $("calcDock");
+  const usesKeypad = state.currentTab === "tab-fx" || state.currentTab === "tab-exchange";
+  if (!usesKeypad) {
+    dock.classList.add("hidden");
+    document.body.classList.remove("keypad-open", "keypad-collapsed");
+    return;
+  }
+  dock.classList.remove("hidden");
+  dock.classList.toggle("collapsed", state.keypadCollapsed);
+  $("calcCollapseBtn").textContent = state.keypadCollapsed ? "⌃" : "⌄";
+  document.body.classList.toggle("keypad-open", !state.keypadCollapsed);
+  document.body.classList.toggle("keypad-collapsed", state.keypadCollapsed);
+  syncKeypadHeader();
+}
+
+function syncKeypadHeader() {
+  if (state.currentTab === "tab-fx") {
+    $("calcTargetBadge").textContent = state.dualActiveCode || state.selectedCurrency;
+    $("calcExprDisplay").textContent = prettyExpr(state.dualExpr);
+  } else if (state.currentTab === "tab-exchange") {
+    $("calcTargetBadge").textContent = state.boardActiveCode;
+    $("calcExprDisplay").textContent = prettyExpr(state.boardExpr);
+  }
+}
+
+// ==================== CALCULATOR KEYPAD LOGIC ====================
+function initKeypad() {
+  document.querySelectorAll(".calc-key, .calc-mini-btn[data-key]").forEach((btn) => {
+    btn.addEventListener("click", () => handleCalcKey(btn.dataset.key));
+  });
+
+  $("calcCollapseBtn").addEventListener("click", () => {
+    state.keypadCollapsed = !state.keypadCollapsed;
+    updateKeypadVisibility();
+  });
+
+  $("openKeypadFromBoardBtn").addEventListener("click", () => {
+    state.keypadCollapsed = false;
+    updateKeypadVisibility();
+  });
+
+  // Physical keyboard support (for desktop convenience)
+  document.addEventListener("keydown", (e) => {
+    if (state.currentTab !== "tab-fx" && state.currentTab !== "tab-exchange") return;
+    if ($("secretModal").classList.contains("open")) return;
+    const tag = (document.activeElement?.tagName || "").toUpperCase();
+    if (tag === "INPUT" || tag === "SELECT" || tag === "TEXTAREA") return;
+
+    if ((e.key >= "0" && e.key <= "9") || [".", "+", "-", "*", "/"].includes(e.key)) {
+      e.preventDefault();
+      handleCalcKey(e.key);
+    } else if (e.key === "Backspace") {
+      e.preventDefault();
+      handleCalcKey("BACK");
+    } else if (e.key === "Enter" || e.key === "=") {
+      e.preventDefault();
+      handleCalcKey("=");
+    } else if (e.key === "Escape") {
+      e.preventDefault();
+      handleCalcKey("C");
+    }
+  });
+}
+
+function handleCalcKey(key) {
+  const isHome = state.currentTab === "tab-fx";
+  let expr = isHome ? state.dualExpr : state.boardExpr;
+
+  if (key === "C") {
+    expr = "0";
+  } else if (key === "BACK") {
+    expr = expr.length > 1 ? expr.slice(0, -1) : "0";
+  } else if (key === "=") {
+    const val = evaluateExpression(expr);
+    expr = formatTransferNumber(val);
+  } else if (["+", "-", "*", "/"].includes(key)) {
+    if (/[+\-*/]$/.test(expr)) {
+      expr = expr.slice(0, -1) + key;
+    } else {
+      expr += key;
+    }
+  } else if (key === ".") {
+    const lastSegment = expr.split(/[+\-*/]/).pop();
+    if (!lastSegment.includes(".")) {
+      expr += (lastSegment === "" ? "0." : ".");
+    }
+  } else {
+    // Digit 0-9
+    if (expr === "0") expr = key;
+    else if (/[+\-*/]0$/.test(expr)) expr = expr.slice(0, -1) + key;
+    else if (expr.length < 22) expr += key;
+  }
+
+  if (isHome) {
+    state.dualExpr = expr;
+    renderDualRows();
+  } else {
+    state.boardExpr = expr;
+    renderMultiCurrencyBoard();
+  }
+  syncKeypadHeader();
+}
+
+// ==================== FX DATA & CONVERSION ====================
+function getCurrencyObj(code) {
+  if (code === "HKD") return HKD_META;
+  return state.rules.currencies.find((c) => c.code === code);
+}
+
+// Convert amount from `fromCode` to `toCode` using HKD as hub
+function convertCurrency(amount, fromCode, toCode) {
+  if (fromCode === toCode) return amount;
+  const fromPerHKD = state.ratesFromHKD[fromCode] || 1;
+  const toPerHKD = state.ratesFromHKD[toCode] || 1;
+  const inHKD = amount / fromPerHKD;
+  return inHKD * toPerHKD;
+}
+
+function foreignToHKDRate(code) {
+  const perHKD = state.ratesFromHKD[code];
+  return perHKD ? 1 / perHKD : 1;
+}
+
+async function loadAppData(bypassCache = false) {
+  const qs = bypassCache ? `?t=${Date.now()}` : "";
   const [rulesRes, marketRes] = await Promise.all([
-    fetch("./data/static-rules.json"),
-    fetch("./data/market.json")
+    fetch(`./data/static-rules.json${qs}`),
+    fetch(`./data/market.json${qs}`)
   ]);
   state.rules = await rulesRes.json();
   state.market = await marketRes.json();
 
-  // Load cached FX first for instant UI
-  try {
-    const cached = JSON.parse(localStorage.getItem(STORAGE_KEYS.fxCache) || "null");
-    if (cached && cached.rates) {
-      state.ratesFromHKD = { ...FALLBACK_RATES_FROM_HKD, ...cached.rates };
-      state.fxUpdatedAt = cached.time || "本機快取";
-    }
-  } catch (_) {}
+  if (!bypassCache) {
+    try {
+      const cached = JSON.parse(localStorage.getItem(STORAGE_KEYS.fxCache) || "null");
+      if (cached && cached.rates) {
+        state.ratesFromHKD = { ...FALLBACK_RATES_FROM_HKD, ...cached.rates };
+        state.fxUpdatedAt = cached.time || "本機快取";
+      }
+    } catch (_) {}
+  }
 
-  // Ensure saved currency is valid
-  if (!getCurrencyObj(state.selectedCurrency)) {
+  if (!state.rules.currencies.find((c) => c.code === state.selectedCurrency)) {
     state.selectedCurrency = "JPY";
   }
+  const cur = getCurrencyObj(state.selectedCurrency);
+  state.dualActiveCode = state.selectedCurrency;
+  state.dualExpr = String(cur.defaultAmount);
 
   renderAllModules();
   await fetchLiveFX();
@@ -153,7 +428,7 @@ async function fetchLiveFX() {
   $("fxSyncBadge").textContent = "更新匯率中...";
   try {
     const res = await fetch("https://open.er-api.com/v6/latest/HKD");
-    if (!res.ok) throw new Error("FX API error");
+    if (!res.ok) throw new Error("FX error");
     const json = await res.json();
     if (json && json.rates) {
       state.ratesFromHKD = { ...FALLBACK_RATES_FROM_HKD, ...json.rates };
@@ -162,114 +437,98 @@ async function fetchLiveFX() {
       state.fxUpdatedAt = stamp;
       localStorage.setItem(STORAGE_KEYS.fxCache, JSON.stringify({ rates: json.rates, time: stamp }));
       $("fxSyncBadge").textContent = `匯率即時 · ${stamp}`;
-      updateFXView();
-      renderPopularQuotes();
+      updateFXHeaderRate();
+      renderDualRows();
+      renderMultiCurrencyBoard();
       updatePaymentComparison();
       return;
     }
-  } catch (err) {
+  } catch (e) {
     $("fxSyncBadge").textContent = `離線模式 · ${state.fxUpdatedAt}`;
   }
 }
 
-function getCurrencyObj(code) {
-  return state.rules.currencies.find((c) => c.code === code);
-}
-
-// 1 unit of foreign currency in HKD
-function foreignToHKDRate(code) {
-  const perHKD = state.ratesFromHKD[code];
-  if (!perHKD) return 1;
-  return 1 / perHKD;
-}
-
-// ==================== TAB 1: 匯率 + 天氣 ====================
+// ==================== TAB 1: 匯率 (兩款對換 + 定位天氣) ====================
 function initFXTab() {
   const chipsWrap = $("currencyChips");
   chipsWrap.innerHTML = "";
   state.rules.currencies.forEach((cur) => {
     const btn = document.createElement("button");
+    btn.type = "button";
     btn.className = "cur-chip" + (cur.code === state.selectedCurrency ? " active" : "");
     btn.dataset.code = cur.code;
-    btn.textContent = `${cur.flag} ${cur.code}`;
-    btn.addEventListener("click", () => selectCurrency(cur.code));
+    btn.innerHTML = `${flagHTML(cur.code, true)}<span>${cur.code}</span>`;
+    btn.addEventListener("click", () => selectHomeCurrency(cur.code));
     chipsWrap.appendChild(btn);
   });
 
-  $("foreignInput").addEventListener("input", () => recalcFromForeign());
-  $("hkdInput").addEventListener("input", () => recalcFromHKD());
-  $("clearFxBtn").addEventListener("click", () => {
-    $("foreignInput").value = "";
-    $("hkdInput").value = "";
-    $("foreignInput").focus();
+  $("swapDualOrderBtn").addEventListener("click", () => {
+    state.dualHkdFirst = !state.dualHkdFirst;
+    renderDualRows();
   });
 
   $("citySelect").addEventListener("change", (e) => {
+    state.gpsActive = false;
+    $("gpsBtn").classList.remove("located");
+    $("gpsBtnText").textContent = "定位";
     state.selectedCity = e.target.value;
     localStorage.setItem(STORAGE_KEYS.city, state.selectedCity);
     fetchWeatherForCurrentCity();
   });
 
+  $("gpsBtn").addEventListener("click", handleGPSLocate);
+
   $("jumpToCompareBtn").addEventListener("click", () => {
-    const amt = parseFloat($("foreignInput").value) || getCurrencyObj(state.selectedCurrency).defaultAmount;
+    const activeVal = evaluateExpression(state.dualExpr);
+    let foreignAmt = activeVal;
+    if (state.dualActiveCode === "HKD") {
+      foreignAmt = convertCurrency(activeVal, "HKD", state.selectedCurrency);
+    } else {
+      foreignAmt = activeVal * state.activeTaxFactor;
+    }
     $("compareCurrency").value = state.selectedCurrency;
-    $("compareAmount").value = amt;
+    $("compareAmount").value = Math.round(foreignAmt);
     updatePaymentComparison();
+    state.keypadCollapsed = true;
     switchTab("tab-exchange");
   });
 
-  selectCurrency(state.selectedCurrency, true);
+  selectHomeCurrency(state.selectedCurrency, true);
 }
 
-function selectCurrency(code, isInit = false) {
+function selectHomeCurrency(code, isInit = false) {
   state.selectedCurrency = code;
   state.activeTaxFactor = 1;
-  state.activeTaxLabel = "基準市場匯率";
+  state.activeTaxLabel = "原價基準";
   localStorage.setItem(STORAGE_KEYS.currency, code);
+
+  if (state.dualActiveCode !== "HKD") {
+    state.dualActiveCode = code;
+  }
+
+  const cur = getCurrencyObj(code);
+  if (!isInit) {
+    state.dualActiveCode = code;
+    state.dualExpr = String(cur.defaultAmount);
+  }
 
   document.querySelectorAll(".cur-chip").forEach((el) => {
     el.classList.toggle("active", el.dataset.code === code);
   });
 
-  const cur = getCurrencyObj(code);
-  $("foreignLabel").textContent = `${cur.flag} ${cur.name} ${cur.code}`;
-  $("foreignSymbol").textContent = cur.symbol;
-
-  if (!isInit || !$("foreignInput").value) {
-    $("foreignInput").value = cur.defaultAmount;
-  }
-
-  // Populate quick amount buttons
-  const presets = cur.unit >= 1000
-    ? [10000, 30000, 50000, 100000]
-    : cur.unit >= 100
-      ? [500, 1000, 3000, 5000, 10000]
-      : [10, 50, 100, 300, 500];
-
-  const qWrap = $("quickAmounts");
-  qWrap.innerHTML = "";
-  presets.forEach((val) => {
-    const b = document.createElement("button");
-    b.className = "mini-btn";
-    b.textContent = `${cur.symbol}${val.toLocaleString()}`;
-    b.addEventListener("click", () => {
-      $("foreignInput").value = val;
-      recalcFromForeign();
-    });
-    qWrap.appendChild(b);
-  });
-
-  // Populate tax buttons
+  // Tax presets
   const tWrap = $("taxPresets");
   tWrap.innerHTML = "";
   const resetBtn = document.createElement("button");
+  resetBtn.type = "button";
   resetBtn.className = "chip-btn active";
-  resetBtn.textContent = "原價 (無加減)";
-  resetBtn.addEventListener("click", () => setTaxFactor(1, "基準市場匯率", resetBtn));
+  resetBtn.textContent = "原價";
+  resetBtn.addEventListener("click", () => setTaxFactor(1, "原價基準", resetBtn));
   tWrap.appendChild(resetBtn);
 
   cur.taxPresets.forEach((p) => {
     const b = document.createElement("button");
+    b.type = "button";
     b.className = "chip-btn";
     b.textContent = p.label;
     b.title = p.note;
@@ -277,9 +536,26 @@ function selectCurrency(code, isInit = false) {
     tWrap.appendChild(b);
   });
 
-  // Populate cities for weather
+  // Cities dropdown
+  populateCitySelect(cur);
+
+  updateFXHeaderRate();
+  renderDualRows();
+  syncKeypadHeader();
+  if (!state.gpsActive) {
+    fetchWeatherForCurrentCity();
+  }
+}
+
+function populateCitySelect(cur, gpsCustomLabel = "") {
   const citySel = $("citySelect");
   citySel.innerHTML = "";
+  if (gpsCustomLabel) {
+    const gOpt = document.createElement("option");
+    gOpt.value = "__GPS__";
+    gOpt.textContent = `📍 ${gpsCustomLabel}`;
+    citySel.appendChild(gOpt);
+  }
   cur.cities.forEach((c) => {
     const opt = document.createElement("option");
     opt.value = c.name;
@@ -287,13 +563,14 @@ function selectCurrency(code, isInit = false) {
     citySel.appendChild(opt);
   });
 
-  const matchedCity = cur.cities.find((c) => c.name === state.selectedCity);
-  citySel.value = matchedCity ? matchedCity.name : cur.cities[0].name;
-  state.selectedCity = citySel.value;
-  localStorage.setItem(STORAGE_KEYS.city, state.selectedCity);
-
-  updateFXView();
-  fetchWeatherForCurrentCity();
+  if (gpsCustomLabel) {
+    citySel.value = "__GPS__";
+  } else {
+    const matched = cur.cities.find((c) => c.name === state.selectedCity);
+    citySel.value = matched ? matched.name : cur.cities[0].name;
+    state.selectedCity = citySel.value;
+    localStorage.setItem(STORAGE_KEYS.city, state.selectedCity);
+  }
 }
 
 function setTaxFactor(factor, label, btnEl) {
@@ -302,37 +579,138 @@ function setTaxFactor(factor, label, btnEl) {
   document.querySelectorAll("#taxPresets .chip-btn").forEach((b) => b.classList.remove("active"));
   btnEl.classList.add("active");
   $("taxAppliedHint").textContent = label;
-  recalcFromForeign();
+  renderDualRows();
 }
 
-function updateFXView() {
+function updateFXHeaderRate() {
   const cur = getCurrencyObj(state.selectedCurrency);
   const rate = foreignToHKDRate(cur.code);
   const unitVal = (rate * cur.unit).toFixed(cur.unit === 1 ? 3 : 2);
   $("liveRateLabel").textContent = `${cur.unit} ${cur.code} ≈ ${unitVal} HKD`;
   $("taxAppliedHint").textContent = state.activeTaxLabel;
-  recalcFromForeign();
 }
 
-function recalcFromForeign() {
-  const val = parseFloat($("foreignInput").value);
-  if (isNaN(val)) {
-    $("hkdInput").value = "";
-    return;
-  }
-  const hkd = val * state.activeTaxFactor * foreignToHKDRate(state.selectedCurrency);
-  $("hkdInput").value = hkd.toFixed(2);
+function renderDualRows() {
+  const wrap = $("dualList");
+  wrap.innerHTML = "";
+  const foreignCode = state.selectedCurrency;
+  const order = state.dualHkdFirst ? ["HKD", foreignCode] : [foreignCode, "HKD"];
+  const activeVal = evaluateExpression(state.dualExpr);
+  const exprHasOp = hasOperator(state.dualExpr);
+
+  order.forEach((code) => {
+    const meta = getCurrencyObj(code);
+    const isActive = state.dualActiveCode === code;
+    let displayVal = "";
+
+    if (isActive) {
+      displayVal = exprHasOp ? formatMoneyDisplay(activeVal, code) : state.dualExpr;
+    } else {
+      let computed = 0;
+      if (state.dualActiveCode === foreignCode && code === "HKD") {
+        computed = convertCurrency(activeVal * state.activeTaxFactor, foreignCode, "HKD");
+      } else if (state.dualActiveCode === "HKD" && code === foreignCode) {
+        computed = convertCurrency(activeVal, "HKD", foreignCode) / state.activeTaxFactor;
+      }
+      displayVal = formatMoneyDisplay(computed, code);
+    }
+
+    const row = document.createElement("div");
+    row.className = "cur-row" + (isActive ? " active" : "");
+    const gpsPin = (state.gpsCurrencyCode && state.gpsCurrencyCode === code) ? `<span class="gps-pin-tag">📍</span>` : "";
+
+    row.innerHTML = `
+      <div class="cur-row-left">
+        ${flagHTML(code)}
+        <div class="cur-code-wrap">
+          <span class="cur-code">${code}</span>
+          ${gpsPin}
+        </div>
+      </div>
+      <div class="cur-row-right">
+        ${isActive && exprHasOp ? `<div class="cur-expr-sub">${prettyExpr(state.dualExpr)} =</div>` : ""}
+        <div class="cur-amount-line">
+          <span class="cur-amount">${displayVal}</span>
+          ${isActive ? '<span class="cursor-caret"></span>' : ""}
+        </div>
+        <div class="cur-sub-name">${meta.name} ${meta.symbol}</div>
+      </div>
+    `;
+
+    row.addEventListener("click", () => {
+      // If clicking the inactive row -> transfer current numeric amount to that row & activate it!
+      if (!isActive) {
+        const currentNum = evaluateExpression(state.dualExpr);
+        state.dualActiveCode = code;
+        state.dualExpr = formatTransferNumber(currentNum);
+        renderDualRows();
+      }
+      state.keypadCollapsed = false;
+      updateKeypadVisibility();
+    });
+
+    wrap.appendChild(row);
+  });
 }
 
-function recalcFromHKD() {
-  const hkd = parseFloat($("hkdInput").value);
-  if (isNaN(hkd)) {
-    $("foreignInput").value = "";
+// ==================== GPS AUTO WEATHER + AUTO CURRENCY ====================
+async function handleGPSLocate() {
+  if (!navigator.geolocation) {
+    alert("你的瀏覽器不支援定位功能");
     return;
   }
-  const rate = foreignToHKDRate(state.selectedCurrency);
-  const foreign = hkd / (rate * state.activeTaxFactor);
-  $("foreignInput").value = foreign >= 100 ? Math.round(foreign) : foreign.toFixed(2);
+  $("gpsBtnText").textContent = "定位中...";
+  navigator.geolocation.getCurrentPosition(
+    async (pos) => {
+      const { latitude, longitude } = pos.coords;
+      state.gpsLat = latitude;
+      state.gpsLon = longitude;
+      state.gpsActive = true;
+
+      let cityName = "目前位置";
+      let countryCode = "";
+      try {
+        const geoRes = await fetch(`https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${latitude}&longitude=${longitude}&localityLanguage=zh-HK`);
+        const geo = await geoRes.json();
+        countryCode = (geo.countryCode || "").toUpperCase();
+        cityName = geo.city || geo.locality || geo.principalSubdivision || "目前位置";
+      } catch (_) {}
+
+      state.gpsCityName = cityName;
+      state.gpsCountryCode = countryCode;
+
+      // Determine matching currency
+      if (countryCode === "HK") {
+        state.gpsCurrencyCode = "HKD";
+        $("fxMemoryBadge").textContent = `📍 已定位：${cityName}`;
+        populateCitySelect(getCurrencyObj(state.selectedCurrency), cityName);
+      } else {
+        const matchedCur = state.rules.currencies.find((c) => (c.countryCodes || []).includes(countryCode));
+        if (matchedCur) {
+          state.gpsCurrencyCode = matchedCur.code;
+          $("fxMemoryBadge").textContent = `📍 自動跳轉 ${matchedCur.name}`;
+          selectHomeCurrency(matchedCur.code, false);
+          populateCitySelect(matchedCur, cityName);
+        } else {
+          state.gpsCurrencyCode = "";
+          $("fxMemoryBadge").textContent = `📍 已定位：${cityName}`;
+          populateCitySelect(getCurrencyObj(state.selectedCurrency), cityName);
+        }
+      }
+
+      $("gpsBtn").classList.add("located");
+      $("gpsBtnText").textContent = "已定位";
+      renderDualRows();
+      renderMultiCurrencyBoard();
+      await fetchWeatherByCoords(latitude, longitude);
+    },
+    (err) => {
+      $("gpsBtnText").textContent = "定位失敗";
+      setTimeout(() => { $("gpsBtnText").textContent = "定位"; }, 2200);
+      alert("未能取得定位權限，請確認手機已允許瀏覽器使用位置服務。");
+    },
+    { enableHighAccuracy: false, timeout: 9000 }
+  );
 }
 
 // Weather via Open-Meteo (Free, No API Key)
@@ -357,9 +735,13 @@ const WMO_MAP = {
 async function fetchWeatherForCurrentCity() {
   const cur = getCurrencyObj(state.selectedCurrency);
   const city = cur.cities.find((c) => c.name === state.selectedCity) || cur.cities[0];
-  $("weatherDesc").textContent = "更新天氣...";
+  await fetchWeatherByCoords(city.lat, city.lon);
+}
+
+async function fetchWeatherByCoords(lat, lon) {
+  $("weatherDesc").textContent = "更新中";
   try {
-    const url = `https://api.open-meteo.com/v1/forecast?latitude=${city.lat}&longitude=${city.lon}&current=temperature_2m,apparent_temperature,relative_humidity_2m,weather_code&timezone=auto`;
+    const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,apparent_temperature,relative_humidity_2m,weather_code&timezone=auto`;
     const res = await fetch(url);
     const data = await res.json();
     const cw = data.current;
@@ -369,15 +751,21 @@ async function fetchWeatherForCurrentCity() {
     $("weatherTemp").textContent = `${Math.round(cw.temperature_2m)}°C`;
     $("weatherMeta").textContent = `體感 ${Math.round(cw.apparent_temperature)}°C · 濕度 ${cw.relative_humidity_2m}%`;
   } catch (e) {
-    $("weatherDesc").textContent = "未能讀取天氣";
+    $("weatherDesc").textContent = "離線";
     $("weatherTemp").textContent = "--°";
-    $("weatherMeta").textContent = "請檢查網絡連線";
+    $("weatherMeta").textContent = "未能讀取當地天氣";
   }
 }
 
-// ==================== TAB 2: 唱錢 ====================
+// ==================== TAB 2: 唱錢 (極簡多幣同屏換算 + 找換店 + 刷卡/ATM) ====================
 function initExchangeTab() {
-  renderPopularQuotes();
+  $("toggleExtraCurBtn").addEventListener("click", () => {
+    state.boardShowAll = !state.boardShowAll;
+    $("toggleExtraCurBtn").textContent = state.boardShowAll ? "只看熱門" : "展開全部";
+    renderMultiCurrencyBoard();
+  });
+
+  renderMultiCurrencyBoard();
 
   const changerSel = $("changerCurrencySelect");
   changerSel.innerHTML = "";
@@ -385,7 +773,7 @@ function initExchangeTab() {
     const cur = getCurrencyObj(code);
     const opt = document.createElement("option");
     opt.value = code;
-    opt.textContent = cur ? `${cur.flag} ${cur.name} (${code})` : code;
+    opt.textContent = cur ? `${cur.name} (${code})` : code;
     changerSel.appendChild(opt);
   });
   changerSel.value = state.market.moneyChangers[state.selectedCurrency] ? state.selectedCurrency : "JPY";
@@ -397,7 +785,7 @@ function initExchangeTab() {
   state.rules.currencies.forEach((cur) => {
     const opt = document.createElement("option");
     opt.value = cur.code;
-    opt.textContent = `${cur.flag} ${cur.name} (${cur.code})`;
+    opt.textContent = `${cur.name} (${cur.code})`;
     compSel.appendChild(opt);
   });
   compSel.value = state.selectedCurrency;
@@ -405,7 +793,6 @@ function initExchangeTab() {
   $("compareAmount").addEventListener("input", updatePaymentComparison);
   updatePaymentComparison();
 
-  // Render Recommended Cards
   const cardList = $("recommendedCardsList");
   cardList.innerHTML = "";
   state.rules.recommendedCards.forEach((c) => {
@@ -425,31 +812,59 @@ function initExchangeTab() {
   });
 }
 
-function renderPopularQuotes() {
-  const grid = $("popularQuotesGrid");
-  grid.innerHTML = "";
-  const featured = ["JPY", "KRW", "TWD", "CNY", "THB", "USD", "GBP", "EUR"];
-  featured.forEach((code) => {
-    const cur = getCurrencyObj(code);
-    if (!cur) return;
-    const rate = foreignToHKDRate(code);
-    const displayRate = (rate * cur.unit).toFixed(cur.unit === 1 ? 3 : 2);
-    const div = document.createElement("div");
-    div.className = "quote-item";
-    div.innerHTML = `
-      <div class="quote-top">
-        <span>${cur.flag} ${cur.name}</span>
-        <span class="small-muted">${cur.unit} ${cur.code}</span>
+function renderMultiCurrencyBoard() {
+  const wrap = $("multiCurrencyList");
+  wrap.innerHTML = "";
+  const allCodes = ["HKD", ...state.rules.currencies.map((c) => c.code)];
+  const codes = state.boardShowAll ? allCodes : CORE_BOARD_CODES;
+  const activeVal = evaluateExpression(state.boardExpr);
+  const exprHasOp = hasOperator(state.boardExpr);
+
+  codes.forEach((code) => {
+    const meta = getCurrencyObj(code);
+    if (!meta) return;
+    const isActive = state.boardActiveCode === code;
+    const val = isActive ? activeVal : convertCurrency(activeVal, state.boardActiveCode, code);
+    const displayVal = isActive && !exprHasOp ? state.boardExpr : formatMoneyDisplay(val, code);
+    const gpsPin = (state.gpsCurrencyCode === code || (!state.gpsCurrencyCode && code === "HKD"))
+      ? `<span class="gps-pin-tag">📍</span>` : "";
+
+    const row = document.createElement("div");
+    row.className = "cur-row" + (isActive ? " active" : "");
+    row.innerHTML = `
+      <div class="cur-row-left">
+        ${flagHTML(code)}
+        <div class="cur-code-wrap">
+          <span class="cur-code">${code}</span>
+          ${gpsPin}
+        </div>
       </div>
-      <div class="quote-val">HK$ ${displayRate}</div>
+      <div class="cur-row-right">
+        ${isActive && exprHasOp ? `<div class="cur-expr-sub">${prettyExpr(state.boardExpr)} =</div>` : ""}
+        <div class="cur-amount-line">
+          <span class="cur-amount">${displayVal}</span>
+          ${isActive ? '<span class="cursor-caret"></span>' : ""}
+        </div>
+        <div class="cur-sub-name">${meta.name} ${meta.symbol}</div>
+      </div>
     `;
-    div.addEventListener("click", () => {
-      selectCurrency(code);
-      switchTab("tab-fx");
+
+    row.addEventListener("click", () => {
+      // Click another currency -> transfer current value directly to that currency!
+      if (!isActive) {
+        const currentNum = evaluateExpression(state.boardExpr);
+        state.boardActiveCode = code;
+        state.boardExpr = formatTransferNumber(currentNum);
+        renderMultiCurrencyBoard();
+      }
+      state.keypadCollapsed = false;
+      updateKeypadVisibility();
     });
-    grid.appendChild(div);
+
+    wrap.appendChild(row);
   });
-  $("quoteUpdateLabel").textContent = `基準價 · ${state.fxUpdatedAt}`;
+
+  $("quoteUpdateLabel").textContent = `市場中間價 · ${state.fxUpdatedAt}`;
 }
 
 function renderMoneyChangers() {
@@ -481,7 +896,6 @@ function updatePaymentComparison() {
   const baseRate = foreignToHKDRate(code);
   const baseHKD = amount * baseRate;
 
-  // Include best HK cash money changer if available
   const methods = [];
   const changers = state.market.moneyChangers[code];
   if (changers && changers.length > 0) {
@@ -654,7 +1068,6 @@ function calcGold() {
   const commPct = parseFloat($("goldCommPct").value) || 0;
   const craft = parseFloat($("goldCraft").value) || 0;
 
-  // Convert to Tael (1 司馬兩 = 10 錢 = 37.429 克)
   let taels = weightVal;
   if (unit === "mace") taels = weightVal / 10;
   if (unit === "gram") taels = weightVal / 37.429;
@@ -757,7 +1170,10 @@ function renderMilesDestinations() {
     const tr = document.createElement("tr");
     tr.innerHTML = `
       <td>
-        <strong>${d.flag} ${d.cities}</strong>
+        <div style="display:flex;align-items:center;gap:6px;">
+          ${flagHTML(d.flag, true)}
+          <strong>${d.cities}</strong>
+        </div>
         <div class="small-muted">${d.region} (${mult === 1 ? "單程" : "來回"})</div>
       </td>
       <td><strong>${econ.toLocaleString()}</strong></td>
@@ -765,7 +1181,6 @@ function renderMilesDestinations() {
       <td style="color:var(--gold);font-weight:700">${biz.toLocaleString()}</td>
     `;
     tr.addEventListener("click", () => {
-      // Switch converter to target miles mode and fill economy miles
       state.dbsMode = "milesToDbs";
       document.querySelectorAll("#dbsModeToggle .seg-btn").forEach((b) => {
         b.classList.toggle("active", b.dataset.mode === "milesToDbs");
@@ -779,19 +1194,140 @@ function renderMilesDestinations() {
   });
 }
 
+// ==================== SECRET DOOR CONSOLE (Triple-Tap R! Logo) ====================
+function initSecretConsole() {
+  $("rLogoBtn").addEventListener("click", () => {
+    state.logoTapCount += 1;
+    clearTimeout(state.logoTapTimer);
+    if (state.logoTapCount >= 3) {
+      state.logoTapCount = 0;
+      openSecretModal();
+    } else {
+      state.logoTapTimer = setTimeout(() => {
+        state.logoTapCount = 0;
+      }, 1200);
+    }
+  });
+
+  $("closeSecretBtn").addEventListener("click", closeSecretModal);
+  $("secretModal").addEventListener("click", (e) => {
+    if (e.target === $("secretModal")) closeSecretModal();
+  });
+
+  $("runPingBtn").addEventListener("click", runLiveDiagnostics);
+  $("forceReloadBtn").addEventListener("click", async () => {
+    $("forceReloadBtn").textContent = "🔄 強制更新中...";
+    await loadAppData(true);
+    await runLiveDiagnostics();
+    renderSecretDataStatus();
+    $("forceReloadBtn").textContent = "✅ 已強制更新最新數據";
+    setTimeout(() => { $("forceReloadBtn").textContent = "🔄 強制抓最新匯率＋數據"; }, 2200);
+  });
+
+  $("clearCacheBtn").addEventListener("click", () => {
+    Object.values(STORAGE_KEYS).forEach((k) => localStorage.removeItem(k));
+    alert("已清除 R! Money 本機快取，網頁將重新載入。");
+    location.reload();
+  });
+}
+
+function openSecretModal() {
+  $("secretModal").classList.add("open");
+  $("secretModal").setAttribute("aria-hidden", "false");
+  renderSecretDataStatus();
+  runLiveDiagnostics();
+}
+
+function closeSecretModal() {
+  $("secretModal").classList.remove("open");
+  $("secretModal").setAttribute("aria-hidden", "true");
+}
+
+function renderSecretDataStatus() {
+  const ai = state.market?.aiStatus || {};
+  const badge = $("diagAiBadge");
+  badge.textContent = (ai.status || "STANDBY").toUpperCase();
+
+  const aiList = $("diagAiList");
+  const sourcesHtml = (ai.sources || []).map((s) =>
+    `<div class="diag-row"><span>└ ${s.name}</span><span class="diag-val ${s.status === "ok" ? "diag-ok" : "diag-warn"}">${s.detail}</span></div>`
+  ).join("");
+
+  aiList.innerHTML = `
+    <div class="diag-row"><span>引擎 / 模型</span><span class="diag-val">${ai.provider || "Groq"} · ${ai.model || "待接通"}</span></div>
+    <div class="diag-row"><span>上次自動執行</span><span class="diag-val">${ai.lastRun || "未執行"}</span></div>
+    <div class="diag-row"><span>處理備註</span><span class="diag-val">${ai.summary || "-"}</span></div>
+    ${sourcesHtml}
+  `;
+
+  const changerCurrencies = Object.keys(state.market?.moneyChangers || {}).length;
+  const changerRows = Object.values(state.market?.moneyChangers || {}).reduce((acc, arr) => acc + arr.length, 0);
+  const depRows = (state.market?.timeDeposits || []).length;
+  const goldRows = (state.market?.goldPrices || []).length;
+
+  $("diagDataList").innerHTML = `
+    <div class="diag-row"><span>市場資料模式</span><span class="diag-val">${state.market?.sourceMode || "-"} (${state.market?.updatedAt || "-"})</span></div>
+    <div class="diag-row"><span>找換店報價</span><span class="diag-val">${changerCurrencies} 幣種 / ${changerRows} 筆</span></div>
+    <div class="diag-row"><span>香港銀行定期</span><span class="diag-val">${depRows} 筆方案</span></div>
+    <div class="diag-row"><span>香港金行牌價</span><span class="diag-val">${goldRows} 間金行</span></div>
+    <div class="diag-row"><span>本機記憶貨幣</span><span class="diag-val">${state.selectedCurrency} (${state.selectedCity || "預設"})</span></div>
+    <div class="diag-row"><span>匯率快取時間</span><span class="diag-val">${state.fxUpdatedAt}</span></div>
+  `;
+
+  $("pingGps").textContent = state.gpsActive
+    ? `🟢 ${state.gpsCityName} (${state.gpsCountryCode || "OK"})`
+    : "⚪ 尚未按定位";
+}
+
+async function pingEndpoint(url) {
+  const t0 = performance.now();
+  try {
+    const res = await fetch(url, { cache: "no-store" });
+    const ms = Math.round(performance.now() - t0);
+    if (res.ok) return { ok: true, text: `🟢 正常 (${ms}ms)` };
+    return { ok: false, text: `🟠 HTTP ${res.status} (${ms}ms)` };
+  } catch (e) {
+    return { ok: false, text: "🔴 連線失敗" };
+  }
+}
+
+async function runLiveDiagnostics() {
+  $("pingFx").textContent = "檢測中...";
+  $("pingWeather").textContent = "檢測中...";
+  $("pingMarket").textContent = "檢測中...";
+
+  const [fxRes, wRes, mRes] = await Promise.all([
+    pingEndpoint("https://open.er-api.com/v6/latest/HKD"),
+    pingEndpoint("https://api.open-meteo.com/v1/forecast?latitude=22.3193&longitude=114.1694&current=temperature_2m"),
+    pingEndpoint(`./data/market.json?t=${Date.now()}`)
+  ]);
+
+  $("pingFx").textContent = fxRes.text;
+  $("pingFx").className = "diag-val " + (fxRes.ok ? "diag-ok" : "diag-err");
+
+  $("pingWeather").textContent = wRes.text;
+  $("pingWeather").className = "diag-val " + (wRes.ok ? "diag-ok" : "diag-err");
+
+  $("pingMarket").textContent = mRes.text;
+  $("pingMarket").className = "diag-val " + (mRes.ok ? "diag-ok" : "diag-err");
+}
+
+// ==================== BOOTSTRAP ====================
 function renderAllModules() {
   initFXTab();
   initExchangeTab();
   initDepositTab();
   initGoldTab();
   initMilesTab();
+  updateKeypadVisibility();
 }
 
-// Bootstrap
 document.addEventListener("DOMContentLoaded", () => {
   generateRLogoIcons();
   initTheme();
   initTabs();
+  initKeypad();
+  initSecretConsole();
   $("refreshBtn").addEventListener("click", fetchLiveFX);
   loadAppData();
 });

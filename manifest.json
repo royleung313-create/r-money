@@ -1,7 +1,7 @@
 {
   "name": "R! Money — 港人匯率理財工具",
   "short_name": "R! Money",
-  "description": "R! 家族出品：快速貨幣轉換連天氣、唱錢攻略、香港定期計數機、香港金價、DBS$ 哩數轉換",
+  "description": "R! 家族出品：快速貨幣轉換連定位天氣、極簡多幣唱錢、香港定期計數機、香港金價、DBS$ 哩數轉換",
   "start_url": "./index.html",
   "display": "standalone",
   "background_color": "#0b0f19",

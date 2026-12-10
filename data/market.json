@@ -1,7 +1,32 @@
 {
-  "updatedAt": "2026-12-10 14:00 HKT",
+  "updatedAt": "2026-12-10 14:40 HKT",
   "sourceMode": "baseline",
-  "sourceNote": "第一期預設參考數據（第二步接通 GitHub Actions + Groq 後每日自動更新）",
+  "sourceNote": "第一期預設參考數據（下一步接通 GitHub Actions + Groq 後每日自動更新）",
+  "aiStatus": {
+    "provider": "Groq",
+    "model": "待設定 (llama-3.3-70b-versatile)",
+    "status": "standby",
+    "lastRun": "尚未執行自動排程",
+    "latencyMs": 0,
+    "summary": "暗門診斷面板已就緒，下一步接通 GitHub Actions 後會自動回報每次 Groq 整理結果。",
+    "sources": [
+      {
+        "name": "找換店牌價爬蟲",
+        "status": "standby",
+        "detail": "待下一步接通"
+      },
+      {
+        "name": "香港定期利率爬蟲",
+        "status": "standby",
+        "detail": "待下一步接通"
+      },
+      {
+        "name": "香港金行飾金爬蟲",
+        "status": "standby",
+        "detail": "待下一步接通"
+      }
+    ]
+  },
   "moneyChangers": {
     "JPY": [
       {

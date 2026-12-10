@@ -1,11 +1,13 @@
 {
-  "version": "2026.12",
+  "version": "2026.12.v2",
   "currencies": [
     {
       "code": "JPY",
       "name": "日圓",
       "symbol": "¥",
-      "flag": "🇯🇵",
+      "countryCodes": [
+        "JP"
+      ],
       "unit": 100,
       "defaultAmount": 10000,
       "cities": [
@@ -49,84 +51,12 @@
       ]
     },
     {
-      "code": "KRW",
-      "name": "韓元",
-      "symbol": "₩",
-      "flag": "🇰🇷",
-      "unit": 1000,
-      "defaultAmount": 50000,
-      "cities": [
-        {
-          "name": "首爾",
-          "lat": 37.5665,
-          "lon": 126.978
-        },
-        {
-          "name": "釜山",
-          "lat": 35.1796,
-          "lon": 129.0756
-        },
-        {
-          "name": "濟州",
-          "lat": 33.4996,
-          "lon": 126.5312
-        }
-      ],
-      "taxPresets": [
-        {
-          "label": "-7% 估計退稅",
-          "factor": 0.93,
-          "note": "韓國約 6-8% 退稅"
-        },
-        {
-          "label": "+10% 附加稅",
-          "factor": 1.1,
-          "note": "未稅價加 VAT"
-        }
-      ]
-    },
-    {
-      "code": "TWD",
-      "name": "新台幣",
-      "symbol": "NT$",
-      "flag": "🇹🇼",
-      "unit": 100,
-      "defaultAmount": 1000,
-      "cities": [
-        {
-          "name": "台北",
-          "lat": 25.033,
-          "lon": 121.5654
-        },
-        {
-          "name": "台中",
-          "lat": 24.1477,
-          "lon": 120.6736
-        },
-        {
-          "name": "高雄",
-          "lat": 22.6273,
-          "lon": 120.3014
-        }
-      ],
-      "taxPresets": [
-        {
-          "label": "-5% 退稅",
-          "factor": 0.952381,
-          "note": "滿 NT$2,000 退稅參考"
-        },
-        {
-          "label": "+10% 服務費",
-          "factor": 1.1,
-          "note": "餐廳加一服務費"
-        }
-      ]
-    },
-    {
       "code": "THB",
       "name": "泰銖",
       "symbol": "฿",
-      "flag": "🇹🇭",
+      "countryCodes": [
+        "TH"
+      ],
       "unit": 100,
       "defaultAmount": 1000,
       "cities": [
@@ -163,7 +93,9 @@
       "code": "CNY",
       "name": "人民幣",
       "symbol": "¥",
-      "flag": "🇨🇳",
+      "countryCodes": [
+        "CN"
+      ],
       "unit": 100,
       "defaultAmount": 500,
       "cities": [
@@ -197,10 +129,90 @@
       ]
     },
     {
+      "code": "KRW",
+      "name": "韓國幣",
+      "symbol": "₩",
+      "countryCodes": [
+        "KR"
+      ],
+      "unit": 1000,
+      "defaultAmount": 50000,
+      "cities": [
+        {
+          "name": "首爾",
+          "lat": 37.5665,
+          "lon": 126.978
+        },
+        {
+          "name": "釜山",
+          "lat": 35.1796,
+          "lon": 129.0756
+        },
+        {
+          "name": "濟州",
+          "lat": 33.4996,
+          "lon": 126.5312
+        }
+      ],
+      "taxPresets": [
+        {
+          "label": "-7% 估計退稅",
+          "factor": 0.93,
+          "note": "韓國約 6-8% 退稅"
+        },
+        {
+          "label": "+10% 附加稅",
+          "factor": 1.1,
+          "note": "未稅價加 VAT"
+        }
+      ]
+    },
+    {
+      "code": "TWD",
+      "name": "新台幣",
+      "symbol": "NT$",
+      "countryCodes": [
+        "TW"
+      ],
+      "unit": 100,
+      "defaultAmount": 1000,
+      "cities": [
+        {
+          "name": "台北",
+          "lat": 25.033,
+          "lon": 121.5654
+        },
+        {
+          "name": "台中",
+          "lat": 24.1477,
+          "lon": 120.6736
+        },
+        {
+          "name": "高雄",
+          "lat": 22.6273,
+          "lon": 120.3014
+        }
+      ],
+      "taxPresets": [
+        {
+          "label": "-5% 退稅",
+          "factor": 0.952381,
+          "note": "滿 NT$2,000 退稅參考"
+        },
+        {
+          "label": "+10% 服務費",
+          "factor": 1.1,
+          "note": "餐廳加一服務費"
+        }
+      ]
+    },
+    {
       "code": "USD",
       "name": "美元",
       "symbol": "$",
-      "flag": "🇺🇸",
+      "countryCodes": [
+        "US"
+      ],
       "unit": 1,
       "defaultAmount": 100,
       "cities": [
@@ -242,7 +254,9 @@
       "code": "GBP",
       "name": "英鎊",
       "symbol": "£",
-      "flag": "🇬🇧",
+      "countryCodes": [
+        "GB"
+      ],
       "unit": 1,
       "defaultAmount": 100,
       "cities": [
@@ -274,7 +288,19 @@
       "code": "EUR",
       "name": "歐元",
       "symbol": "€",
-      "flag": "🇪🇺",
+      "countryCodes": [
+        "FR",
+        "DE",
+        "IT",
+        "ES",
+        "NL",
+        "BE",
+        "AT",
+        "PT",
+        "IE",
+        "FI",
+        "GR"
+      ],
       "unit": 1,
       "defaultAmount": 100,
       "cities": [
@@ -306,7 +332,9 @@
       "code": "AUD",
       "name": "澳元",
       "symbol": "A$",
-      "flag": "🇦🇺",
+      "countryCodes": [
+        "AU"
+      ],
       "unit": 1,
       "defaultAmount": 100,
       "cities": [
@@ -333,7 +361,9 @@
       "code": "SGD",
       "name": "新加坡元",
       "symbol": "S$",
-      "flag": "🇸🇬",
+      "countryCodes": [
+        "SG"
+      ],
       "unit": 1,
       "defaultAmount": 100,
       "cities": [
@@ -360,7 +390,9 @@
       "code": "CAD",
       "name": "加元",
       "symbol": "C$",
-      "flag": "🇨🇦",
+      "countryCodes": [
+        "CA"
+      ],
       "unit": 1,
       "defaultAmount": 100,
       "cities": [
@@ -442,7 +474,7 @@
       "spreadPct": 0.5,
       "cashbackPct": 0.0,
       "fixedFeeHKD": 40,
-      "note": "發卡行每筆多收 HK$25–$50，加匯率差價，除非使用免手續費 Debit Card（如 Citi Plus / 滙豐萬事達扣賬卡指定機），否則較貴。"
+      "note": "發卡行每筆多收 HK$25–$50，加匯率差價，除非使用免手續費 Debit Card，否則較貴。"
     }
   ],
   "recommendedCards": [
@@ -536,7 +568,7 @@
       {
         "region": "超短途",
         "cities": "台北 / 高雄 / 河內",
-        "flag": "🇹🇼",
+        "flag": "TW",
         "econ": 7000,
         "pey": 11000,
         "biz": 16000
@@ -544,7 +576,7 @@
       {
         "region": "短途 1",
         "cities": "首爾 / 曼谷 / 新加坡 / 上海",
-        "flag": "🇰🇷",
+        "flag": "KR",
         "econ": 9000,
         "pey": 18000,
         "biz": 27000
@@ -552,7 +584,7 @@
       {
         "region": "短途 2",
         "cities": "東京 / 大阪 / 福岡 / 札幌 / 峇里",
-        "flag": "🇯🇵",
+        "flag": "JP",
         "econ": 13000,
         "pey": 23000,
         "biz": 33000
@@ -560,7 +592,7 @@
       {
         "region": "中途",
         "cities": "悉尼 / 墨爾本 / 杜拜 / 馬爾代夫",
-        "flag": "🇦🇺",
+        "flag": "AU",
         "econ": 20000,
         "pey": 39000,
         "biz": 60000
@@ -568,7 +600,7 @@
       {
         "region": "長途",
         "cities": "倫敦 / 巴黎 / 溫哥華 / 三藩市",
-        "flag": "🇬🇧",
+        "flag": "GB",
         "econ": 27000,
         "pey": 52000,
         "biz": 91000
@@ -576,7 +608,7 @@
       {
         "region": "超長途",
         "cities": "紐約 / 多倫多 / 波士頓 / 芝加哥",
-        "flag": "🇺🇸",
+        "flag": "US",
         "econ": 38000,
         "pey": 78000,
         "biz": 119000
