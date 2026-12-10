@@ -1,24 +1,24 @@
 {
-  "updatedAt": "2026-12-10 15:51 HKT",
+  "updatedAt": "2026-12-10 16:12 HKT",
   "sourceMode": "groq-auto",
-  "sourceNote": "GitHub Actions + Groq 自動更新 (2026-12-10 15:51 HKT)",
+  "sourceNote": "GitHub Actions + Groq 自動更新 (2026-12-10 16:12 HKT)",
   "aiStatus": {
     "provider": "Groq",
     "model": "openai/gpt-oss-120b",
     "status": "online",
-    "lastRun": "2026-12-10 15:51 HKT",
-    "latencyMs": 5606,
-    "summary": "成功 2/3 組資料源 · 總耗時 7.7s",
+    "lastRun": "2026-12-10 16:12 HKT",
+    "latencyMs": 8844,
+    "summary": "成功 3/3 組資料源 · 總耗時 15.7s",
     "sources": [
       {
         "name": "香港金行飾金爬蟲",
         "status": "ok",
-        "detail": "香港金價王 · 更新 4 間金行"
+        "detail": "香港金價王 · 更新 3 間金行"
       },
       {
         "name": "香港定期利率爬蟲",
-        "status": "err",
-        "detail": "Groq allam-2-7b HTTP 400: {\"error\":{\"message\":\"Please reduce the length of the messages or"
+        "status": "ok",
+        "detail": "MoneyHero · 更新 21 筆利率"
       },
       {
         "name": "找換店牌價爬蟲",
@@ -190,7 +190,7 @@
         "shop": "百年找換",
         "area": "中環",
         "sellHKD": 7.81,
-        "buyHKD": 7.785,
+        "buyHKD": 7.781,
         "url": "https://bcel1985.blogspot.com/"
       },
       {
@@ -205,8 +205,8 @@
       {
         "shop": "百年找換",
         "area": "中環",
-        "sellHKD": 10.647,
-        "buyHKD": 10.568,
+        "sellHKD": 10.688,
+        "buyHKD": 10.607,
         "url": "https://bcel1985.blogspot.com/"
       },
       {
@@ -228,8 +228,8 @@
       {
         "shop": "百年找換",
         "area": "中環",
-        "sellHKD": 8.856,
-        "buyHKD": 8.813,
+        "sellHKD": 8.885,
+        "buyHKD": 8.84,
         "url": "https://bcel1985.blogspot.com/"
       },
       {
@@ -253,81 +253,121 @@
       "bank": "富邦銀行",
       "currency": "HKD",
       "months": 3,
-      "rate": 3.5,
-      "minAmount": "50萬新資金",
-      "tag": "手機銀行"
-    },
-    {
-      "bank": "PAObank",
-      "currency": "HKD",
-      "months": 3,
-      "rate": 3.4,
-      "minAmount": "HK$100 起",
-      "tag": "數字銀行"
-    },
-    {
-      "bank": "Mox Bank",
-      "currency": "HKD",
-      "months": 3,
-      "rate": 3.25,
-      "minAmount": "HK$1 起",
-      "tag": "新資金"
-    },
-    {
-      "bank": "ZA Bank 眾安",
-      "currency": "HKD",
-      "months": 3,
-      "rate": 3.2,
-      "minAmount": "HK$1 起",
-      "tag": "加息券參考"
-    },
-    {
-      "bank": "滙豐 HSBC",
-      "currency": "HKD",
-      "months": 3,
-      "rate": 3.1,
-      "minAmount": "1萬新資金",
-      "tag": "尚玉/卓越"
-    },
-    {
-      "bank": "中銀香港 BOCHK",
-      "currency": "HKD",
-      "months": 3,
-      "rate": 3,
-      "minAmount": "1萬新資金",
-      "tag": "手機銀行"
-    },
-    {
-      "bank": "恒生銀行",
-      "currency": "HKD",
-      "months": 3,
-      "rate": 3,
-      "minAmount": "1萬新資金",
-      "tag": "特選客戶"
+      "rate": 3.45,
+      "minAmount": "HK$1,000,000",
+      "tag": "最新參考"
     },
     {
       "bank": "富邦銀行",
       "currency": "HKD",
       "months": 6,
-      "rate": 3.35,
-      "minAmount": "50萬新資金",
-      "tag": "手機銀行"
+      "rate": 3.6,
+      "minAmount": "HK$1,000,000",
+      "tag": "最新參考"
     },
     {
-      "bank": "滙豐 HSBC",
-      "currency": "HKD",
-      "months": 6,
-      "rate": 3,
-      "minAmount": "1萬新資金",
-      "tag": "尚玉/卓越"
-    },
-    {
-      "bank": "PAObank",
+      "bank": "富邦銀行",
       "currency": "HKD",
       "months": 12,
+      "rate": 3.75,
+      "minAmount": "HK$1,000,000",
+      "tag": "最新參考"
+    },
+    {
+      "bank": "工銀亞洲",
+      "currency": "HKD",
+      "months": 3,
+      "rate": 3.25,
+      "minAmount": "HK$50,000",
+      "tag": "最新參考"
+    },
+    {
+      "bank": "工銀亞洲",
+      "currency": "HKD",
+      "months": 6,
+      "rate": 3.25,
+      "minAmount": "HK$50,000",
+      "tag": "最新參考"
+    },
+    {
+      "bank": "工銀亞洲",
+      "currency": "HKD",
+      "months": 12,
+      "rate": 3.25,
+      "minAmount": "HK$50,000",
+      "tag": "最新參考"
+    },
+    {
+      "bank": "東亞銀行",
+      "currency": "HKD",
+      "months": 3,
+      "rate": 3.05,
+      "minAmount": "HK$1,000",
+      "tag": "最新參考"
+    },
+    {
+      "bank": "東亞銀行",
+      "currency": "HKD",
+      "months": 6,
       "rate": 3.1,
-      "minAmount": "HK$100 起",
-      "tag": "數字銀行"
+      "minAmount": "HK$1,000",
+      "tag": "最新參考"
+    },
+    {
+      "bank": "東亞銀行",
+      "currency": "HKD",
+      "months": 12,
+      "rate": 3.35,
+      "minAmount": "HK$1,000",
+      "tag": "最新參考"
+    },
+    {
+      "bank": "創興銀行",
+      "currency": "HKD",
+      "months": 3,
+      "rate": 3.2,
+      "minAmount": "詳見銀行條款",
+      "tag": "最新參考"
+    },
+    {
+      "bank": "創興銀行",
+      "currency": "HKD",
+      "months": 6,
+      "rate": 3.3,
+      "minAmount": "詳見銀行條款",
+      "tag": "最新參考"
+    },
+    {
+      "bank": "星展銀行",
+      "currency": "HKD",
+      "months": 3,
+      "rate": 2.95,
+      "minAmount": "HK$50,000",
+      "tag": "最新參考"
+    },
+    {
+      "bank": "星展銀行",
+      "currency": "HKD",
+      "months": 6,
+      "rate": 2.75,
+      "minAmount": "HK$50,000",
+      "tag": "最新參考"
+    },
+    {
+      "bank": "渣打銀行",
+      "currency": "HKD",
+      "months": 3,
+      "rate": 2.4,
+      "minAmount": "HK$10,000",
+      "tag": "最新參考"
+    },
+    {
+      "bank": "滙豐銀行",
+      "currency": "HKD",
+      "months": 3,
+      "rate": 2.2,
+      "minAmount": "HK$10,000",
+      "tag": "最新參考"
     },
     {
       "bank": "富邦銀行",
@@ -383,7 +423,7 @@
       "brand": "周大福",
       "jewelrySell": 43643,
       "jewelryBuy": 34623,
-      "barSell": 41243,
+      "barSell": 41237,
       "barBuy": 35662,
       "unit": "港幣 / 司馬兩 (37.429克)",
       "url": "https://www.chowtaifook.com/zh-hk/eshop/realtime-gold-price.html"
@@ -393,27 +433,18 @@
       "jewelrySell": 43568,
       "jewelryBuy": 34621,
       "barSell": 41172,
-      "barBuy": 35660,
+      "barBuy": 35661,
       "unit": "港幣 / 司馬兩 (37.429克)",
       "url": "https://www.chowsangsang.com/tc/gold-price/"
     },
     {
-      "brand": "六福珠寶",
+      "brand": "六福",
       "jewelrySell": 43560,
       "jewelryBuy": 34622,
       "barSell": 41164,
       "barBuy": 35661,
       "unit": "港幣 / 司馬兩 (37.429克)",
-      "url": "https://www.lukfook.com/tc/gold-price"
-    },
-    {
-      "brand": "謝瑞麟 TSL",
-      "jewelrySell": 43568,
-      "jewelryBuy": 34621,
-      "barSell": 41172,
-      "barBuy": 35660,
-      "unit": "港幣 / 司馬兩 (37.429克)",
-      "url": "https://www.tslj.com/hk/gold-price"
+      "url": "https://hkgoldking.com/"
     }
   ]
 }
