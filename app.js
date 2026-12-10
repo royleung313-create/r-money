@@ -189,49 +189,6 @@ function formatTransferNumber(val) {
   return String(rounded);
 }
 
-// ==================== DYNAMIC R! ICON ====================
-function generateRLogoIcons() {
-  try {
-    const canvas = document.createElement("canvas");
-    canvas.width = 180;
-    canvas.height = 180;
-    const ctx = canvas.getContext("2d");
-
-    const grad = ctx.createLinearGradient(0, 0, 180, 180);
-    grad.addColorStop(0, "#ff3b5c");
-    grad.addColorStop(0.55, "#e11d48");
-    grad.addColorStop(1, "#b91c1c");
-
-    const r = 42;
-    ctx.beginPath();
-    ctx.moveTo(r, 0);
-    ctx.arcTo(180, 0, 180, 180, r);
-    ctx.arcTo(180, 180, 0, 180, r);
-    ctx.arcTo(0, 180, 0, 0, r);
-    ctx.arcTo(0, 0, 180, 0, r);
-    ctx.closePath();
-    ctx.fillStyle = grad;
-    ctx.fill();
-
-    ctx.fillStyle = "#ffffff";
-    ctx.font = "900 96px -apple-system, BlinkMacSystemFont, sans-serif";
-    ctx.textAlign = "center";
-    ctx.textBaseline = "middle";
-    ctx.fillText("R!", 90, 96);
-
-    const dataUrl = canvas.toDataURL("image/png");
-    const appleIcon = document.createElement("link");
-    appleIcon.rel = "apple-touch-icon";
-    appleIcon.href = dataUrl;
-    document.head.appendChild(appleIcon);
-
-    const favIcon = document.createElement("link");
-    favIcon.rel = "icon";
-    favIcon.href = dataUrl;
-    document.head.appendChild(favIcon);
-  } catch (e) {}
-}
-
 // ==================== THEME (Dark Default + Pure White) ====================
 function initTheme() {
   const saved = localStorage.getItem(STORAGE_KEYS.theme) || "dark";
@@ -1375,7 +1332,6 @@ function renderAllModules() {
 }
 
 document.addEventListener("DOMContentLoaded", () => {
-  generateRLogoIcons();
   initTheme();
   initTabs();
   initKeypad();

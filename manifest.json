@@ -6,5 +6,13 @@
   "display": "standalone",
   "background_color": "#0b0f19",
   "theme_color": "#e11d48",
-  "orientation": "portrait"
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "./icon.png?v=3",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
 }
