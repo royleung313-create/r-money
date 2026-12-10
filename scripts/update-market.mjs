@@ -2,6 +2,7 @@
  * R! Money — Automated Market Data Updater (GitHub Actions + Groq)
  * Zero external npm dependencies (Node 20+ built-in fetch).
  * Reads GROQ_API_KEY strictly from environment variable (GitHub Secrets).
+ * Auto-discovers active Groq models so model deprecations never break updates.
  */
 
 import fs from "node:fs/promises";
@@ -9,7 +10,15 @@ import path from "node:path";
 
 const MARKET_PATH = path.resolve("data/market.json");
 const GROQ_API_KEY = process.env.GROQ_API_KEY || "";
-const GROQ_MODELS = ["llama-3.3-70b-versatile", "llama-3.1-8b-instant"];
+
+// Current Groq public production & preview models (Dec 2026+)
+const PREFERRED_GROQ_MODELS = [
+  "openai/gpt-oss-120b",
+  "openai/gpt-oss-20b",
+  "qwen/qwen3.8-27b"
+];
+
+let cachedGroqModels = null;
 
 const HEADERS = {
   "User-Agent":
@@ -50,6 +59,25 @@ function stripHtmlToText(html, maxChars = 12000) {
     .slice(0, maxChars);
 }
 
+function extractJSONFromText(raw) {
+  const cleaned = String(raw || "")
+    .replace(/<think>[\s\S]*?<\/think>/gi, "")
+    .replace(/```json\s*/gi, "")
+    .replace(/```\s*/g, "")
+    .trim();
+
+  try {
+    return JSON.parse(cleaned);
+  } catch (_) {
+    const start = cleaned.indexOf("{");
+    const end = cleaned.lastIndexOf("}");
+    if (start >= 0 && end > start) {
+      return JSON.parse(cleaned.slice(start, end + 1));
+    }
+    throw new Error("無法從 AI 回覆中解析 JSON");
+  }
+}
+
 async function fetchTextSafe(url, timeoutMs = 15000) {
   const ctrl = new AbortController();
   const timer = setTimeout(() => ctrl.abort(), timeoutMs);
@@ -86,52 +114,107 @@ async function fetchLiveSpotFX() {
     const res = await fetch("https://open.er-api.com/v6/latest/HKD");
     const json = await res.json();
     if (json && json.rates) {
-      return json.rates; // 1 HKD = X foreign
+      return json.rates;
     }
   } catch (_) {}
   return null;
+}
+
+// Auto-discover available chat models on user's Groq account so deprecations never cause 404
+async function resolveGroqModels() {
+  if (cachedGroqModels) return cachedGroqModels;
+  if (!GROQ_API_KEY) return PREFERRED_GROQ_MODELS;
+
+  try {
+    const res = await fetch("https://api.groq.com/openai/v1/models", {
+      headers: { "Authorization": `Bearer ${GROQ_API_KEY}` }
+    });
+    if (res.ok) {
+      const json = await res.json();
+      const excluded = /(whisper|guard|safeguard|orpheus|tts|stt|embed|moderation|audio)/i;
+      const available = (json?.data || [])
+        .map((m) => m.id)
+        .filter((id) => id && !excluded.test(id));
+
+      if (available.length > 0) {
+        // Put our preferred models first if available, followed by any other active chat models
+        const ordered = [
+          ...PREFERRED_GROQ_MODELS.filter((m) => available.includes(m)),
+          ...available.filter((m) => !PREFERRED_GROQ_MODELS.includes(m))
+        ];
+        console.log("Auto-discovered Groq models:", ordered.slice(0, 6).join(", "));
+        cachedGroqModels = ordered.slice(0, 5);
+        return cachedGroqModels;
+      }
+    }
+  } catch (err) {
+    console.warn("Model discovery failed, using preferred list:", err.message);
+  }
+
+  cachedGroqModels = PREFERRED_GROQ_MODELS;
+  return cachedGroqModels;
 }
 
 async function callGroqJSON(systemPrompt, userPrompt) {
   if (!GROQ_API_KEY) {
     throw new Error("未設定 GROQ_API_KEY");
   }
+
+  const models = await resolveGroqModels();
   let lastError = null;
-  for (const model of GROQ_MODELS) {
-    const t0 = Date.now();
-    try {
-      const res = await fetch("https://api.groq.com/openai/v1/chat/completions", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "Authorization": `Bearer ${GROQ_API_KEY}`
-        },
-        body: JSON.stringify({
+
+  for (const model of models) {
+    for (const useJsonMode of [true, false]) {
+      const t0 = Date.now();
+      try {
+        const payload = {
           model,
           temperature: 0.1,
-          response_format: { type: "json_object" },
           messages: [
             { role: "system", content: systemPrompt },
             { role: "user", content: userPrompt }
           ]
-        })
-      });
-      const latencyMs = Date.now() - t0;
-      if (!res.ok) {
-        const errBody = await res.text();
-        lastError = new Error(`Groq ${model} HTTP ${res.status}: ${errBody.slice(0, 160)}`);
-        continue;
+        };
+        if (useJsonMode) {
+          payload.response_format = { type: "json_object" };
+        }
+
+        const res = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "Authorization": `Bearer ${GROQ_API_KEY}`
+          },
+          body: JSON.stringify(payload)
+        });
+        const latencyMs = Date.now() - t0;
+
+        if (!res.ok) {
+          const errBody = await res.text();
+          lastError = new Error(`Groq ${model} HTTP ${res.status}: ${errBody.slice(0, 140)}`);
+          // If 404 / model_not_found / decommissioned -> skip straight to next model
+          if (res.status === 404 || /decommissioned|not found|access/i.test(errBody)) {
+            break;
+          }
+          // If 400 on json_object mode -> retry same model without response_format
+          if (res.status === 400 && useJsonMode) {
+            continue;
+          }
+          break;
+        }
+
+        const data = await res.json();
+        const content = data?.choices?.[0]?.message?.content;
+        if (!content) {
+          lastError = new Error(`Groq ${model} 回傳空白內容`);
+          continue;
+        }
+
+        const parsed = extractJSONFromText(content);
+        return { parsed, model, latencyMs };
+      } catch (err) {
+        lastError = err;
       }
-      const data = await res.json();
-      const content = data?.choices?.[0]?.message?.content;
-      if (!content) {
-        lastError = new Error(`Groq ${model} 回傳空白內容`);
-        continue;
-      }
-      const parsed = JSON.parse(content);
-      return { parsed, model, latencyMs };
-    } catch (err) {
-      lastError = err;
     }
   }
   throw lastError || new Error("Groq 呼叫失敗");
@@ -150,7 +233,7 @@ async function updateGoldPrices(existingGold, sourceLogs) {
     return { data: existingGold, usedModel: null, latencyMs: 0, updated: false };
   }
 
-  const sys = `你是香港金融數據整理專家。只輸出合法 JSON，不要任何解釋文字。
+  const sys = `你是香港金融數據整理專家。只輸出合法 JSON，不要任何解釋文字或 markdown 標記。
 從提供的網頁文字中提取香港主要金行今日「999.9 飾金」及「金粒/金條」的每司馬兩港幣價格。
 輸出格式必須嚴格為：
 {
@@ -165,7 +248,7 @@ async function updateGoldPrices(existingGold, sourceLogs) {
   ]
 }
 規則：
-- 價格單位必須是「港幣 / 司馬兩」（數字一般在 20000 到 80000 之間）。
+- 價格單位必須是「港幣 / 司馬兩」（數字一般在 20000 到 95000 之間）。
 - 如果某金行沒有金粒價，請按飾金賣出價約 0.945 倍推算 barSell，飾金買入價約 1.03 倍推算 barBuy，並四捨五入為整數。
 - 優先提取：周大福、周生生、六福珠寶、謝瑞麟 TSL（如果頁面上只有「六福」請寫成「六福珠寶」，「謝瑞麟」寫成「謝瑞麟 TSL」）。
 - 跳過價格為 0 或寫「等待更新」的金行。`;
@@ -218,7 +301,7 @@ async function updateTimeDeposits(existingDeposits, sourceLogs) {
     return { data: existingDeposits, usedModel: null, latencyMs: 0, updated: false };
   }
 
-  const sys = `你是香港銀行定存數據整理專家。只輸出合法 JSON。
+  const sys = `你是香港銀行定存數據整理專家。只輸出合法 JSON，不要任何解釋文字或 markdown 標記。
 從提供的網頁文字中提取香港各大銀行最新定期存款年利率（優先涵蓋 HKD、USD、CNY，期數為 3、6、12 個月）。
 輸出格式必須嚴格為：
 {
@@ -299,7 +382,7 @@ async function updateMoneyChangers(existingChangers, spotRatesFromHKD, sourceLog
         .join(", ")
     : "無";
 
-  const sys = `你是香港找換店匯率整理專家。只輸出合法 JSON。
+  const sys = `你是香港找換店匯率整理專家。只輸出合法 JSON，不要任何解釋文字或 markdown 標記。
 從提供的找換店網頁文字中提取主要貨幣（JPY, KRW, TWD, CNY, THB, USD, GBP, EUR）的「賣出價 sellHKD（客人用港幣唱外幣，每1單位外幣需幾多港幣）」及「買入價 buyHKD（找換店收外幣）」。
 參考市場中間價（防單位錯誤）：${spotSummary}
 輸出格式嚴格為：
@@ -420,7 +503,7 @@ async function main() {
     if (gRes.usedModel) usedModels.add(gRes.usedModel);
     totalAiMs += gRes.latencyMs;
   } catch (err) {
-    sourceLogs.push({ name: "香港金行飾金爬蟲", status: "err", detail: err.message.slice(0, 60) });
+    sourceLogs.push({ name: "香港金行飾金爬蟲", status: "err", detail: err.message.slice(0, 90) });
   }
 
   try {
@@ -429,7 +512,7 @@ async function main() {
     if (dRes.usedModel) usedModels.add(dRes.usedModel);
     totalAiMs += dRes.latencyMs;
   } catch (err) {
-    sourceLogs.push({ name: "香港定期利率爬蟲", status: "err", detail: err.message.slice(0, 60) });
+    sourceLogs.push({ name: "香港定期利率爬蟲", status: "err", detail: err.message.slice(0, 90) });
   }
 
   try {
@@ -438,7 +521,7 @@ async function main() {
     if (cRes.usedModel) usedModels.add(cRes.usedModel);
     totalAiMs += cRes.latencyMs;
   } catch (err) {
-    sourceLogs.push({ name: "找換店牌價爬蟲", status: "err", detail: err.message.slice(0, 60) });
+    sourceLogs.push({ name: "找換店牌價爬蟲", status: "err", detail: err.message.slice(0, 90) });
   }
 
   const okCount = sourceLogs.filter((s) => s.status === "ok").length;
@@ -450,7 +533,7 @@ async function main() {
     sourceNote: `GitHub Actions + Groq 自動更新 (${stamp})`,
     aiStatus: {
       provider: "Groq",
-      model: usedModels.size ? [...usedModels].join(", ") : GROQ_MODELS[0],
+      model: usedModels.size ? [...usedModels].join(", ") : PREFERRED_GROQ_MODELS[0],
       status: errCount === sourceLogs.length ? "error" : okCount > 0 ? "online" : "partial",
       lastRun: stamp,
       latencyMs: totalAiMs,
