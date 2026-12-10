@@ -1,0 +1,394 @@
+{
+  "updatedAt": "2026-12-10 14:00 HKT",
+  "sourceMode": "baseline",
+  "sourceNote": "第一期預設參考數據（第二步接通 GitHub Actions + Groq 後每日自動更新）",
+  "moneyChangers": {
+    "JPY": [
+      {
+        "shop": "小女孩找換店",
+        "area": "上環",
+        "sellHKD": 0.0509,
+        "buyHKD": 0.0498,
+        "url": "https://www.littlegirlexchange.com/"
+      },
+      {
+        "shop": "發達鳥找換店",
+        "area": "深水埗",
+        "sellHKD": 0.051,
+        "buyHKD": 0.0499,
+        "url": "https://www.richbirdhk.com/"
+      },
+      {
+        "shop": "百年找換",
+        "area": "中環",
+        "sellHKD": 0.0512,
+        "buyHKD": 0.0497,
+        "url": "https://bcel1985.blogspot.com/"
+      },
+      {
+        "shop": "堅成找換",
+        "area": "尖沙咀重慶大廈",
+        "sellHKD": 0.0513,
+        "buyHKD": 0.05,
+        "url": "https://www.ksme.hk/"
+      },
+      {
+        "shop": "滙豐銀行 (電匯參考)",
+        "area": "網上銀行",
+        "sellHKD": 0.0516,
+        "buyHKD": 0.0502,
+        "url": "https://www.hsbc.com.hk/zh-hk/investments/products/foreign-exchange/currency-rate/"
+      }
+    ],
+    "KRW": [
+      {
+        "shop": "小女孩找換店",
+        "area": "上環",
+        "sellHKD": 0.00562,
+        "buyHKD": 0.00535,
+        "url": "https://www.littlegirlexchange.com/"
+      },
+      {
+        "shop": "發達鳥找換店",
+        "area": "深水埗",
+        "sellHKD": 0.00565,
+        "buyHKD": 0.00532,
+        "url": "https://www.richbirdhk.com/"
+      },
+      {
+        "shop": "百年找換",
+        "area": "中環",
+        "sellHKD": 0.00568,
+        "buyHKD": 0.0053,
+        "url": "https://bcel1985.blogspot.com/"
+      },
+      {
+        "shop": "堅成找換",
+        "area": "尖沙咀重慶大廈",
+        "sellHKD": 0.00566,
+        "buyHKD": 0.00536,
+        "url": "https://www.ksme.hk/"
+      }
+    ],
+    "TWD": [
+      {
+        "shop": "發達鳥找換店",
+        "area": "深水埗",
+        "sellHKD": 0.2425,
+        "buyHKD": 0.236,
+        "url": "https://www.richbirdhk.com/"
+      },
+      {
+        "shop": "小女孩找換店",
+        "area": "上環",
+        "sellHKD": 0.2428,
+        "buyHKD": 0.2362,
+        "url": "https://www.littlegirlexchange.com/"
+      },
+      {
+        "shop": "百年找換",
+        "area": "中環",
+        "sellHKD": 0.2435,
+        "buyHKD": 0.2355,
+        "url": "https://bcel1985.blogspot.com/"
+      },
+      {
+        "shop": "牛記找換",
+        "area": "上環",
+        "sellHKD": 0.244,
+        "buyHKD": 0.235,
+        "url": "https://www.nkcl.com.hk/"
+      }
+    ],
+    "CNY": [
+      {
+        "shop": "小女孩找換店",
+        "area": "上環",
+        "sellHKD": 1.0785,
+        "buyHKD": 1.072,
+        "url": "https://www.littlegirlexchange.com/"
+      },
+      {
+        "shop": "發達鳥找換店",
+        "area": "深水埗",
+        "sellHKD": 1.079,
+        "buyHKD": 1.0715,
+        "url": "https://www.richbirdhk.com/"
+      },
+      {
+        "shop": "百年找換",
+        "area": "中環",
+        "sellHKD": 1.0805,
+        "buyHKD": 1.07,
+        "url": "https://bcel1985.blogspot.com/"
+      },
+      {
+        "shop": "中銀香港 (電匯參考)",
+        "area": "網上銀行",
+        "sellHKD": 1.082,
+        "buyHKD": 1.073,
+        "url": "https://www.bochk.com/tc/investment/rates/hkdrates.html"
+      }
+    ],
+    "THB": [
+      {
+        "shop": "小女孩找換店",
+        "area": "上環",
+        "sellHKD": 0.2285,
+        "buyHKD": 0.221,
+        "url": "https://www.littlegirlexchange.com/"
+      },
+      {
+        "shop": "發達鳥找換店",
+        "area": "深水埗",
+        "sellHKD": 0.229,
+        "buyHKD": 0.2205,
+        "url": "https://www.richbirdhk.com/"
+      },
+      {
+        "shop": "百年找換",
+        "area": "中環",
+        "sellHKD": 0.23,
+        "buyHKD": 0.2195,
+        "url": "https://bcel1985.blogspot.com/"
+      }
+    ],
+    "USD": [
+      {
+        "shop": "堅成找換",
+        "area": "尖沙咀重慶大廈",
+        "sellHKD": 7.795,
+        "buyHKD": 7.77,
+        "url": "https://www.ksme.hk/"
+      },
+      {
+        "shop": "百年找換",
+        "area": "中環",
+        "sellHKD": 7.798,
+        "buyHKD": 7.768,
+        "url": "https://bcel1985.blogspot.com/"
+      },
+      {
+        "shop": "滙豐銀行 (電匯參考)",
+        "area": "網上銀行",
+        "sellHKD": 7.805,
+        "buyHKD": 7.765,
+        "url": "https://www.hsbc.com.hk/zh-hk/investments/products/foreign-exchange/currency-rate/"
+      }
+    ],
+    "GBP": [
+      {
+        "shop": "百年找換",
+        "area": "中環",
+        "sellHKD": 9.95,
+        "buyHKD": 9.8,
+        "url": "https://bcel1985.blogspot.com/"
+      },
+      {
+        "shop": "發達鳥找換店",
+        "area": "深水埗",
+        "sellHKD": 9.96,
+        "buyHKD": 9.79,
+        "url": "https://www.richbirdhk.com/"
+      },
+      {
+        "shop": "滙豐銀行 (電匯參考)",
+        "area": "網上銀行",
+        "sellHKD": 10.02,
+        "buyHKD": 9.82,
+        "url": "https://www.hsbc.com.hk/zh-hk/investments/products/foreign-exchange/currency-rate/"
+      }
+    ],
+    "EUR": [
+      {
+        "shop": "百年找換",
+        "area": "中環",
+        "sellHKD": 8.28,
+        "buyHKD": 8.15,
+        "url": "https://bcel1985.blogspot.com/"
+      },
+      {
+        "shop": "小女孩找換店",
+        "area": "上環",
+        "sellHKD": 8.29,
+        "buyHKD": 8.14,
+        "url": "https://www.littlegirlexchange.com/"
+      },
+      {
+        "shop": "滙豐銀行 (電匯參考)",
+        "area": "網上銀行",
+        "sellHKD": 8.34,
+        "buyHKD": 8.17,
+        "url": "https://www.hsbc.com.hk/zh-hk/investments/products/foreign-exchange/currency-rate/"
+      }
+    ]
+  },
+  "timeDeposits": [
+    {
+      "bank": "富邦銀行",
+      "currency": "HKD",
+      "months": 3,
+      "rate": 3.5,
+      "minAmount": "50萬新資金",
+      "tag": "手機銀行"
+    },
+    {
+      "bank": "PAObank",
+      "currency": "HKD",
+      "months": 3,
+      "rate": 3.4,
+      "minAmount": "HK$100 起",
+      "tag": "數字銀行"
+    },
+    {
+      "bank": "Mox Bank",
+      "currency": "HKD",
+      "months": 3,
+      "rate": 3.25,
+      "minAmount": "HK$1 起",
+      "tag": "新資金"
+    },
+    {
+      "bank": "ZA Bank 眾安",
+      "currency": "HKD",
+      "months": 3,
+      "rate": 3.2,
+      "minAmount": "HK$1 起",
+      "tag": "加息券參考"
+    },
+    {
+      "bank": "滙豐 HSBC",
+      "currency": "HKD",
+      "months": 3,
+      "rate": 3.1,
+      "minAmount": "1萬新資金",
+      "tag": "尚玉/卓越"
+    },
+    {
+      "bank": "中銀香港 BOCHK",
+      "currency": "HKD",
+      "months": 3,
+      "rate": 3.0,
+      "minAmount": "1萬新資金",
+      "tag": "手機銀行"
+    },
+    {
+      "bank": "恒生銀行",
+      "currency": "HKD",
+      "months": 3,
+      "rate": 3.0,
+      "minAmount": "1萬新資金",
+      "tag": "特選客戶"
+    },
+    {
+      "bank": "富邦銀行",
+      "currency": "HKD",
+      "months": 6,
+      "rate": 3.35,
+      "minAmount": "50萬新資金",
+      "tag": "手機銀行"
+    },
+    {
+      "bank": "滙豐 HSBC",
+      "currency": "HKD",
+      "months": 6,
+      "rate": 3.0,
+      "minAmount": "1萬新資金",
+      "tag": "尚玉/卓越"
+    },
+    {
+      "bank": "PAObank",
+      "currency": "HKD",
+      "months": 12,
+      "rate": 3.1,
+      "minAmount": "HK$100 起",
+      "tag": "數字銀行"
+    },
+    {
+      "bank": "富邦銀行",
+      "currency": "USD",
+      "months": 3,
+      "rate": 4.2,
+      "minAmount": "US$3萬新資金",
+      "tag": "手機銀行"
+    },
+    {
+      "bank": "滙豐 HSBC",
+      "currency": "USD",
+      "months": 3,
+      "rate": 4.0,
+      "minAmount": "US$2,000起",
+      "tag": "新資金"
+    },
+    {
+      "bank": "Mox Bank",
+      "currency": "USD",
+      "months": 3,
+      "rate": 4.1,
+      "minAmount": "US$1 起",
+      "tag": "數字銀行"
+    },
+    {
+      "bank": "中銀香港 BOCHK",
+      "currency": "USD",
+      "months": 6,
+      "rate": 3.9,
+      "minAmount": "US$1,000起",
+      "tag": "手機銀行"
+    },
+    {
+      "bank": "滙豐 HSBC",
+      "currency": "CNY",
+      "months": 3,
+      "rate": 1.8,
+      "minAmount": "¥1萬起",
+      "tag": "網上特惠"
+    },
+    {
+      "bank": "中銀香港 BOCHK",
+      "currency": "CNY",
+      "months": 3,
+      "rate": 1.85,
+      "minAmount": "¥1萬起",
+      "tag": "手機銀行"
+    }
+  ],
+  "goldPrices": [
+    {
+      "brand": "周大福",
+      "jewelrySell": 29880,
+      "jewelryBuy": 26520,
+      "barSell": 28620,
+      "barBuy": 27480,
+      "unit": "港幣 / 司馬兩 (37.429克)",
+      "url": "https://www.ctfeshop.com.hk/gold-price"
+    },
+    {
+      "brand": "周生生",
+      "jewelrySell": 29860,
+      "jewelryBuy": 26500,
+      "barSell": 28600,
+      "barBuy": 27450,
+      "unit": "港幣 / 司馬兩 (37.429克)",
+      "url": "https://www.chowsangsang.com/tc/gold-rate"
+    },
+    {
+      "brand": "六福珠寶",
+      "jewelrySell": 29880,
+      "jewelryBuy": 26510,
+      "barSell": 28610,
+      "barBuy": 27460,
+      "unit": "港幣 / 司馬兩 (37.429克)",
+      "url": "https://www.lukfook.com/tc/gold-price"
+    },
+    {
+      "brand": "謝瑞麟 TSL",
+      "jewelrySell": 29850,
+      "jewelryBuy": 26480,
+      "barSell": 28580,
+      "barBuy": 27420,
+      "unit": "港幣 / 司馬兩 (37.429克)",
+      "url": "https://www.tslj.com/hk/gold-price"
+    }
+  ]
+}

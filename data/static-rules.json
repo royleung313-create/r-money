@@ -1,0 +1,587 @@
+{
+  "version": "2026.12",
+  "currencies": [
+    {
+      "code": "JPY",
+      "name": "日圓",
+      "symbol": "¥",
+      "flag": "🇯🇵",
+      "unit": 100,
+      "defaultAmount": 10000,
+      "cities": [
+        {
+          "name": "東京",
+          "lat": 35.6762,
+          "lon": 139.6503
+        },
+        {
+          "name": "大阪",
+          "lat": 34.6937,
+          "lon": 135.5023
+        },
+        {
+          "name": "福岡",
+          "lat": 33.5902,
+          "lon": 130.4017
+        },
+        {
+          "name": "札幌",
+          "lat": 43.0618,
+          "lon": 141.3545
+        }
+      ],
+      "taxPresets": [
+        {
+          "label": "-10% 退稅",
+          "factor": 0.9090909,
+          "note": "免稅實付 (÷1.1)"
+        },
+        {
+          "label": "+10% 含稅",
+          "factor": 1.1,
+          "note": "一般商品含稅"
+        },
+        {
+          "label": "+8% 食品稅",
+          "factor": 1.08,
+          "note": "外賣/食品輕減稅率"
+        }
+      ]
+    },
+    {
+      "code": "KRW",
+      "name": "韓元",
+      "symbol": "₩",
+      "flag": "🇰🇷",
+      "unit": 1000,
+      "defaultAmount": 50000,
+      "cities": [
+        {
+          "name": "首爾",
+          "lat": 37.5665,
+          "lon": 126.978
+        },
+        {
+          "name": "釜山",
+          "lat": 35.1796,
+          "lon": 129.0756
+        },
+        {
+          "name": "濟州",
+          "lat": 33.4996,
+          "lon": 126.5312
+        }
+      ],
+      "taxPresets": [
+        {
+          "label": "-7% 估計退稅",
+          "factor": 0.93,
+          "note": "韓國約 6-8% 退稅"
+        },
+        {
+          "label": "+10% 附加稅",
+          "factor": 1.1,
+          "note": "未稅價加 VAT"
+        }
+      ]
+    },
+    {
+      "code": "TWD",
+      "name": "新台幣",
+      "symbol": "NT$",
+      "flag": "🇹🇼",
+      "unit": 100,
+      "defaultAmount": 1000,
+      "cities": [
+        {
+          "name": "台北",
+          "lat": 25.033,
+          "lon": 121.5654
+        },
+        {
+          "name": "台中",
+          "lat": 24.1477,
+          "lon": 120.6736
+        },
+        {
+          "name": "高雄",
+          "lat": 22.6273,
+          "lon": 120.3014
+        }
+      ],
+      "taxPresets": [
+        {
+          "label": "-5% 退稅",
+          "factor": 0.952381,
+          "note": "滿 NT$2,000 退稅參考"
+        },
+        {
+          "label": "+10% 服務費",
+          "factor": 1.1,
+          "note": "餐廳加一服務費"
+        }
+      ]
+    },
+    {
+      "code": "THB",
+      "name": "泰銖",
+      "symbol": "฿",
+      "flag": "🇹🇭",
+      "unit": 100,
+      "defaultAmount": 1000,
+      "cities": [
+        {
+          "name": "曼谷",
+          "lat": 13.7563,
+          "lon": 100.5018
+        },
+        {
+          "name": "清邁",
+          "lat": 18.7883,
+          "lon": 98.9853
+        },
+        {
+          "name": "布吉",
+          "lat": 7.8804,
+          "lon": 98.3923
+        }
+      ],
+      "taxPresets": [
+        {
+          "label": "+17.7% 稅及加一",
+          "factor": 1.177,
+          "note": "泰國餐廳 ++ 參考"
+        },
+        {
+          "label": "-5% 估計退稅",
+          "factor": 0.95,
+          "note": "滿 2,000 泰銖退稅參考"
+        }
+      ]
+    },
+    {
+      "code": "CNY",
+      "name": "人民幣",
+      "symbol": "¥",
+      "flag": "🇨🇳",
+      "unit": 100,
+      "defaultAmount": 500,
+      "cities": [
+        {
+          "name": "深圳",
+          "lat": 22.5431,
+          "lon": 114.0579
+        },
+        {
+          "name": "廣州",
+          "lat": 23.1291,
+          "lon": 113.2644
+        },
+        {
+          "name": "上海",
+          "lat": 31.2304,
+          "lon": 121.4737
+        },
+        {
+          "name": "北京",
+          "lat": 39.9042,
+          "lon": 116.4074
+        }
+      ],
+      "taxPresets": [
+        {
+          "label": "-9% 離境退稅",
+          "factor": 0.91,
+          "note": "約 9% 實收退稅參考"
+        }
+      ]
+    },
+    {
+      "code": "USD",
+      "name": "美元",
+      "symbol": "$",
+      "flag": "🇺🇸",
+      "unit": 1,
+      "defaultAmount": 100,
+      "cities": [
+        {
+          "name": "紐約",
+          "lat": 40.7128,
+          "lon": -74.006
+        },
+        {
+          "name": "洛杉磯",
+          "lat": 34.0522,
+          "lon": -118.2437
+        },
+        {
+          "name": "三藩市",
+          "lat": 37.7749,
+          "lon": -122.4194
+        }
+      ],
+      "taxPresets": [
+        {
+          "label": "+8.875% 紐約稅",
+          "factor": 1.08875,
+          "note": "銷售稅參考"
+        },
+        {
+          "label": "+15% 小費",
+          "factor": 1.15,
+          "note": "餐廳小費參考"
+        },
+        {
+          "label": "+20% 小費",
+          "factor": 1.2,
+          "note": "晚餐小費參考"
+        }
+      ]
+    },
+    {
+      "code": "GBP",
+      "name": "英鎊",
+      "symbol": "£",
+      "flag": "🇬🇧",
+      "unit": 1,
+      "defaultAmount": 100,
+      "cities": [
+        {
+          "name": "倫敦",
+          "lat": 51.5074,
+          "lon": -0.1278
+        },
+        {
+          "name": "曼徹斯特",
+          "lat": 53.4808,
+          "lon": -2.2426
+        },
+        {
+          "name": "愛丁堡",
+          "lat": 55.9533,
+          "lon": -3.1883
+        }
+      ],
+      "taxPresets": [
+        {
+          "label": "+12.5% 服務費",
+          "factor": 1.125,
+          "note": "倫敦餐廳常見服務費"
+        }
+      ]
+    },
+    {
+      "code": "EUR",
+      "name": "歐元",
+      "symbol": "€",
+      "flag": "🇪🇺",
+      "unit": 1,
+      "defaultAmount": 100,
+      "cities": [
+        {
+          "name": "巴黎",
+          "lat": 48.8566,
+          "lon": 2.3522
+        },
+        {
+          "name": "羅馬",
+          "lat": 41.9028,
+          "lon": 12.4964
+        },
+        {
+          "name": "阿姆斯特丹",
+          "lat": 52.3676,
+          "lon": 4.9041
+        }
+      ],
+      "taxPresets": [
+        {
+          "label": "-12% 估計退稅",
+          "factor": 0.88,
+          "note": "歐洲名牌約 10-12% 實退"
+        }
+      ]
+    },
+    {
+      "code": "AUD",
+      "name": "澳元",
+      "symbol": "A$",
+      "flag": "🇦🇺",
+      "unit": 1,
+      "defaultAmount": 100,
+      "cities": [
+        {
+          "name": "悉尼",
+          "lat": -33.8688,
+          "lon": 151.2093
+        },
+        {
+          "name": "墨爾本",
+          "lat": -37.8136,
+          "lon": 144.9631
+        }
+      ],
+      "taxPresets": [
+        {
+          "label": "-9% TRS 退稅",
+          "factor": 0.9090909,
+          "note": "單張滿 A$300 退 GST"
+        }
+      ]
+    },
+    {
+      "code": "SGD",
+      "name": "新加坡元",
+      "symbol": "S$",
+      "flag": "🇸🇬",
+      "unit": 1,
+      "defaultAmount": 100,
+      "cities": [
+        {
+          "name": "新加坡",
+          "lat": 1.3521,
+          "lon": 103.8198
+        }
+      ],
+      "taxPresets": [
+        {
+          "label": "+19.9% 稅及加一",
+          "factor": 1.199,
+          "note": "10% 服務費 + 9% GST"
+        },
+        {
+          "label": "-7% 估計退稅",
+          "factor": 0.93,
+          "note": "旅客退稅參考"
+        }
+      ]
+    },
+    {
+      "code": "CAD",
+      "name": "加元",
+      "symbol": "C$",
+      "flag": "🇨🇦",
+      "unit": 1,
+      "defaultAmount": 100,
+      "cities": [
+        {
+          "name": "溫哥華",
+          "lat": 49.2827,
+          "lon": -123.1207
+        },
+        {
+          "name": "多倫多",
+          "lat": 43.6532,
+          "lon": -79.3832
+        }
+      ],
+      "taxPresets": [
+        {
+          "label": "+12% BC 稅",
+          "factor": 1.12,
+          "note": "溫哥華 GST+PST"
+        },
+        {
+          "label": "+13% ON 稅",
+          "factor": 1.13,
+          "note": "多倫多 HST"
+        }
+      ]
+    }
+  ],
+  "paymentMethods": [
+    {
+      "name": "銀聯雙幣卡 / 扣賬卡 (免外幣費)",
+      "type": "card",
+      "fxFeePct": 0.0,
+      "spreadPct": 0.35,
+      "cashbackPct": 1.0,
+      "fixedFeeHKD": 0,
+      "note": "0% 外幣交易費，匯率貼近銀聯官方價；適合中、日、韓、台實體店。"
+    },
+    {
+      "name": "高回贈海外 Visa / Mastercard",
+      "type": "card",
+      "fxFeePct": 1.95,
+      "spreadPct": 0.3,
+      "cashbackPct": 4.0,
+      "fixedFeeHKD": 0,
+      "note": "收 1.95% 外幣手續費，但扣完 4%+ 回贈後往往倒賺，比唱現金更抵！"
+    },
+    {
+      "name": "銀行多幣種 Debit Card (如滙豐/Citi/Mox/ZA)",
+      "type": "debit",
+      "fxFeePct": 0.0,
+      "spreadPct": 0.45,
+      "cashbackPct": 0.5,
+      "fixedFeeHKD": 0,
+      "note": "預先在 App 趁低價唱定外幣直接扣數，0% 外幣手續費，免受結算日匯率波動。"
+    },
+    {
+      "name": "普通 Visa / Mastercard (低回贈)",
+      "type": "card",
+      "fxFeePct": 1.95,
+      "spreadPct": 0.3,
+      "cashbackPct": 0.4,
+      "fixedFeeHKD": 0,
+      "note": "收 1.95% 手續費但回贈低，外遊盡量避免使用；切記拒絕 DCC 港幣結算！"
+    },
+    {
+      "name": "海外 ATM 銀聯提款 (香港提款卡)",
+      "type": "atm",
+      "fxFeePct": 0.0,
+      "spreadPct": 0.4,
+      "cashbackPct": 0.0,
+      "fixedFeeHKD": 25,
+      "note": "發卡行每筆約收 HK$15–$25（部分銀行免費），當地機主另可能收約 ¥110–¥220；建議一次過提大額攤薄手續費。"
+    },
+    {
+      "name": "海外 ATM Plus / Cirrus 提款",
+      "type": "atm",
+      "fxFeePct": 1.0,
+      "spreadPct": 0.5,
+      "cashbackPct": 0.0,
+      "fixedFeeHKD": 40,
+      "note": "發卡行每筆多收 HK$25–$50，加匯率差價，除非使用免手續費 Debit Card（如 Citi Plus / 滙豐萬事達扣賬卡指定機），否則較貴。"
+    }
+  ],
+  "recommendedCards": [
+    {
+      "name": "中銀 Cheers Visa Infinite / Signature",
+      "network": "Visa",
+      "fee": "1.95%",
+      "reward": "海外高達 4% / HK$1.5=1里",
+      "netHighlight": "扣費倒賺約 2%",
+      "tip": "需每月簽滿指定門檻，餐飲及旅遊簽賬極強。"
+    },
+    {
+      "name": "恒生 Travel+ Visa Signature",
+      "network": "Visa",
+      "fee": "1.95%",
+      "reward": "日韓泰新台高達 7% +FUN",
+      "netHighlight": "扣費倒賺約 5%",
+      "tip": "去日本、韓國、泰國、台灣、新加坡必備，留意每月簽賬門檻及上限。"
+    },
+    {
+      "name": "滙豐 EveryMile 信用卡",
+      "network": "Visa",
+      "fee": "1.95%",
+      "reward": "海外低至 HK$2 = 1 里",
+      "netHighlight": "儲里數＋入 Lounge",
+      "tip": "可免手續費兌換多種里數，附送每年免費機場貴賓室。"
+    },
+    {
+      "name": "信銀國際 Motion / 安信 EarnMORE",
+      "network": "Mastercard / 銀聯",
+      "fee": "銀聯 0% / MC 1.95%",
+      "reward": "EarnMORE 銀聯無腦 2% 回贈",
+      "netHighlight": "銀聯實賺 2%",
+      "tip": "不想計門檻，銀聯 0% 手續費加 2% 回贈最簡單安心。"
+    },
+    {
+      "name": "滙豐 / Citi 多幣種扣賬卡 (Debit Card)",
+      "network": "Mastercard",
+      "fee": "0% (直接扣外幣戶口)",
+      "reward": "0.4%–0.5% 現金回贈",
+      "netHighlight": "提款＋簽賬零手續費",
+      "tip": "平時喺手機銀行趁低位買定日圓/英鎊，去當地拍卡同指定 ATM 提款免手續費。"
+    }
+  ],
+  "dbs": {
+    "cards": [
+      {
+        "id": "black_mc",
+        "name": "DBS Black World Mastercard®",
+        "dbsPer1000": 48,
+        "feePer5000": 0,
+        "feeNote": "豁免兌換手續費",
+        "earnLocal": "HK$6 = 1 里",
+        "earnOverseas": "HK$4 = 1 里"
+      },
+      {
+        "id": "black_ae",
+        "name": "DBS Black American Express® Card",
+        "dbsPer1000": 72,
+        "feePer5000": 0,
+        "feeNote": "豁免兌換手續費",
+        "earnLocal": "HK$9 = 1 里",
+        "earnOverseas": "HK$6 = 1 里"
+      },
+      {
+        "id": "other_dbs",
+        "name": "其他 DBS 信用卡 (Eminent / Live Fresh 等)",
+        "dbsPer1000": 72,
+        "feePer5000": 100,
+        "feeNote": "每換領 5,000 里（或其部分）收 HK$100",
+        "earnLocal": "視乎卡種",
+        "earnOverseas": "視乎卡種"
+      },
+      {
+        "id": "compass",
+        "name": "DBS COMPASS VISA",
+        "dbsPer1000": 100,
+        "feePer5000": 100,
+        "feeNote": "每換領 5,000 里（或其部分）收 HK$100",
+        "earnLocal": "COMPASS Dollar",
+        "earnOverseas": "COMPASS Dollar"
+      }
+    ],
+    "programs": [
+      "亞洲萬里通 Asia Miles",
+      "英航 Avios",
+      "新航 KrisFlyer",
+      "鳳凰知音 PhoenixMiles"
+    ],
+    "destinations": [
+      {
+        "region": "超短途",
+        "cities": "台北 / 高雄 / 河內",
+        "flag": "🇹🇼",
+        "econ": 7000,
+        "pey": 11000,
+        "biz": 16000
+      },
+      {
+        "region": "短途 1",
+        "cities": "首爾 / 曼谷 / 新加坡 / 上海",
+        "flag": "🇰🇷",
+        "econ": 9000,
+        "pey": 18000,
+        "biz": 27000
+      },
+      {
+        "region": "短途 2",
+        "cities": "東京 / 大阪 / 福岡 / 札幌 / 峇里",
+        "flag": "🇯🇵",
+        "econ": 13000,
+        "pey": 23000,
+        "biz": 33000
+      },
+      {
+        "region": "中途",
+        "cities": "悉尼 / 墨爾本 / 杜拜 / 馬爾代夫",
+        "flag": "🇦🇺",
+        "econ": 20000,
+        "pey": 39000,
+        "biz": 60000
+      },
+      {
+        "region": "長途",
+        "cities": "倫敦 / 巴黎 / 溫哥華 / 三藩市",
+        "flag": "🇬🇧",
+        "econ": 27000,
+        "pey": 52000,
+        "biz": 91000
+      },
+      {
+        "region": "超長途",
+        "cities": "紐約 / 多倫多 / 波士頓 / 芝加哥",
+        "flag": "🇺🇸",
+        "econ": 38000,
+        "pey": 78000,
+        "biz": 119000
+      }
+    ],
+    "chartNote": "以上為國泰航空 Asia Miles 2026年5月最新標準飛行獎勵單程所需里數（來回 ×2，稅項及附加費另計）。"
+  }
+}
