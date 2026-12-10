@@ -12,7 +12,8 @@ const STORAGE_KEYS = {
   currency: "rmoney_last_currency",
   city: "rmoney_last_city",
   fxCache: "rmoney_fx_rates_cache",
-  customCurrencies: "rmoney_custom_currencies"
+  customCurrencies: "rmoney_custom_currencies",
+  hiddenCurrencies: "rmoney_hidden_currencies"
 };
 
 const FALLBACK_RATES_FROM_HKD = {
@@ -177,9 +178,11 @@ const state = {
   activeTaxLabel: "原價基準",
 
   // Tab 2 Multi-Currency Board State
+  baseCurrencies: [],
   boardActiveCode: "JPY",
   boardExpr: "100",
   boardShowAll: false,
+  boardEditMode: false,
 
   // Keypad state
   keypadCollapsed: true,
@@ -508,8 +511,9 @@ async function loadAppData(bypassCache = false) {
     fetch(`./data/market.json${qs}`)
   ]);
   state.rules = await rulesRes.json();
+  state.baseCurrencies = JSON.parse(JSON.stringify(state.rules.currencies));
   state.market = await marketRes.json();
-  mergeSavedCustomCurrencies();
+  applyLocalCurrencyPreferences();
 
   if (!bypassCache) {
     try {
@@ -572,7 +576,7 @@ function initFXTab() {
   const addChip = document.createElement("button");
   addChip.type = "button";
   addChip.className = "cur-chip add-cur-chip";
-  addChip.innerHTML = `<span>＋ 加貨幣</span>`;
+  addChip.innerHTML = `<span>＋ / 管理</span>`;
   addChip.addEventListener("click", openAddCurModal);
   chipsWrap.appendChild(addChip);
 
@@ -879,12 +883,24 @@ function initExchangeTab() {
     renderMultiCurrencyBoard();
   });
 
+  $("toggleEditCurBtn").addEventListener("click", () => {
+    state.boardEditMode = !state.boardEditMode;
+    const btn = $("toggleEditCurBtn");
+    btn.classList.toggle("edit-active", state.boardEditMode);
+    btn.textContent = state.boardEditMode ? "✓ 完成" : "🗑️ 管理";
+    $("boardHintLine").textContent = state.boardEditMode
+      ? "點按右邊「✕ 刪除」即可由本機清單移除（只影響你這部手機）"
+      : "點擊任何貨幣即把目前數值轉去該幣種並重算全部（支援 + − × ÷）";
+    renderMultiCurrencyBoard();
+  });
+
   renderMultiCurrencyBoard();
 
   const changerSel = $("changerCurrencySelect");
   changerSel.innerHTML = "";
+  const allCatalogForNames = [...state.baseCurrencies, ...EXTRA_CURRENCY_CATALOG];
   Object.keys(state.market.moneyChangers).forEach((code) => {
-    const cur = getCurrencyObj(code);
+    const cur = allCatalogForNames.find((c) => c.code === code);
     const opt = document.createElement("option");
     opt.value = code;
     opt.textContent = cur ? `${cur.name} (${code})` : code;
@@ -892,6 +908,7 @@ function initExchangeTab() {
   });
   changerSel.value = state.market.moneyChangers[state.selectedCurrency] ? state.selectedCurrency : "JPY";
   changerSel.addEventListener("change", renderMoneyChangers);
+  $("changerAreaSelect").addEventListener("change", renderMoneyChangers);
   renderMoneyChangers();
 
   const compSel = $("compareCurrency");
@@ -929,9 +946,11 @@ function initExchangeTab() {
 function renderMultiCurrencyBoard() {
   const wrap = $("multiCurrencyList");
   wrap.innerHTML = "";
+  const activeSet = new Set(["HKD", ...state.rules.currencies.map((c) => c.code)]);
   const allCodes = ["HKD", ...state.rules.currencies.map((c) => c.code)];
   const customCodes = state.rules.currencies.filter((c) => c.isCustom).map((c) => c.code);
-  const corePlusCustom = [...new Set([...CORE_BOARD_CODES, ...customCodes])];
+  const coreVisible = CORE_BOARD_CODES.filter((c) => activeSet.has(c));
+  const corePlusCustom = [...new Set([...coreVisible, ...customCodes])];
   const codes = state.boardShowAll ? allCodes : corePlusCustom;
   const activeVal = evaluateExpression(state.boardExpr);
   const exprHasOp = hasOperator(state.boardExpr);
@@ -959,23 +978,33 @@ function renderMultiCurrencyBoard() {
         ${isActive && exprHasOp ? `<div class="cur-expr-sub">${prettyExpr(state.boardExpr)} =</div>` : ""}
         <div class="cur-amount-line">
           <span class="cur-amount">${displayVal}</span>
-          ${isActive ? '<span class="cursor-caret"></span>' : ""}
+          ${isActive && !state.boardEditMode ? '<span class="cursor-caret"></span>' : ""}
         </div>
         <div class="cur-sub-name">${meta.name} ${meta.symbol}</div>
       </div>
+      ${state.boardEditMode && code !== "HKD" ? `<button type="button" class="row-del-btn" data-del="${code}">✕ 刪除</button>` : ""}
     `;
 
-    row.addEventListener("click", () => {
-      // Click another currency -> transfer current value directly to that currency!
-      if (!isActive) {
-        const currentNum = evaluateExpression(state.boardExpr);
-        state.boardActiveCode = code;
-        state.boardExpr = formatTransferNumber(currentNum);
-        renderMultiCurrencyBoard();
+    if (state.boardEditMode && code !== "HKD") {
+      const delBtn = row.querySelector(".row-del-btn");
+      if (delBtn) {
+        delBtn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          removeCurrencyLocally(code);
+        });
       }
-      state.keypadCollapsed = false;
-      updateKeypadVisibility();
-    });
+    } else {
+      row.addEventListener("click", () => {
+        if (!isActive) {
+          const currentNum = evaluateExpression(state.boardExpr);
+          state.boardActiveCode = code;
+          state.boardExpr = formatTransferNumber(currentNum);
+          renderMultiCurrencyBoard();
+        }
+        state.keypadCollapsed = false;
+        updateKeypadVisibility();
+      });
+    }
 
     wrap.appendChild(row);
   });
@@ -983,16 +1012,36 @@ function renderMultiCurrencyBoard() {
   $("quoteUpdateLabel").textContent = `市場中間價 · ${state.fxUpdatedAt}`;
 }
 
+function matchDistrictFilter(shopRow, filterVal) {
+  if (filterVal === "ALL") return true;
+  const text = `${shopRow.shop || ""} ${shopRow.area || ""}`;
+  if (filterVal === "NT_WEST") return /(元朗|屯門|天水圍|錦上路|洪水橋)/.test(text);
+  if (filterVal === "NT_OTHER") return /(沙田|荃灣|葵涌|葵芳|上水|粉嶺|大埔|將軍澳|馬鞍山|青衣|東涌|大圍|火炭)/.test(text);
+  if (filterVal === "KLN") return /(旺角|尖沙咀|深水埗|油麻地|觀塘|荔枝角|九龍灣|彩虹|佐敦|太子|紅磡|長沙灣|黃大仙|九龍城|樂富|土瓜灣|美孚|新蒲崗)/.test(text);
+  if (filterVal === "HKI") return /(中環|上環|銅鑼灣|灣仔|北角|太古|柴灣|西環|堅尼地城|金鐘|天后|炮台山|香港仔|鰂魚涌|筲箕灣)/.test(text);
+  if (filterVal === "BANK") return /(銀行|網上|電匯|HSBC|BOCHK|恒生|渣打|花旗|DBS)/i.test(text);
+  return true;
+}
+
 function renderMoneyChangers() {
   const code = $("changerCurrencySelect").value;
-  const rows = [...(state.market.moneyChangers[code] || [])].sort((a, b) => a.sellHKD - b.sellHKD);
+  const areaFilter = $("changerAreaSelect")?.value || "ALL";
+  const allRows = [...(state.market.moneyChangers[code] || [])].sort((a, b) => a.sellHKD - b.sellHKD);
+  const rows = allRows.filter((r) => matchDistrictFilter(r, areaFilter));
+
+  $("changerCountBadge").textContent = `${rows.length} 間`;
   $("marketSourceNote").textContent = `更新：${state.market.updatedAt} ｜ ${state.market.sourceNote}`;
 
   const tbody = $("changerTableBody");
   tbody.innerHTML = "";
+  if (rows.length === 0) {
+    tbody.innerHTML = `<tr><td colspan="4" class="small-muted" style="text-align:center;padding:16px 8px;">呢個地區暫無此貨幣牌價，可切換「全部地區」或按下方分區格價連結查詢。</td></tr>`;
+    return;
+  }
+
   rows.forEach((r, idx) => {
     const tr = document.createElement("tr");
-    const decimals = r.sellHKD < 0.02 ? 5 : r.sellHKD < 1 ? 4 : 3;
+    const decimals = r.sellHKD < 0.002 ? 6 : r.sellHKD < 0.02 ? 5 : r.sellHKD < 1 ? 4 : 3;
     tr.innerHTML = `
       <td>
         <strong>${r.shop}</strong>${idx === 0 ? '<span class="best-tag">最抵唱</span>' : ''}
@@ -1000,7 +1049,7 @@ function renderMoneyChangers() {
       </td>
       <td><strong>${r.sellHKD.toFixed(decimals)}</strong></td>
       <td class="small-muted">${r.buyHKD.toFixed(decimals)}</td>
-      <td><a href="${r.url}" target="_blank" rel="noopener" class="ext-chip">官網</a></td>
+      <td><a href="${r.url}" target="_blank" rel="noopener" class="ext-chip">牌價</a></td>
     `;
     tbody.appendChild(tr);
   });
@@ -1429,7 +1478,7 @@ async function runLiveDiagnostics() {
 }
 
 
-// ==================== CUSTOM CURRENCIES (e.g. VND 越南盾) ====================
+// ==================== LOCAL PERSONAL CURRENCY MANAGER (Add / Delete / Reset) ====================
 function getSavedCustomList() {
   try {
     const arr = JSON.parse(localStorage.getItem(STORAGE_KEYS.customCurrencies) || "[]");
@@ -1443,12 +1492,25 @@ function saveCustomList(arr) {
   localStorage.setItem(STORAGE_KEYS.customCurrencies, JSON.stringify(arr));
 }
 
+function getHiddenList() {
+  try {
+    const arr = JSON.parse(localStorage.getItem(STORAGE_KEYS.hiddenCurrencies) || "[]");
+    return Array.isArray(arr) ? arr : [];
+  } catch (_) {
+    return [];
+  }
+}
+
+function saveHiddenList(arr) {
+  localStorage.setItem(STORAGE_KEYS.hiddenCurrencies, JSON.stringify(arr));
+}
+
 function buildCustomCurrencyObj(code, customName = "") {
   const upper = String(code || "").trim().toUpperCase();
+  const baseMatch = state.baseCurrencies.find((c) => c.code === upper);
+  if (baseMatch) return JSON.parse(JSON.stringify(baseMatch));
   const preset = EXTRA_CURRENCY_CATALOG.find((c) => c.code === upper);
-  if (preset) {
-    return { ...preset, isCustom: true };
-  }
+  if (preset) return { ...preset, isCustom: true };
   return {
     code: upper,
     name: customName || upper,
@@ -1462,56 +1524,100 @@ function buildCustomCurrencyObj(code, customName = "") {
   };
 }
 
-function mergeSavedCustomCurrencies() {
-  const saved = getSavedCustomList();
-  for (const item of saved) {
+function applyLocalCurrencyPreferences() {
+  const hiddenSet = new Set(getHiddenList());
+  // Start from built-in currencies minus hidden ones
+  let list = state.baseCurrencies
+    .filter((c) => !hiddenSet.has(c.code))
+    .map((c) => JSON.parse(JSON.stringify(c)));
+
+  // Append user's local custom currencies
+  for (const item of getSavedCustomList()) {
     const code = typeof item === "string" ? item : item.code;
     const name = typeof item === "string" ? "" : item.name;
-    if (!code) continue;
-    if (!state.rules.currencies.some((c) => c.code === code)) {
-      state.rules.currencies.push(buildCustomCurrencyObj(code, name));
+    if (!code || hiddenSet.has(code)) continue;
+    if (!list.some((c) => c.code === code)) {
+      list.push(buildCustomCurrencyObj(code, name));
     }
   }
+
+  // Safety: never allow empty list (keep JPY at minimum)
+  if (list.length === 0 && state.baseCurrencies.length > 0) {
+    list = [JSON.parse(JSON.stringify(state.baseCurrencies[0]))];
+  }
+  state.rules.currencies = list;
 }
 
-function addCustomCurrency(code, customName = "") {
+function addCurrencyLocally(code, customName = "") {
   const upper = String(code || "").trim().toUpperCase();
   if (!/^[A-Z]{3}$/.test(upper) || upper === "HKD") {
     alert("請輸入有效的 3 位貨幣代碼（例如 VND、MYR、MOP）");
     return;
   }
-  if (!state.rules.currencies.some((c) => c.code === upper)) {
-    const obj = buildCustomCurrencyObj(upper, customName);
-    state.rules.currencies.push(obj);
+
+  // Un-hide if it was previously hidden
+  const nextHidden = getHiddenList().filter((c) => c !== upper);
+  saveHiddenList(nextHidden);
+
+  const isBuiltIn = state.baseCurrencies.some((c) => c.code === upper);
+  if (!isBuiltIn) {
     const saved = getSavedCustomList();
     if (!saved.some((x) => (typeof x === "string" ? x : x.code) === upper)) {
+      const obj = buildCustomCurrencyObj(upper, customName);
       saved.push({ code: upper, name: obj.name });
       saveCustomList(saved);
     }
+  }
+
+  applyLocalCurrencyPreferences();
+  refreshCurrencyUI();
+  renderAddCurModalContent();
+}
+
+function removeCurrencyLocally(code) {
+  const upper = String(code || "").toUpperCase();
+  if (upper === "HKD") return;
+  if (state.rules.currencies.length <= 1) {
+    alert("最少需要保留 1 種外幣以便換算。");
+    return;
+  }
+
+  const isBuiltIn = state.baseCurrencies.some((c) => c.code === upper);
+  if (isBuiltIn) {
+    const hidden = getHiddenList();
+    if (!hidden.includes(upper)) {
+      hidden.push(upper);
+      saveHiddenList(hidden);
+    }
+  } else {
+    const saved = getSavedCustomList().filter((x) => (typeof x === "string" ? x : x.code) !== upper);
+    saveCustomList(saved);
+  }
+
+  applyLocalCurrencyPreferences();
+
+  const fallbackCode = state.rules.currencies[0]?.code || "JPY";
+  if (state.selectedCurrency === upper) {
+    state.selectedCurrency = fallbackCode;
+    localStorage.setItem(STORAGE_KEYS.currency, fallbackCode);
+    selectHomeCurrency(fallbackCode);
+  }
+  if (state.boardActiveCode === upper) {
+    state.boardActiveCode = "HKD";
   }
   refreshCurrencyUI();
   renderAddCurModalContent();
 }
 
-function removeCustomCurrency(code) {
-  const upper = String(code || "").toUpperCase();
-  state.rules.currencies = state.rules.currencies.filter((c) => !(c.isCustom && c.code === upper));
-  const saved = getSavedCustomList().filter((x) => (typeof x === "string" ? x : x.code) !== upper);
-  saveCustomList(saved);
-
-  if (state.selectedCurrency === upper) {
-    state.selectedCurrency = "JPY";
-    localStorage.setItem(STORAGE_KEYS.currency, "JPY");
-  }
-  if (state.boardActiveCode === upper) {
-    state.boardActiveCode = "JPY";
-  }
+function resetLocalCurrencies() {
+  localStorage.removeItem(STORAGE_KEYS.hiddenCurrencies);
+  localStorage.removeItem(STORAGE_KEYS.customCurrencies);
+  applyLocalCurrencyPreferences();
   refreshCurrencyUI();
   renderAddCurModalContent();
 }
 
 function refreshCurrencyUI() {
-  // Re-render Tab 1 chips
   const chipsWrap = $("currencyChips");
   if (chipsWrap) {
     chipsWrap.innerHTML = "";
@@ -1527,13 +1633,14 @@ function refreshCurrencyUI() {
     const addChip = document.createElement("button");
     addChip.type = "button";
     addChip.className = "cur-chip add-cur-chip";
-    addChip.innerHTML = `<span>＋ 加貨幣</span>`;
+    addChip.innerHTML = `<span>＋ / 管理</span>`;
     addChip.addEventListener("click", openAddCurModal);
     chipsWrap.appendChild(addChip);
   }
 
-  // Re-render Tab 2 board + compare dropdown
+  renderDualRows();
   renderMultiCurrencyBoard();
+
   const compSel = $("compareCurrency");
   if (compSel) {
     const prevVal = compSel.value;
@@ -1559,6 +1666,7 @@ function initAddCurrencyModal() {
   });
 
   $("curSearchInput").addEventListener("input", renderAddCurModalContent);
+  $("resetCurListBtn").addEventListener("click", resetLocalCurrencies);
 
   $("addManualIsoBtn").addEventListener("click", () => {
     const iso = ($("manualIsoInput").value || "").trim().toUpperCase();
@@ -1570,7 +1678,7 @@ function initAddCurrencyModal() {
       alert(`暫時找不到「${iso}」的匯率數據，請檢查代碼是否正確。`);
       return;
     }
-    addCustomCurrency(iso, iso);
+    addCurrencyLocally(iso, iso);
     $("manualIsoInput").value = "";
     selectHomeCurrency(iso);
     closeAddCurModal();
@@ -1591,48 +1699,18 @@ function closeAddCurModal() {
 
 function renderAddCurModalContent() {
   const q = ($("curSearchInput").value || "").trim().toUpperCase();
-  const existingCodes = new Set(state.rules.currencies.map((c) => c.code));
+  const activeCodes = new Set(state.rules.currencies.map((c) => c.code));
 
-  // 1. User-added custom currencies section
-  const customList = state.rules.currencies.filter((c) => c.isCustom);
-  const customSec = $("customAddedSection");
+  // 1. ALL currently active currencies (one-tap delete locally!)
   const customWrap = $("customAddedList");
-  if (customList.length > 0) {
-    customSec.style.display = "block";
-    customWrap.innerHTML = "";
-    customList.forEach((c) => {
-      const btn = document.createElement("button");
-      btn.type = "button";
-      btn.className = "cur-catalog-item added";
-      btn.innerHTML = `
-        <div class="cur-catalog-left">
-          ${flagHTML(c.code, true)}
-          <div>
-            <div class="cur-catalog-name">${c.name}</div>
-            <div class="cur-catalog-code">${c.code}</div>
-          </div>
-        </div>
-        <span class="cur-catalog-badge" style="color:#ef4444;">移除</span>
-      `;
-      btn.addEventListener("click", () => removeCustomCurrency(c.code));
-      customWrap.appendChild(btn);
-    });
-  } else {
-    customSec.style.display = "none";
-  }
-
-  // 2. Catalog grid
-  const grid = $("curCatalogGrid");
-  grid.innerHTML = "";
-  const filtered = EXTRA_CURRENCY_CATALOG.filter(
+  customWrap.innerHTML = "";
+  const activeFiltered = state.rules.currencies.filter(
     (c) => !q || c.code.includes(q) || c.name.toUpperCase().includes(q)
   );
-
-  filtered.forEach((c) => {
-    const isAdded = existingCodes.has(c.code);
+  activeFiltered.forEach((c) => {
     const btn = document.createElement("button");
     btn.type = "button";
-    btn.className = "cur-catalog-item" + (isAdded ? " added" : "");
+    btn.className = "cur-catalog-item added";
     btn.innerHTML = `
       <div class="cur-catalog-left">
         ${flagHTML(c.code, true)}
@@ -1641,20 +1719,49 @@ function renderAddCurModalContent() {
           <div class="cur-catalog-code">${c.code}</div>
         </div>
       </div>
-      <span class="cur-catalog-badge">${isAdded ? "已加入" : "＋加入"}</span>
+      <span class="cur-catalog-badge" style="color:#ef4444;">✕ 刪除</span>
     `;
-    btn.addEventListener("click", () => {
-      if (isAdded) {
-        selectHomeCurrency(c.code);
-        closeAddCurModal();
-      } else {
-        addCustomCurrency(c.code, c.name);
-        selectHomeCurrency(c.code);
-        closeAddCurModal();
-      }
-    });
-    grid.appendChild(btn);
+    btn.addEventListener("click", () => removeCurrencyLocally(c.code));
+    customWrap.appendChild(btn);
   });
+
+  // 2. Available catalog (any hidden built-in currencies + extra travel currencies not yet active)
+  const pool = [...state.baseCurrencies, ...EXTRA_CURRENCY_CATALOG];
+  const seen = new Set();
+  const available = [];
+  for (const c of pool) {
+    if (seen.has(c.code) || activeCodes.has(c.code)) continue;
+    seen.add(c.code);
+    if (!q || c.code.includes(q) || c.name.toUpperCase().includes(q)) {
+      available.push(c);
+    }
+  }
+
+  const grid = $("curCatalogGrid");
+  grid.innerHTML = "";
+  if (available.length === 0) {
+    grid.innerHTML = `<div class="small-muted" style="grid-column:1/-1;padding:6px 2px;">沒有其他符合搜尋的貨幣，可在下方直接輸入 3 位國際代碼。</div>`;
+  } else {
+    available.forEach((c) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "cur-catalog-item";
+      btn.innerHTML = `
+        <div class="cur-catalog-left">
+          ${flagHTML(c.code, true)}
+          <div>
+            <div class="cur-catalog-name">${c.name}</div>
+            <div class="cur-catalog-code">${c.code}</div>
+          </div>
+        </div>
+        <span class="cur-catalog-badge">＋加入</span>
+      `;
+      btn.addEventListener("click", () => {
+        addCurrencyLocally(c.code, c.name);
+      });
+      grid.appendChild(btn);
+    });
+  }
 }
 
 // ==================== BOOTSTRAP ====================

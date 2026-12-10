@@ -117,6 +117,7 @@
           <h2>💱 多幣種即時換算</h2>
           <div class="board-head-actions">
             <button type="button" class="mini-btn" id="toggleExtraCurBtn">展開全部</button>
+            <button type="button" class="mini-btn" id="toggleEditCurBtn">🗑️ 管理</button>
             <button type="button" class="mini-btn accent-mini" id="openAddCurBoardBtn">＋ 加貨幣</button>
           </div>
         </div>
@@ -132,7 +133,18 @@
       <div class="glass-card">
         <div class="section-head">
           <h2>🏪 香港找換店「邊度唱最抵」</h2>
+          <span class="pill-badge" id="changerCountBadge">-- 間</span>
+        </div>
+        <div class="filter-bar">
           <select id="changerCurrencySelect" class="compact-select" aria-label="找換貨幣"></select>
+          <select id="changerAreaSelect" class="compact-select" aria-label="篩選地區">
+            <option value="ALL" selected>全部地區</option>
+            <option value="NT_WEST">新界西（元朗/屯門/天水圍）</option>
+            <option value="NT_OTHER">新界（沙田/荃灣/葵涌/上水）</option>
+            <option value="KLN">九龍（旺角/尖沙咀/深水埗/觀塘）</option>
+            <option value="HKI">港島（中環/上環/銅鑼灣/灣仔）</option>
+            <option value="BANK">銀行參考</option>
+          </select>
         </div>
         <p class="note-line" id="marketSourceNote">載入中...</p>
         <div class="table-wrap">
@@ -149,10 +161,11 @@
           </table>
         </div>
         <div class="link-row">
-          <a href="https://hk.ttrate.com/" target="_blank" rel="noopener" class="ext-chip">🔎 TTRate 全港格價</a>
-          <a href="https://bcel1985.blogspot.com/" target="_blank" rel="noopener" class="ext-chip">百年官網</a>
-          <a href="https://www.richbirdhk.com/" target="_blank" rel="noopener" class="ext-chip">發達鳥官網</a>
-          <a href="https://www.littlegirlexchange.com/" target="_blank" rel="noopener" class="ext-chip">小女孩官網</a>
+          <a href="https://hk.ttrate.com/zh_hk/" target="_blank" rel="noopener" class="ext-chip">🔎 TTRate 全港格價</a>
+          <a href="https://yoyorate.com/compare/hk/hkd-to-jpy?district=%E5%85%83%E6%9C%97" target="_blank" rel="noopener" class="ext-chip">📍 YoyoRate 分區格價</a>
+          <a href="https://www.dfexchange.com/" target="_blank" rel="noopener" class="ext-chip">多福 (元朗/觀塘)</a>
+          <a href="https://www.donkifx.com/rate" target="_blank" rel="noopener" class="ext-chip">激安の両替 (元朗)</a>
+          <a href="https://www.nkcl.com.hk/zh/counter/rate" target="_blank" rel="noopener" class="ext-chip">牛記 (上環)</a>
         </div>
       </div>
 
@@ -511,32 +524,33 @@
     </div>
   </div>
 
-  <!-- ==================== ADD CUSTOM CURRENCY MODAL ==================== -->
+  <!-- ==================== ADD & MANAGE LOCAL CURRENCIES MODAL ==================== -->
   <div class="modal-backdrop" id="addCurModal" aria-hidden="true">
     <div class="modal-sheet">
       <div class="modal-head">
         <div>
-          <div class="modal-title">➕ 自訂新增貨幣</div>
-          <div class="small-muted">支援越南盾 VND 及全球 160+ 貨幣（自動記低）</div>
+          <div class="modal-title">⚙️ 管理我的貨幣清單</div>
+          <div class="small-muted">只儲存於你的手機本機，不會影響其他用戶</div>
         </div>
         <button type="button" class="icon-btn" id="closeAddCurBtn" aria-label="關閉">✕</button>
       </div>
 
       <div class="secret-body">
         <div class="field" style="margin-bottom: 10px;">
-          <input type="text" id="curSearchInput" class="search-input" placeholder="搜尋貨幣名稱或代碼（例如：越南、VND、馬來、澳門、瑞士）..." autocomplete="off" />
+          <input type="text" id="curSearchInput" class="search-input" placeholder="搜尋貨幣（例如：越南、VND、馬來、澳門、瑞士）..." autocomplete="off" />
         </div>
 
-        <div id="customAddedSection" class="secret-section" style="display:none;">
+        <div id="customAddedSection" class="secret-section">
           <div class="secret-sec-head">
-            <span>✅ 已加入的自訂貨幣（點擊可移除）</span>
+            <span>✅ 目前顯示中（點擊即可刪除）</span>
+            <button type="button" class="mini-btn" id="resetCurListBtn">↺ 還原預設</button>
           </div>
           <div class="cur-catalog-grid" id="customAddedList"></div>
         </div>
 
         <div class="secret-section">
           <div class="secret-sec-head">
-            <span>🌏 熱門旅遊貨幣（一撳加入）</span>
+            <span>🌏 可加入的貨幣（一撳加入）</span>
           </div>
           <div class="cur-catalog-grid" id="curCatalogGrid"></div>
         </div>
