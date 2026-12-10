@@ -115,7 +115,7 @@
           <h2>💱 多幣種即時換算</h2>
           <div class="board-head-actions">
             <button type="button" class="mini-btn" id="toggleExtraCurBtn">展開全部</button>
-            <button type="button" class="mini-btn accent-mini" id="openKeypadFromBoardBtn">⌨️ 鍵盤</button>
+            <button type="button" class="mini-btn accent-mini" id="openKeypadFromBoardBtn">⌨️ 計數機</button>
           </div>
         </div>
         <p class="note-line" id="boardHintLine">點擊任何貨幣即把目前數值轉去該幣種並重算全部（支援 + − × ÷）</p>
@@ -418,16 +418,20 @@
   </main>
 
   <!-- ==================== FLOATING CALCULATOR KEYPAD (Tab 1 & Tab 2) ==================== -->
-  <div class="calc-dock" id="calcDock">
-    <div class="calc-bar">
-      <div class="calc-expr-wrap">
+  <div class="calc-dock collapsed" id="calcDock">
+    <div class="calc-bar" id="calcBar">
+      <div class="calc-expr-wrap" id="calcBarLeft">
         <span class="calc-target-badge" id="calcTargetBadge">JPY</span>
         <span class="calc-expr-text" id="calcExprDisplay">10000</span>
       </div>
       <div class="calc-bar-btns">
-        <button type="button" class="calc-mini-btn" data-key="C">C</button>
-        <button type="button" class="calc-mini-btn eq-mini" data-key="=">=</button>
-        <button type="button" class="calc-mini-btn" id="calcCollapseBtn" title="收起/展開計算機">⌄</button>
+        <button type="button" class="calc-mini-btn calc-op-only" data-key="C">C</button>
+        <button type="button" class="calc-mini-btn eq-mini calc-op-only" data-key="=">=</button>
+        <button type="button" class="calc-toggle-btn" id="calcCollapseBtn" title="展開或收起計數機">
+          <span id="calcToggleIcon">⌨️</span>
+          <span id="calcToggleText">計數機</span>
+          <span id="calcToggleArrow">▲</span>
+        </button>
       </div>
     </div>
     <div class="calc-grid" id="calcGrid">

@@ -81,7 +81,7 @@ const state = {
   boardShowAll: false,
 
   // Keypad state
-  keypadCollapsed: false,
+  keypadCollapsed: true,
 
   // GPS state
   gpsActive: false,
@@ -280,7 +280,18 @@ function updateKeypadVisibility() {
   }
   dock.classList.remove("hidden");
   dock.classList.toggle("collapsed", state.keypadCollapsed);
-  $("calcCollapseBtn").textContent = state.keypadCollapsed ? "⌃" : "⌄";
+  const iconEl = $("calcToggleIcon");
+  const textEl = $("calcToggleText");
+  const arrowEl = $("calcToggleArrow");
+  if (state.keypadCollapsed) {
+    if (iconEl) iconEl.style.display = "inline";
+    if (textEl) textEl.textContent = "計數機";
+    if (arrowEl) arrowEl.textContent = "▲";
+  } else {
+    if (iconEl) iconEl.style.display = "none";
+    if (textEl) textEl.textContent = "收起";
+    if (arrowEl) arrowEl.textContent = "▼";
+  }
   document.body.classList.toggle("keypad-open", !state.keypadCollapsed);
   document.body.classList.toggle("keypad-collapsed", state.keypadCollapsed);
   syncKeypadHeader();
@@ -296,18 +307,59 @@ function syncKeypadHeader() {
   }
 }
 
+// ==================== ANTI-ZOOM HELPER FOR iOS SAFARI ====================
+function bindFastNoZoomTap(el, handler) {
+  if (!el) return;
+  let lastTouchTs = 0;
+  el.addEventListener("touchstart", (e) => {
+    e.preventDefault();
+    lastTouchTs = Date.now();
+    el.classList.add("pressed");
+    setTimeout(() => el.classList.remove("pressed"), 110);
+    handler(e);
+  }, { passive: false });
+
+  el.addEventListener("click", (e) => {
+    if (Date.now() - lastTouchTs < 500) return;
+    handler(e);
+  });
+}
+
+function initZoomLock() {
+  // Block iOS Safari pinch-zoom gestures & double-tap zoom on calculator dock
+  document.addEventListener("gesturestart", (e) => e.preventDefault(), { passive: false });
+  document.addEventListener("gesturechange", (e) => e.preventDefault(), { passive: false });
+  document.addEventListener("dblclick", (e) => e.preventDefault(), { passive: false });
+
+  const dock = $("calcDock");
+  if (dock) {
+    dock.addEventListener("touchend", (e) => {
+      e.preventDefault();
+    }, { passive: false });
+  }
+}
+
 // ==================== CALCULATOR KEYPAD LOGIC ====================
 function initKeypad() {
+  initZoomLock();
+
   document.querySelectorAll(".calc-key, .calc-mini-btn[data-key]").forEach((btn) => {
-    btn.addEventListener("click", () => handleCalcKey(btn.dataset.key));
+    bindFastNoZoomTap(btn, () => handleCalcKey(btn.dataset.key));
   });
 
-  $("calcCollapseBtn").addEventListener("click", () => {
+  bindFastNoZoomTap($("calcCollapseBtn"), () => {
     state.keypadCollapsed = !state.keypadCollapsed;
     updateKeypadVisibility();
   });
 
-  $("openKeypadFromBoardBtn").addEventListener("click", () => {
+  bindFastNoZoomTap($("calcBarLeft"), () => {
+    if (state.keypadCollapsed) {
+      state.keypadCollapsed = false;
+      updateKeypadVisibility();
+    }
+  });
+
+  bindFastNoZoomTap($("openKeypadFromBoardBtn"), () => {
     state.keypadCollapsed = false;
     updateKeypadVisibility();
   });
@@ -1196,7 +1248,7 @@ function renderMilesDestinations() {
 
 // ==================== SECRET DOOR CONSOLE (Triple-Tap R! Logo) ====================
 function initSecretConsole() {
-  $("rLogoBtn").addEventListener("click", () => {
+  bindFastNoZoomTap($("rLogoBtn"), () => {
     state.logoTapCount += 1;
     clearTimeout(state.logoTapTimer);
     if (state.logoTapCount >= 3) {

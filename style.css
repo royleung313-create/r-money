@@ -47,9 +47,21 @@
   --orb-opacity: 0;
 }
 
+html, body {
+  touch-action: manipulation;
+  -webkit-text-size-adjust: 100%;
+  overscroll-behavior-y: none;
+}
+
 * {
   box-sizing: border-box;
   -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+button, .cur-row, .cur-chip, .calc-dock, .calc-bar, .calc-grid, .calc-key {
+  -webkit-user-select: none;
+  user-select: none;
 }
 
 body {
@@ -64,11 +76,11 @@ body {
 }
 
 body.keypad-open {
-  padding-bottom: calc(338px + env(safe-area-inset-bottom));
+  padding-bottom: calc(360px + env(safe-area-inset-bottom));
 }
 
 body.keypad-collapsed {
-  padding-bottom: calc(134px + env(safe-area-inset-bottom));
+  padding-bottom: calc(144px + env(safe-area-inset-bottom));
 }
 
 .bg-orb {
@@ -308,9 +320,9 @@ body.keypad-collapsed {
   border: 1px solid var(--card-border);
   border-radius: 8px;
   padding: 4px 8px;
-  font-size: 0.84rem;
+  font-size: 16px;
   font-weight: 700;
-  max-width: 140px;
+  max-width: 145px;
 }
 
 .gps-btn {
@@ -616,7 +628,8 @@ body.keypad-collapsed {
   display: none;
 }
 
-.calc-dock.collapsed .calc-grid {
+.calc-dock.collapsed .calc-grid,
+.calc-dock.collapsed .calc-op-only {
   display: none;
 }
 
@@ -624,7 +637,8 @@ body.keypad-collapsed {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 7px 12px;
+  padding: 8px 12px;
+  min-height: 56px;
   border-bottom: 1px solid rgba(255, 255, 255, 0.08);
   gap: 8px;
 }
@@ -635,13 +649,15 @@ body.keypad-collapsed {
   gap: 8px;
   min-width: 0;
   flex: 1;
+  cursor: pointer;
+  padding: 4px 0;
 }
 
 .calc-target-badge {
-  font-size: 0.72rem;
+  font-size: 0.76rem;
   font-weight: 800;
-  padding: 3px 8px;
-  border-radius: 7px;
+  padding: 4px 9px;
+  border-radius: 8px;
   background: var(--accent);
   color: #ffffff;
   flex-shrink: 0;
@@ -649,7 +665,7 @@ body.keypad-collapsed {
 
 .calc-expr-text {
   color: var(--calc-text);
-  font-size: 0.96rem;
+  font-size: 1.02rem;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
@@ -660,18 +676,20 @@ body.keypad-collapsed {
 
 .calc-bar-btns {
   display: flex;
-  gap: 6px;
+  align-items: center;
+  gap: 7px;
+  flex-shrink: 0;
 }
 
 .calc-mini-btn {
-  border: 1px solid rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.16);
   background: var(--calc-key-bg);
   color: var(--calc-text);
-  border-radius: 8px;
-  min-width: 34px;
-  height: 30px;
-  padding: 0 9px;
-  font-size: 0.85rem;
+  border-radius: 10px;
+  min-width: 40px;
+  height: 38px;
+  padding: 0 10px;
+  font-size: 0.96rem;
   font-weight: 700;
   cursor: pointer;
 }
@@ -679,6 +697,40 @@ body.keypad-collapsed {
   background: var(--accent);
   border-color: var(--accent);
   color: #fff;
+}
+.calc-mini-btn.pressed,
+.calc-mini-btn:active {
+  transform: scale(0.94);
+  filter: brightness(1.15);
+}
+
+.calc-toggle-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 40px;
+  padding: 0 15px;
+  border-radius: 11px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: var(--calc-key-bg);
+  color: var(--calc-text);
+  font-size: 0.92rem;
+  font-weight: 800;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.calc-dock.collapsed .calc-toggle-btn {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #ffffff;
+  box-shadow: 0 3px 12px rgba(244, 63, 94, 0.42);
+  padding: 0 18px;
+  font-size: 0.96rem;
+}
+.calc-toggle-btn.pressed,
+.calc-toggle-btn:active {
+  transform: scale(0.95);
 }
 
 .calc-grid {
@@ -692,14 +744,15 @@ body.keypad-collapsed {
   border: none;
   background: var(--calc-key-bg);
   color: var(--calc-text);
-  height: 50px;
-  font-size: 1.32rem;
+  height: 54px;
+  font-size: 1.38rem;
   font-weight: 500;
   cursor: pointer;
   user-select: none;
   touch-action: manipulation;
 }
-.calc-key:active {
+.calc-key:active,
+.calc-key.pressed {
   background: var(--calc-key-active);
 }
 .calc-key.op-key {
@@ -831,7 +884,7 @@ body.keypad-collapsed {
   border: 1px solid var(--card-border);
   border-radius: 11px;
   padding: 10px 11px;
-  font-size: 0.92rem;
+  font-size: 16px;
   font-weight: 600;
   outline: none;
 }
@@ -842,7 +895,7 @@ body.keypad-collapsed {
 .compact-select {
   width: auto;
   padding: 6px 10px;
-  font-size: 0.8rem;
+  font-size: 16px;
 }
 .duration-input {
   display: grid;
