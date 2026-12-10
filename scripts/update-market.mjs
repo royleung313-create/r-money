@@ -603,8 +603,144 @@ async function updateTimeDeposits(existingDeposits, sourceLogs) {
   return { data: existingDeposits, usedModel: usedModels[0] || null, latencyMs: totalMs, updated: false };
 }
 
-// ==================== 3. 香港找換店牌價 ====================
+// ==================== 3. 香港找換店牌價 (直連 TTRate 全港找換店牌價榜) ====================
+function parseTTRateTable(html, currencyCode, spotPerUnitHKD) {
+  const tableRows = extractTablesToLines(html);
+  const results = [];
+  const seenShops = new Set();
+
+  // TTRate row format: "小女孩 (上環) | - | - | 0.048510 | 0.048640 | 16:00"
+  // or with bank TT + cash: "滙豐銀行 | 0.048300 | 0.048850 | 0.048100 | 0.049100 | 17:10"
+  for (const row of tableRows) {
+    const parts = row.split("|").map((s) => s.trim());
+    if (parts.length < 3) continue;
+
+    const rawName = parts[0];
+    if (!rawName || rawName === "-" || /(商戶|找換店|銀行|買入|賣出|更新|電匯|現鈔|貨幣)/i.test(rawName)) {
+      continue;
+    }
+
+    // Extract shop name & area from "小女孩 (上環)" or "2XCHANGE (尖沙咀)"
+    let shop = rawName;
+    let area = "香港";
+    const m = rawName.match(/^(.+?)\s*[（(]([^）)]+)[）)]$/);
+    if (m) {
+      shop = m[1].trim();
+      area = m[2].trim();
+    }
+
+    // Extract time stamp if present (e.g. "16:00")
+    let updated = "";
+    const lastCol = parts[parts.length - 1];
+    if (/^\d{1,2}:\d{2}$/.test(lastCol)) {
+      updated = lastCol;
+    }
+
+    // Collect valid positive decimal rates within reasonable range of spot rate
+    const nums = [];
+    for (let i = 1; i < parts.length; i++) {
+      const cleanedNum = parts[i].replace(/,/g, "");
+      if (/^\d+(\.\d+)?$/.test(cleanedNum)) {
+        const val = parseFloat(cleanedNum);
+        if (val > 0 && (!spotPerUnitHKD || (val >= spotPerUnitHKD * 0.82 && val <= spotPerUnitHKD * 1.18))) {
+          nums.push(val);
+        }
+      }
+    }
+
+    if (nums.length === 0) continue;
+
+    // On TTRate, columns are [TT Buy, TT Sell, Cash Buy, Cash Sell] -> cash rates are the rightmost pair!
+    let buyHKD = 0;
+    let sellHKD = 0;
+    if (nums.length >= 2) {
+      buyHKD = nums[nums.length - 2];
+      sellHKD = nums[nums.length - 1];
+      // Sanity check: sellHKD (customer buys foreign with HKD) should be >= buyHKD
+      if (sellHKD < buyHKD * 0.985) {
+        [buyHKD, sellHKD] = [sellHKD, buyHKD];
+      }
+    } else {
+      // Only 1 rate listed (e.g. buy-only quote); skip unless clearly sell
+      continue;
+    }
+
+    const dedupeKey = `${shop}|${area}`;
+    if (seenShops.has(dedupeKey)) continue;
+    seenShops.add(dedupeKey);
+
+    results.push({
+      shop,
+      area,
+      sellHKD,
+      buyHKD,
+      updated,
+      url: `https://hk.ttrate.com/zh_hk/?c=${currencyCode}`
+    });
+  }
+
+  // Sort cheapest sellHKD first (best rate for HKD -> Foreign)
+  results.sort((a, b) => a.sellHKD - b.sellHKD);
+  return results.slice(0, 16);
+}
+
+async function fetchRawHtmlSafe(url, timeoutMs = 15000) {
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), timeoutMs);
+  try {
+    const res = await fetch(url, { headers: HEADERS, signal: ctrl.signal, redirect: "follow" });
+    if (!res.ok) return { ok: false, status: res.status, html: "" };
+    const html = await res.text();
+    return { ok: html.length > 500, status: res.status, html };
+  } catch (_) {
+    return { ok: false, status: 0, html: "" };
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 async function updateMoneyChangers(existingChangers, spotRatesFromHKD, sourceLogs) {
+  const targetCodes = ["JPY", "KRW", "TWD", "CNY", "THB", "USD", "GBP", "EUR"];
+  const merged = spotRatesFromHKD
+    ? calibrateChangersToSpot(existingChangers, spotRatesFromHKD)
+    : structuredClone(existingChangers);
+
+  let successCurrencies = 0;
+  let totalShopsParsed = 0;
+
+  // Fetch TTRate currency comparison pages in two small batches (4 + 4) so we don't burst requests
+  for (const batch of [targetCodes.slice(0, 4), targetCodes.slice(4)]) {
+    const batchRes = await Promise.all(
+      batch.map(async (code) => {
+        const url = `https://hk.ttrate.com/zh_hk/?c=${code}`;
+        const raw = await fetchRawHtmlSafe(url);
+        if (!raw.ok) return { code, rows: [] };
+        const spot = spotRatesFromHKD?.[code] ? 1 / spotRatesFromHKD[code] : null;
+        const rows = parseTTRateTable(raw.html, code, spot);
+        return { code, rows };
+      })
+    );
+
+    for (const item of batchRes) {
+      if (item.rows.length >= 3) {
+        merged[item.code] = item.rows;
+        successCurrencies += 1;
+        totalShopsParsed += item.rows.length;
+      }
+    }
+    await sleep(800);
+  }
+
+  if (successCurrencies >= 3) {
+    sourceLogs.push({
+      name: "找換店牌價爬蟲",
+      status: "ok",
+      detail: `TTRate · 更新 ${successCurrencies} 幣種 / ${totalShopsParsed} 間找換店`
+    });
+    return { data: merged, usedModel: null, latencyMs: 0, updated: true };
+  }
+
+  // Secondary fallback: direct individual shop pages + Groq
   const shopsToFetch = [
     { shop: "發達鳥找換店", area: "深水埗", url: "https://www.richbirdhk.com/26368260322257720729.html" },
     { shop: "百年找換", area: "中環", url: "https://bcel1985.blogspot.com/" },
@@ -615,49 +751,35 @@ async function updateMoneyChangers(existingChangers, spotRatesFromHKD, sourceLog
   const okShops = results.filter((r) => r.res.ok);
 
   if (okShops.length === 0) {
-    if (spotRatesFromHKD) {
-      const calibrated = calibrateChangersToSpot(existingChangers, spotRatesFromHKD);
-      sourceLogs.push({ name: "找換店牌價爬蟲", status: "warn", detail: "找換店網防爬，已按即時匯率校準參考價" });
-      return { data: calibrated, usedModel: null, latencyMs: 0, updated: true };
-    }
-    sourceLogs.push({ name: "找換店牌價爬蟲", status: "warn", detail: "沿用舊值 (找換店網站防爬蟲)" });
-    return { data: existingChangers, usedModel: null, latencyMs: 0, updated: false };
+    sourceLogs.push({
+      name: "找換店牌價爬蟲",
+      status: "warn",
+      detail: spotRatesFromHKD ? "找換店網防爬，已按即時匯率校準參考價" : "沿用舊值"
+    });
+    return { data: merged, usedModel: null, latencyMs: 0, updated: Boolean(spotRatesFromHKD) };
   }
 
-  const fxRegex = /(JPY|KRW|TWD|CNY|RMB|THB|USD|GBP|EUR|AUD|SGD|日圓|日元|韓元|韓圓|台幣|新台幣|人民幣|泰銖|美元|美金|英鎊|歐元|歐羅|\d+\.\d{2,5})/i;
+  const fxRegex = /(JPY|KRW|TWD|CNY|RMB|THB|USD|GBP|EUR|日圓|日元|韓元|台幣|人民幣|泰銖|美元|英鎊|歐元|\d+\.\d{2,5})/i;
   const snippet = okShops
     .map((s) => `=== ${s.shop} (${s.area}) ===\n${buildCompactSnippet(s.res, fxRegex, 1600)}`)
     .join("\n\n");
 
   const spotSummary = spotRatesFromHKD
-    ? ["JPY", "KRW", "TWD", "CNY", "THB", "USD", "GBP", "EUR"]
-        .map((c) => `${c}≈${(1 / spotRatesFromHKD[c]).toFixed(5)}`)
-        .join(", ")
+    ? targetCodes.map((c) => `${c}≈${(1 / spotRatesFromHKD[c]).toFixed(5)}`).join(", ")
     : "無";
 
   const sys = `你是香港找換店匯率整理專家。只輸出合法 JSON，不要任何解釋文字。
-提取 JPY, KRW, TWD, CNY, THB, USD, GBP, EUR 的「每 1 單位外幣等於多少港幣」賣出價 sellHKD（港幣唱外幣）與買入價 buyHKD。
-參考市場價(防單位錯)：${spotSummary}
-格式：{"moneyChangers":{"JPY":[{"shop":"發達鳥找換店","area":"深水埗","sellHKD":0.0489,"buyHKD":0.0479}]}}
-規則：sellHKD 通常略高於 buyHKD；只輸出文字中確有數字的項目。`;
+提取 JPY, KRW, TWD, CNY, THB, USD, GBP, EUR 的「每 1 單位外幣等於多少港幣」賣出價 sellHKD 與買入價 buyHKD。
+參考市場價：${spotSummary}
+格式：{"moneyChangers":{"JPY":[{"shop":"發達鳥找換店","area":"深水埗","sellHKD":0.0489,"buyHKD":0.0479}]}}`;
 
   const { parsed, model, latencyMs } = await callGroqJSON(sys, snippet, 2500);
-
-  const shopMetaMap = {
-    "發達鳥找換店": { area: "深水埗", url: "https://www.richbirdhk.com/26368260322257720729.html" },
-    "百年找換": { area: "中環", url: "https://bcel1985.blogspot.com/" },
-    "堅成找換": { area: "尖沙咀重慶大廈", url: "https://www.ksme.hk/" },
-    "小女孩找換店": { area: "上環", url: "https://www.littlegirlexchange.cn/#/exchange" }
-  };
-
-  const merged = spotRatesFromHKD ? calibrateChangersToSpot(existingChangers, spotRatesFromHKD) : structuredClone(existingChangers);
   let validHits = 0;
 
   for (const [code, list] of Object.entries(parsed?.moneyChangers || {})) {
     const cur = code.toUpperCase();
     const spot = spotRatesFromHKD?.[cur] ? 1 / spotRatesFromHKD[cur] : null;
     if (!Array.isArray(list)) continue;
-
     const validItems = list.filter((item) => {
       const s = Number(item?.sellHKD);
       const b = Number(item?.buyHKD);
@@ -665,19 +787,17 @@ async function updateMoneyChangers(existingChangers, spotRatesFromHKD, sourceLog
       if (spot && (s < spot * 0.85 || s > spot * 1.15)) return false;
       return true;
     });
-
     if (validItems.length > 0) {
       validHits += validItems.length;
       const existingList = merged[cur] || [];
       for (const v of validItems) {
-        const meta = shopMetaMap[v.shop] || { area: v.area || "香港", url: "https://hk.ttrate.com/" };
         const idx = existingList.findIndex((x) => x.shop === v.shop);
         const entry = {
           shop: v.shop,
-          area: v.area || meta.area,
+          area: v.area || "香港",
           sellHKD: Number(v.sellHKD),
           buyHKD: Number(v.buyHKD),
-          url: meta.url
+          url: `https://hk.ttrate.com/zh_hk/?c=${cur}`
         };
         if (idx >= 0) existingList[idx] = entry;
         else existingList.unshift(entry);
@@ -697,11 +817,11 @@ async function updateMoneyChangers(existingChangers, spotRatesFromHKD, sourceLog
 
 function calibrateChangersToSpot(existingChangers, spotRatesFromHKD) {
   const spreads = [
-    { sell: 1.0045, buy: 0.986 },
-    { sell: 1.0065, buy: 0.984 },
-    { sell: 1.0085, buy: 0.982 },
-    { sell: 1.0105, buy: 0.981 },
-    { sell: 1.0160, buy: 0.978 }
+    { sell: 1.0012, buy: 0.996 },
+    { sell: 1.0018, buy: 0.995 },
+    { sell: 1.0025, buy: 0.994 },
+    { sell: 1.0035, buy: 0.992 },
+    { sell: 1.0055, buy: 0.990 }
   ];
   const out = {};
   for (const [code, rows] of Object.entries(existingChangers)) {
