@@ -1,9 +1,10 @@
 /**
- * R! Money — Automated Market Data Updater (GitHub Actions + Groq)
- * v5:
- * - Preserves exact HTML table columns (empty cells kept as "-", blank first-cell rows inherit bank above)
- * - 3 separate Groq passes for HKD / USD / CNY time deposits using StashAway HK + FlyAsia + MoneyHero + MoneySmart
- * - Covers 15+ HK banks across HKD, USD, and CNY (incl. 恒生, 中銀, 南洋, 滙豐, 渣打, 富邦, 東亞, 工銀, 星展, 大眾, 招商永隆, 上海商業, 數字銀行)
+ * R! Money — Automated Market Data Updater (GitHub Actions + Groq / NVIDIA NIM Fallback)
+ * v8:
+ * - Dual-AI Failover: Groq (Primary) -> NVIDIA NIM (Automatic Fallback)
+ * - Optional FORCE_AI_PROVIDER="nvidia" via workflow_dispatch to test NVIDIA NIM live anytime
+ * - 0-token NVIDIA NIM standby health probe reported directly in Secret Console
+ * - Preserves v7 25+ multi-district HK money changers, 3-pass HKD/USD/CNY time deposits, & HK gold prices
  */
 
 import fs from "node:fs/promises";
@@ -11,6 +12,8 @@ import path from "node:path";
 
 const MARKET_PATH = path.resolve("data/market.json");
 const GROQ_API_KEY = process.env.GROQ_API_KEY || "";
+const NVIDIA_API_KEY = process.env.NVIDIA_API_KEY || "";
+const FORCE_AI_PROVIDER = (process.env.FORCE_AI_PROVIDER || "auto").trim().toLowerCase();
 
 const PREFERRED_GROQ_MODELS = [
   "openai/gpt-oss-120b",
@@ -19,7 +22,16 @@ const PREFERRED_GROQ_MODELS = [
   "qwen/qwen3-32b"
 ];
 
+const PREFERRED_NVIDIA_MODELS = [
+  "qwen/qwen3-next-80b-a3b-instruct",
+  "meta/llama-3.3-70b-instruct",
+  "nvidia/llama-3.3-nemotron-super-49b-v1.5",
+  "nvidia/nemotron-3-super-120b-a12b"
+];
+
 let cachedGroqModels = null;
+let cachedNvidiaProbe = null;
+const runtimeProvidersUsed = new Set();
 
 const HEADERS = {
   "User-Agent":
@@ -233,14 +245,26 @@ async function fetchLiveSpotFX() {
   return null;
 }
 
+async function fetchWithTimeout(url, options = {}, timeoutMs = 28000) {
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), timeoutMs);
+  try {
+    return await fetch(url, { ...options, signal: ctrl.signal });
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 async function resolveGroqModels() {
   if (cachedGroqModels) return cachedGroqModels;
   if (!GROQ_API_KEY) return PREFERRED_GROQ_MODELS;
 
   try {
-    const res = await fetch("https://api.groq.com/openai/v1/models", {
-      headers: { "Authorization": `Bearer ${GROQ_API_KEY}` }
-    });
+    const res = await fetchWithTimeout(
+      "https://api.groq.com/openai/v1/models",
+      { headers: { "Authorization": `Bearer ${GROQ_API_KEY}` } },
+      10000
+    );
     if (res.ok) {
       const json = await res.json();
       const excluded = /(whisper|guard|safeguard|orpheus|tts|stt|embed|moderation|audio|allam|compound)/i;
@@ -259,14 +283,72 @@ async function resolveGroqModels() {
       }
     }
   } catch (err) {
-    console.warn("Model discovery failed:", err.message);
+    console.warn("Groq model discovery failed:", err.message);
   }
 
   cachedGroqModels = PREFERRED_GROQ_MODELS;
   return cachedGroqModels;
 }
 
-async function callGroqJSON(systemPrompt, userPrompt, maxTokens = 4096) {
+// 0-token probe for NVIDIA NIM availability & active model discovery
+async function probeNvidiaNim() {
+  if (cachedNvidiaProbe) return cachedNvidiaProbe;
+  if (!NVIDIA_API_KEY) {
+    cachedNvidiaProbe = { configured: false, ok: false, models: [], count: 0, reason: "未設定 NVIDIA_API_KEY" };
+    return cachedNvidiaProbe;
+  }
+
+  try {
+    const res = await fetchWithTimeout(
+      "https://integrate.api.nvidia.com/v1/models",
+      { headers: { "Authorization": `Bearer ${NVIDIA_API_KEY}` } },
+      12000
+    );
+    if (!res.ok) {
+      cachedNvidiaProbe = {
+        configured: true,
+        ok: false,
+        models: PREFERRED_NVIDIA_MODELS,
+        count: 0,
+        reason: `HTTP ${res.status}`
+      };
+      return cachedNvidiaProbe;
+    }
+
+    const json = await res.json();
+    const allIds = (json?.data || []).map((m) => m.id).filter(Boolean);
+    const excluded = /(embed|rerank|guard|safety|whisper|tts|stt|audio|parse|reward|translate|usdcode|gliner|vision|vl\b|neva|deplot|kosmos|paligemma|pixtral|vila|clip|sdxl|flux|svd|thinking|qwq|bge|e5-|canary|parakeet)/i;
+    const chatIds = allIds.filter((id) => !excluded.test(id));
+
+    const prioritized = [
+      ...PREFERRED_NVIDIA_MODELS.filter((m) => chatIds.includes(m)),
+      ...chatIds.filter((m) => !PREFERRED_NVIDIA_MODELS.includes(m) && /(qwen|llama-3\.3|llama-3\.1-70b|nemotron-3|deepseek)/i.test(m)),
+      ...chatIds.filter((m) => !PREFERRED_NVIDIA_MODELS.includes(m))
+    ];
+
+    const finalModels = prioritized.length > 0 ? prioritized.slice(0, 4) : PREFERRED_NVIDIA_MODELS;
+    console.log("Auto-discovered NVIDIA NIM models:", finalModels.join(", "));
+    cachedNvidiaProbe = {
+      configured: true,
+      ok: true,
+      models: finalModels,
+      count: allIds.length,
+      reason: "ok"
+    };
+    return cachedNvidiaProbe;
+  } catch (err) {
+    cachedNvidiaProbe = {
+      configured: true,
+      ok: false,
+      models: PREFERRED_NVIDIA_MODELS,
+      count: 0,
+      reason: err.name === "AbortError" ? "連線逾時" : err.message.slice(0, 60)
+    };
+    return cachedNvidiaProbe;
+  }
+}
+
+async function callGroqDirect(systemPrompt, userPrompt, maxTokens = 4096) {
   if (!GROQ_API_KEY) {
     throw new Error("未設定 GROQ_API_KEY");
   }
@@ -302,14 +384,18 @@ async function callGroqJSON(systemPrompt, userPrompt, maxTokens = 4096) {
         if (opt.jsonMode) payload.response_format = { type: "json_object" };
         if (opt.lowReasoning) payload.reasoning_effort = "low";
 
-        const res = await fetch("https://api.groq.com/openai/v1/chat/completions", {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            "Authorization": `Bearer ${GROQ_API_KEY}`
+        const res = await fetchWithTimeout(
+          "https://api.groq.com/openai/v1/chat/completions",
+          {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              "Authorization": `Bearer ${GROQ_API_KEY}`
+            },
+            body: JSON.stringify(payload)
           },
-          body: JSON.stringify(payload)
-        });
+          28000
+        );
         const latencyMs = Date.now() - t0;
 
         if (!res.ok) {
@@ -317,7 +403,7 @@ async function callGroqJSON(systemPrompt, userPrompt, maxTokens = 4096) {
           lastError = new Error(`Groq ${model} HTTP ${res.status}: ${errBody.slice(0, 120)}`);
 
           if (res.status === 429) {
-            await sleep(5000);
+            await sleep(4000);
             break;
           }
           if (res.status === 404 || /decommissioned|not found|access/i.test(errBody)) {
@@ -337,13 +423,126 @@ async function callGroqJSON(systemPrompt, userPrompt, maxTokens = 4096) {
         }
 
         const parsed = extractJSONFromText(content);
-        return { parsed, model, latencyMs };
+        runtimeProvidersUsed.add("Groq");
+        return { parsed, model, provider: "Groq", latencyMs };
       } catch (err) {
         lastError = err;
       }
     }
   }
   throw lastError || new Error("Groq 呼叫失敗");
+}
+
+async function callNvidiaDirect(systemPrompt, userPrompt, maxTokens = 4096) {
+  if (!NVIDIA_API_KEY) {
+    throw new Error("未設定 NVIDIA_API_KEY");
+  }
+
+  const probe = await probeNvidiaNim();
+  const models = probe.models?.length ? probe.models : PREFERRED_NVIDIA_MODELS;
+  let lastError = null;
+
+  for (const model of models) {
+    for (const useJsonMode of [true, false]) {
+      const t0 = Date.now();
+      try {
+        const payload = {
+          model,
+          temperature: 0.1,
+          max_tokens: maxTokens,
+          stream: false,
+          messages: [
+            { role: "system", content: systemPrompt },
+            { role: "user", content: userPrompt }
+          ]
+        };
+        if (useJsonMode) {
+          payload.response_format = { type: "json_object" };
+        }
+        // Turn off verbose thinking on Qwen3 / DeepSeek if supported so JSON stays fast & complete
+        if (/(qwen3|deepseek)/i.test(model)) {
+          payload.chat_template_kwargs = { enable_thinking: false };
+        }
+
+        const res = await fetchWithTimeout(
+          "https://integrate.api.nvidia.com/v1/chat/completions",
+          {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              "Authorization": `Bearer ${NVIDIA_API_KEY}`
+            },
+            body: JSON.stringify(payload)
+          },
+          32000
+        );
+        const latencyMs = Date.now() - t0;
+
+        if (!res.ok) {
+          const errBody = await res.text();
+          lastError = new Error(`NVIDIA ${model} HTTP ${res.status}: ${errBody.slice(0, 120)}`);
+
+          if (res.status === 429) {
+            await sleep(4000);
+            break;
+          }
+          if (res.status === 404 || res.status === 401 || res.status === 403) {
+            break;
+          }
+          if ((res.status === 400 || res.status === 422) && useJsonMode) {
+            continue;
+          }
+          break;
+        }
+
+        const data = await res.json();
+        const content = data?.choices?.[0]?.message?.content;
+        if (!content) {
+          lastError = new Error(`NVIDIA ${model} 回傳空白內容`);
+          continue;
+        }
+
+        const parsed = extractJSONFromText(content);
+        runtimeProvidersUsed.add("NVIDIA NIM");
+        return { parsed, model: `NIM:${model}`, provider: "NVIDIA NIM", latencyMs };
+      } catch (err) {
+        lastError = err.name === "AbortError" ? new Error(`NVIDIA ${model} 連線逾時`) : err;
+      }
+    }
+  }
+  throw lastError || new Error("NVIDIA NIM 呼叫失敗");
+}
+
+// Unified AI entry: Groq (Primary) -> NVIDIA NIM (Automatic Fallback)
+async function callGroqJSON(systemPrompt, userPrompt, maxTokens = 4096) {
+  if (FORCE_AI_PROVIDER === "nvidia") {
+    console.log("[AI Mode] Forced NVIDIA NIM run");
+    return await callNvidiaDirect(systemPrompt, userPrompt, maxTokens);
+  }
+
+  let groqErr = null;
+  if (GROQ_API_KEY) {
+    try {
+      return await callGroqDirect(systemPrompt, userPrompt, maxTokens);
+    } catch (err) {
+      groqErr = err;
+      console.warn("[AI Failover] Groq failed, switching to NVIDIA NIM:", err.message);
+    }
+  }
+
+  if (NVIDIA_API_KEY) {
+    try {
+      return await callNvidiaDirect(systemPrompt, userPrompt, maxTokens);
+    } catch (nimErr) {
+      throw new Error(
+        groqErr
+          ? `Groq(${groqErr.message.slice(0, 45)}) + NIM(${nimErr.message.slice(0, 45)})`
+          : nimErr.message
+      );
+    }
+  }
+
+  throw groqErr || new Error("未設定任何 AI API Key");
 }
 
 // ==================== 1. 香港金價 ====================
@@ -935,18 +1134,63 @@ async function main() {
   const okCount = sourceLogs.filter((s) => s.status === "ok").length;
   const errCount = sourceLogs.filter((s) => s.status === "err").length;
 
+  // 0-token standby verification for NVIDIA NIM so Secret Console confirms backup key health
+  const nimProbe = await probeNvidiaNim();
+  const usedGroq = runtimeProvidersUsed.has("Groq");
+  const usedNim = runtimeProvidersUsed.has("NVIDIA NIM");
+
+  let providerLabel = "Groq";
+  if (usedGroq && usedNim) {
+    providerLabel = "Groq + NVIDIA NIM (部分接管)";
+  } else if (usedNim) {
+    providerLabel = FORCE_AI_PROVIDER === "nvidia" ? "NVIDIA NIM (手動實測)" : "NVIDIA NIM (自動後備接管)";
+  } else if (nimProbe.ok) {
+    providerLabel = "Groq (NIM 後備就緒)";
+  }
+
+  const displaySources = [...sourceLogs];
+  if (usedNim) {
+    displaySources.push({
+      name: "後備引擎 (NVIDIA NIM)",
+      status: "ok",
+      detail: FORCE_AI_PROVIDER === "nvidia" ? "已實測通過 · 正常解析數據" : "已成功接管備援任務"
+    });
+  } else if (nimProbe.ok) {
+    displaySources.push({
+      name: "後備引擎 (NVIDIA NIM)",
+      status: "ok",
+      detail: `待命就緒 (${nimProbe.count} 個可用模型)`
+    });
+  } else if (nimProbe.configured) {
+    displaySources.push({
+      name: "後備引擎 (NVIDIA NIM)",
+      status: "warn",
+      detail: `Key 驗證異常 (${nimProbe.reason})`
+    });
+  } else {
+    displaySources.push({
+      name: "後備引擎 (NVIDIA NIM)",
+      status: "warn",
+      detail: "未設定 NVIDIA_API_KEY"
+    });
+  }
+
+  const sourceModeLabel = usedNim
+    ? (usedGroq ? "groq+nvidia-auto" : "nvidia-nim-auto")
+    : (okCount > 0 ? "groq-auto" : "calibrated-fallback");
+
   const updatedMarket = {
     updatedAt: stamp,
-    sourceMode: okCount > 0 ? "groq-auto" : "calibrated-fallback",
-    sourceNote: `GitHub Actions + Groq 自動更新 (${stamp})`,
+    sourceMode: sourceModeLabel,
+    sourceNote: `GitHub Actions + ${usedNim && !usedGroq ? "NVIDIA NIM" : "Groq/NIM"} 自動更新 (${stamp})`,
     aiStatus: {
-      provider: "Groq",
+      provider: providerLabel,
       model: usedModels.size ? [...usedModels].join(", ") : PREFERRED_GROQ_MODELS[0],
       status: errCount === sourceLogs.length ? "error" : okCount > 0 ? "online" : "partial",
       lastRun: stamp,
       latencyMs: totalAiMs,
       summary: `成功 ${okCount}/${sourceLogs.length} 組資料源 · 總耗時 ${((Date.now() - startedAt) / 1000).toFixed(1)}s`,
-      sources: sourceLogs
+      sources: displaySources
     },
     moneyChangers: nextChangers,
     timeDeposits: nextDeposits,
