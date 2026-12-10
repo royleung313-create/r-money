@@ -1,10 +1,9 @@
 /**
  * R! Money — Automated Market Data Updater (GitHub Actions + Groq)
- * v4:
- * - HTML Table-row extractor keeps each bank row (e.g. 恒生 | 2.40% | 2.20% | HK$10,000) intact on 1 line
- * - Verified MoneyHero HKD / USD / CNY URLs + MoneySmart + 10Life + Syfe for 南洋/恒生/中銀 full coverage
- * - Uses reasoning_effort: "low" + max_tokens: 4096 so Groq gpt-oss-120b never truncates JSON
- * - Detailed error diagnostics written to data/market.json for Secret Console
+ * v5:
+ * - Preserves exact HTML table columns (empty cells kept as "-", blank first-cell rows inherit bank above)
+ * - 3 separate Groq passes for HKD / USD / CNY time deposits using StashAway HK + FlyAsia + MoneyHero + MoneySmart
+ * - Covers 15+ HK banks across HKD, USD, and CNY (incl. 恒生, 中銀, 南洋, 滙豐, 渣打, 富邦, 東亞, 工銀, 星展, 大眾, 招商永隆, 上海商業, 數字銀行)
  */
 
 import fs from "node:fs/promises";
@@ -67,33 +66,50 @@ function stripTagsInline(fragment) {
     .trim();
 }
 
-// Extract HTML <table> rows cleanly (each <tr> becomes 1 single "col1 | col2 | col3" line!)
+// Column-preserving HTML <table> extractor:
+// Keeps empty cells as "-" so 7日 | 1月 | 3月 | 6月 | 1年 columns NEVER shift left!
+// Also carries forward the bank name when a multi-tier row leaves column 0 empty.
 function extractTablesToLines(html) {
   const cleaned = html
     .replace(/<script[\s\S]*?<\/script>/gi, "")
     .replace(/<style[\s\S]*?<\/style>/gi, "");
 
   const rows = [];
-  const trRegex = /<tr\b[^>]*>([\s\S]*?)<\/tr>/gi;
-  let trMatch;
-  while ((trMatch = trRegex.exec(cleaned)) !== null) {
-    const trBody = trMatch[1];
-    const cells = [];
-    const cellRegex = /<(?:td|th)\b[^>]*>([\s\S]*?)<\/(?:td|th)>/gi;
-    let cellMatch;
-    while ((cellMatch = cellRegex.exec(trBody)) !== null) {
-      const txt = stripTagsInline(cellMatch[1]);
-      if (txt) cells.push(txt);
-    }
-    if (cells.length >= 2) {
-      const line = cells.join(" | ");
-      if (line.length <= 280) rows.push(line);
+  const tableRegex = /<table\b[^>]*>([\s\S]*?)<\/table>/gi;
+  let tMatch;
+
+  while ((tMatch = tableRegex.exec(cleaned)) !== null) {
+    const tBody = tMatch[1];
+    const trRegex = /<tr\b[^>]*>([\s\S]*?)<\/tr>/gi;
+    let trMatch;
+    let lastFirstCell = "";
+
+    while ((trMatch = trRegex.exec(tBody)) !== null) {
+      const trBody = trMatch[1];
+      const cells = [];
+      const cellRegex = /<(?:td|th)\b[^>]*>([\s\S]*?)<\/(?:td|th)>/gi;
+      let cellMatch;
+      while ((cellMatch = cellRegex.exec(trBody)) !== null) {
+        cells.push(stripTagsInline(cellMatch[1]));
+      }
+      if (cells.length < 2) continue;
+
+      // Carry forward bank name on continuation rows where col 0 is blank
+      if (cells[0]) {
+        lastFirstCell = cells[0];
+      } else if (lastFirstCell) {
+        cells[0] = lastFirstCell;
+      }
+
+      const normalized = cells.map((c) => (c ? c : "-"));
+      const line = normalized.join(" | ");
+      if (line.length <= 320) rows.push(line);
     }
   }
   return rows;
 }
 
-function stripHtmlToText(html, maxChars = 75000) {
+function stripHtmlToText(html, maxChars = 80000) {
   return decodeEntities(
     html
       .replace(/<script[\s\S]*?<\/script>/gi, " ")
@@ -110,7 +126,7 @@ function stripHtmlToText(html, maxChars = 75000) {
     .slice(0, maxChars);
 }
 
-// Build compact prompt text prioritizing clean table rows first, then filtered body lines
+// Build compact prompt text keeping table headers + bank data rows intact
 function buildCompactSnippet(fetched, regex, maxChars = 3600, priorityRegex = null) {
   const seen = new Set();
   const kept = [];
@@ -118,7 +134,7 @@ function buildCompactSnippet(fetched, regex, maxChars = 3600, priorityRegex = nu
 
   const tryAdd = (line) => {
     const t = line.trim();
-    if (t.length < 3 || t.length > 260) return false;
+    if (t.length < 3 || t.length > 300) return false;
     if (seen.has(t)) return false;
     if (total + t.length + 1 > maxChars) return false;
     seen.add(t);
@@ -127,28 +143,30 @@ function buildCompactSnippet(fetched, regex, maxChars = 3600, priorityRegex = nu
     return true;
   };
 
-  // 1. Table rows matching priorityRegex (e.g. bank + %)
-  if (priorityRegex && fetched.tableRows?.length) {
-    for (const row of fetched.tableRows) {
-      if (priorityRegex.test(row)) tryAdd(row);
-    }
-  }
-  // 2. Table rows matching general regex
+  // 1. Keep table header rows + priority bank/rate rows in original table order!
   if (fetched.tableRows?.length) {
+    const headerRe = /(銀行|bank|3\s*個月|3\s*月|6\s*個月|6\s*月|12\s*個月|1\s*年|最低存款|起存)/i;
+    for (const row of fetched.tableRows) {
+      if (headerRe.test(row) || (priorityRegex && priorityRegex.test(row))) {
+        tryAdd(row);
+      }
+    }
     for (const row of fetched.tableRows) {
       if (regex.test(row)) tryAdd(row);
     }
   }
-  // 3. Body lines matching priorityRegex
-  const lines = (fetched.text || "").split("\n");
-  if (priorityRegex) {
-    for (const line of lines) {
-      if (priorityRegex.test(line)) tryAdd(line);
+
+  // 2. Supplement with body lines if table rows were sparse
+  if (total < maxChars * 0.65) {
+    const lines = (fetched.text || "").split("\n");
+    if (priorityRegex) {
+      for (const line of lines) {
+        if (priorityRegex.test(line)) tryAdd(line);
+      }
     }
-  }
-  // 4. Body lines matching general regex
-  for (const line of lines) {
-    if (regex.test(line)) tryAdd(line);
+    for (const line of lines) {
+      if (regex.test(line)) tryAdd(line);
+    }
   }
 
   if (kept.length < 4) {
@@ -299,7 +317,7 @@ async function callGroqJSON(systemPrompt, userPrompt, maxTokens = 4096) {
           lastError = new Error(`Groq ${model} HTTP ${res.status}: ${errBody.slice(0, 120)}`);
 
           if (res.status === 429) {
-            await sleep(4500);
+            await sleep(5000);
             break;
           }
           if (res.status === 404 || /decommissioned|not found|access/i.test(errBody)) {
@@ -386,7 +404,7 @@ async function updateGoldPrices(existingGold, sourceLogs) {
   return { data: existingGold, usedModel: model, latencyMs, updated: false };
 }
 
-// ==================== 2. 香港定期存款利率 (恒生 / 中銀 / 南洋 / 滙豐 / 渣打 / 富邦 / 數字銀行) ====================
+// ==================== 2. 香港定期存款利率 (HKD / USD / CNY 獨立三轉全銀行覆蓋) ====================
 function normalizeBankName(raw) {
   const s = String(raw || "").trim();
   if (/恒生|恆生|hang\s*seng/i.test(s)) return "恒生銀行";
@@ -395,12 +413,12 @@ function normalizeBankName(raw) {
   if (/滙豐|匯豐|hsbc/i.test(s)) return "滙豐銀行";
   if (/渣打|standard\s*chartered/i.test(s)) return "渣打銀行";
   if (/富邦|fubon/i.test(s)) return "富邦銀行";
-  if (/工銀|icbc/i.test(s)) return "工銀亞洲";
-  if (/建行|ccb/i.test(s)) return "建行亞洲";
+  if (/工銀|工商銀行|icbc/i.test(s)) return "工銀亞洲";
+  if (/建行|建設銀行|ccb/i.test(s)) return "建行亞洲";
   if (/東亞|bea/i.test(s)) return "東亞銀行";
   if (/星展|dbs/i.test(s)) return "星展銀行";
   if (/創興|chong\s*hing/i.test(s)) return "創興銀行";
-  if (/招商永隆|cmb/i.test(s)) return "招商永隆";
+  if (/招商永隆|永隆|cmb/i.test(s)) return "招商永隆";
   if (/大新|dah\s*sing/i.test(s)) return "大新銀行";
   if (/信銀|cncbi/i.test(s)) return "信銀國際";
   if (/大眾|public\s*bank/i.test(s)) return "大眾銀行";
@@ -409,13 +427,14 @@ function normalizeBankName(raw) {
   if (/集友|chiyu/i.test(s)) return "集友銀行";
   if (/交銀|交通銀行/i.test(s)) return "交通銀行";
   if (/華僑|ocbc/i.test(s)) return "華僑銀行";
+  if (/富融|fusion/i.test(s)) return "富融銀行";
   if (/mox/i.test(s)) return "Mox Bank";
-  if (/pao/i.test(s)) return "PAObank";
+  if (/pao|平安/i.test(s)) return "PAObank";
   if (/za\s*bank|眾安/i.test(s)) return "ZA Bank";
-  if (/welab/i.test(s)) return "WeLab Bank";
+  if (/welab|匯立/i.test(s)) return "WeLab Bank";
   if (/livi/i.test(s)) return "livi bank";
   if (/螞蟻|ant\s*bank/i.test(s)) return "螞蟻銀行";
-  if (/天星|airstar/i.test(s)) return "天星銀行";
+  if (/天星|airstar|elebank|大象/i.test(s)) return "天星/EleBank";
   return s.slice(0, 14);
 }
 
@@ -456,18 +475,20 @@ function dedupeDeposits(rows) {
 }
 
 async function updateTimeDeposits(existingDeposits, sourceLogs) {
-  // Verified live URLs from MoneyHero (HKD / USD / CNY) + MoneySmart + 10Life + Syfe
-  const [mhHkd, msHkd, mhUsd, l10Usd, mhCny] = await Promise.all([
+  // Fetch StashAway HK (clean weekly 15-17 bank tables for HKD, USD, RMB) + MoneyHero + FlyAsia (26-bank RMB) + 10Life
+  const [saHkd, mhHkd, saUsd, mhUsd, saCny, faCny, mhCny] = await Promise.all([
+    fetchPageSafe("https://www.stashaway.hk/zh-HK/r/best-hkd-time-deposit-interest-rates-and-offers"),
     fetchPageSafe("https://www.moneyhero.com.hk/zh/banking/blog/time-deposit/hkd"),
-    fetchPageSafe("https://blog.moneysmart.hk/zh-hk/investment/%E6%B8%AF%E5%85%83-%E5%AE%9A%E6%9C%9F%E5%AD%98%E6%AC%BE-%E5%84%AA%E6%83%A0%E5%88%A9%E7%8E%87-%E6%AF%94%E8%BC%83/"),
+    fetchPageSafe("https://www.stashaway.hk/zh-HK/r/best-usd-time-deposit-interest-rates-and-offers"),
     fetchPageSafe("https://www.moneyhero.com.hk/zh/banking/blog/%E7%BE%8E%E5%85%83%E5%AE%9A%E6%9C%9F%E5%AD%98%E6%AC%BE-%E5%88%A9%E7%8E%87-%E5%84%AA%E6%83%A0%E6%AF%94%E8%BC%83"),
-    fetchPageSafe("https://www.10life.com/zh-HK/blog/usd-fixed-deposit-rates"),
+    fetchPageSafe("https://www.stashaway.hk/zh-HK/r/best-rmb-time-deposit-interest-rates-and-offers"),
+    fetchPageSafe("https://www.flyasia.co/time-deposit/rmb/"),
     fetchPageSafe("https://www.moneyhero.com.hk/zh/banking/blog/%E4%BA%BA%E6%B0%91%E5%B9%A3-%E5%AE%9A%E6%9C%9F%E5%AD%98%E6%AC%BE-%E5%88%A9%E6%81%AF%E5%84%AA%E6%83%A0%E5%A4%A7%E6%AF%94%E4%BD%B5")
   ]);
 
-  const bankRe = /(恒生|恆生|中銀|中國銀行|南洋|南商|滙豐|匯豐|HSBC|渣打|富邦|工銀|建行|東亞|星展|DBS|創興|招商|大新|信銀|大眾|上海商業|花旗|集友|交銀|華僑|Mox|PAO|ZA|眾安|WeLab|livi|螞蟻|天星)/i;
+  const bankRe = /(恒生|恆生|中銀|中國銀行|南洋|南商|滙豐|匯豐|HSBC|渣打|富邦|工銀|工商|建行|東亞|星展|DBS|創興|招商|永隆|大新|信銀|大眾|上海商業|花旗|集友|交銀|華僑|富融|Mox|PAO|平安|ZA|眾安|WeLab|匯立|livi|螞蟻|天星|EleBank|大象)/i;
   const priorityRe = new RegExp(`(${bankRe.source}).*(\\d+(?:\\.\\d+)?%)`, "i");
-  const generalRe = /(\d+(\.\d+)?%|定期|定存|個月|HKD|USD|CNY|RMB|新資金|起存|恒生|中銀|南洋|南商|滙豐|渣打|富邦|工銀|建行|東亞|星展|創興|上海商業|大眾|集友|Mox|PAO|ZA|WeLab)/i;
+  const generalRe = /(\d+(\.\d+)?%|定期|定存|個月|1\s*年|最低存款|起存|恒生|恆生|中銀|中國銀行|南洋|滙豐|渣打|富邦|工銀|東亞|星展|創興|招商|上海商業|大眾|富融|Mox|PAO|ZA|眾安|WeLab|天星)/i;
 
   const collected = [];
   const usedModels = [];
@@ -475,19 +496,19 @@ async function updateTimeDeposits(existingDeposits, sourceLogs) {
   const passErrors = [];
   let totalMs = 0;
 
-  // ---- Pass 1: HKD (MoneyHero 12-bank table + MoneySmart 19-bank table) ----
+  // ---- Pass 1: HKD (Dedicated) ----
   const hkdParts = [];
-  if (mhHkd.ok) hkdParts.push("=== MoneyHero 港元定期表 ===\n" + buildCompactSnippet(mhHkd, generalRe, 2400, priorityRe));
-  if (msHkd.ok) hkdParts.push("=== MoneySmart 港元定期表 ===\n" + buildCompactSnippet(msHkd, generalRe, 2200, priorityRe));
+  if (saHkd.ok) hkdParts.push("=== StashAway 港元定期表 ===\n" + buildCompactSnippet(saHkd, generalRe, 2800, priorityRe));
+  if (mhHkd.ok) hkdParts.push("=== MoneyHero 港元定期表 ===\n" + buildCompactSnippet(mhHkd, generalRe, 2000, priorityRe));
 
   if (hkdParts.length > 0) {
-    const sysHKD = `你是香港銀行港元定期數據提取器。只輸出合法 JSON，不要任何說明文字。
-從以下表格文字中，提取香港各大銀行「港元 HKD」3、6、12 個月一般/新資金定期存款年利率（略過7天/1個月兌換極短期）：
+    const sysHKD = `你是香港銀行「港元 HKD」定期存款表格提取器。只輸出合法 JSON，不要任何解釋。
+表格通常按「銀行 | 7日 | 1月 | 3月 | 6月 | 1年 | 最低存款額」排列，請務必對準 3個月、6個月、12個月(1年) 三欄，不要抽 7日 或 1個月：
 {"timeDeposits":[{"bank":"恒生銀行","currency":"HKD","months":3,"rate":2.4,"minAmount":"HK$10,000","tag":"網上新資金"}]}
 規則：
-- 務必把表格內出現的 恒生銀行、中銀香港、南洋商業銀行、滙豐銀行、渣打銀行、富邦銀行、工銀亞洲、東亞銀行、星展銀行、創興銀行、上海商業銀行、大眾銀行、Mox、PAObank、ZA Bank 全部抽出（特別留意恒生與中銀）。
-- months 只能為 3、6 或 12；rate 為純數字（例如 2.4，不含 %）。
-- 每間銀行抽出 3 個月與 6 個月（有 12 個月亦可），總計最多 32 筆。`;
+- currency 固定為 "HKD"，months 只能是 3、6 或 12，rate 為純數字（不含 %）。
+- 同一銀行如有多行門檻，為每個年期（3/6/12個月）只保留最高利率那一筆，並填上對應 minAmount。
+- 務必盡力抽出全部出現的銀行（恒生、中銀、南洋商業銀行、滙豐、渣打、富邦、工銀亞洲、東亞、星展、創興、招商永隆、上海商業、大眾、富融、Mox、PAObank、WeLab、ZA Bank、天星/EleBank），總計最多 45 筆。`;
 
     try {
       const r1 = await callGroqJSON(sysHKD, hkdParts.join("\n\n"), 4096);
@@ -497,49 +518,77 @@ async function updateTimeDeposits(existingDeposits, sourceLogs) {
       totalMs += r1.latencyMs;
       if (rows1.length > 0) hitLabels.push(`HKD(${rows1.length})`);
     } catch (e) {
-      passErrors.push(`HKD:${e.message.slice(0, 45)}`);
+      passErrors.push(`HKD:${e.message.slice(0, 40)}`);
     }
   }
 
-  await sleep(2200);
+  await sleep(2500);
 
-  // ---- Pass 2: USD & CNY (MoneyHero USD + 10Life USD + MoneyHero CNY) ----
-  const fxParts = [];
-  if (mhUsd.ok) fxParts.push("=== MoneyHero 美元定期 ===\n" + buildCompactSnippet(mhUsd, generalRe, 2000, priorityRe));
-  if (l10Usd.ok) fxParts.push("=== 10Life 美元定期 ===\n" + buildCompactSnippet(l10Usd, generalRe, 1400, priorityRe));
-  if (mhCny.ok) fxParts.push("=== MoneyHero 人民幣定期 ===\n" + buildCompactSnippet(mhCny, generalRe, 1400, priorityRe));
+  // ---- Pass 2: USD (Dedicated — StashAway 17 banks + MoneyHero USD) ----
+  const usdParts = [];
+  if (saUsd.ok) usdParts.push("=== StashAway 美元定期表 ===\n" + buildCompactSnippet(saUsd, generalRe, 3000, priorityRe));
+  if (mhUsd.ok) usdParts.push("=== MoneyHero 美元定期表 ===\n" + buildCompactSnippet(mhUsd, generalRe, 1800, priorityRe));
 
-  if (fxParts.length > 0) {
-    const sysFX = `你是香港銀行外幣定期數據提取器。只輸出合法 JSON，不要任何說明文字。
-從以下表格文字中，提取香港各大銀行「美元 USD」與「人民幣 CNY」3、6、12 個月定期年利率（略過7天/1個月兌換極短期）：
-{"timeDeposits":[{"bank":"恒生銀行","currency":"USD","months":3,"rate":3.8,"minAmount":"US$2,000","tag":"優越理財"}]}
+  if (usdParts.length > 0) {
+    const sysUSD = `你是香港銀行「美元 USD」定期存款表格提取器。只輸出合法 JSON，不要任何解釋。
+表格通常按「銀行 | 7日 | 1月 | 3月 | 6月 | 1年 | 最低存款額」排列，請務必對準 3個月、6個月、12個月(1年) 三欄，略過 7日 與 1個月：
+{"timeDeposits":[{"bank":"南洋商業銀行","currency":"USD","months":6,"rate":4.05,"minAmount":"US$13,000","tag":"新資金參考"}]}
 規則：
-- currency 只能為 "USD" 或 "CNY"；months 只能為 3、6 或 12；rate 為純數字（不含 %）。
-- 務必抽出文字中出現的 恒生銀行、中銀香港、南洋商業銀行、滙豐銀行、渣打銀行、富邦銀行、星展銀行、工銀亞洲、東亞銀行、集友銀行、Mox、PAObank、ZA Bank。
-- 總計最多 28 筆。`;
+- currency 固定為 "USD"，months 只能是 3、6 或 12，rate 為純數字（不含 %）。
+- 同一銀行如有多個門檻，為每個年期（3/6/12個月）保留最高利率那一筆並寫明起存額。
+- 務必把表格內全部出現的銀行抽出（富邦、大眾、工銀亞洲、南洋商業銀行、恒生、東亞、上海商業、星展、招商永隆、渣打、滙豐、中銀、創興、Mox、天星、富融、眾安），總計最多 45 筆。`;
 
     try {
-      const r2 = await callGroqJSON(sysFX, fxParts.join("\n\n"), 4096);
-      const rows2 = cleanDepositRows(r2.parsed?.timeDeposits);
+      const r2 = await callGroqJSON(sysUSD, usdParts.join("\n\n"), 4096);
+      const rows2 = cleanDepositRows(r2.parsed?.timeDeposits, "USD");
       collected.push(...rows2);
       if (r2.model) usedModels.push(r2.model);
       totalMs += r2.latencyMs;
-      if (rows2.length > 0) hitLabels.push(`外幣(${rows2.length})`);
+      if (rows2.length > 0) hitLabels.push(`USD(${rows2.length})`);
     } catch (e) {
-      passErrors.push(`外幣:${e.message.slice(0, 45)}`);
+      passErrors.push(`USD:${e.message.slice(0, 40)}`);
     }
   }
 
-  // Fallback per currency if one pass failed
+  await sleep(2500);
+
+  // ---- Pass 3: CNY (Dedicated — StashAway RMB + FlyAsia 26-bank RMB + MoneyHero CNY) ----
+  const cnyParts = [];
+  if (saCny.ok) cnyParts.push("=== StashAway 人民幣定期表 ===\n" + buildCompactSnippet(saCny, generalRe, 2400, priorityRe));
+  if (faCny.ok) cnyParts.push("=== FlyAsia 人民幣定期表 ===\n" + buildCompactSnippet(faCny, generalRe, 1800, priorityRe));
+  if (mhCny.ok) cnyParts.push("=== MoneyHero 人民幣定期表 ===\n" + buildCompactSnippet(mhCny, generalRe, 1200, priorityRe));
+
+  if (cnyParts.length > 0) {
+    const sysCNY = `你是香港銀行「人民幣 CNY」定期存款表格提取器。只輸出合法 JSON，不要任何解釋。
+表格通常按「銀行 | 7日 | 1月 | 3月 | 6月 | 1年 | 最低存款額」排列，請務必對準 3個月、6個月、12個月(1年) 三欄，略過 7日 與 1個月兌換極短期：
+{"timeDeposits":[{"bank":"南洋商業銀行","currency":"CNY","months":6,"rate":1.35,"minAmount":"RMB 100,000","tag":"最新參考"}]}
+規則：
+- currency 固定為 "CNY"，months 只能是 3、6 或 12，rate 為純數字（不含 %，人民幣一般約 0.3 至 3.5 之間）。
+- 同一銀行每個年期保留最高利率那一筆並寫明起存額。
+- 務必把表格內全部出現的銀行抽出（南洋商業銀行、富邦、工銀亞洲、東亞、恒生、中銀、滙豐、渣打、招商永隆、上海商業、星展、創興、大眾、富融、眾安、天星、Mox 等），總計最多 45 筆。`;
+
+    try {
+      const r3 = await callGroqJSON(sysCNY, cnyParts.join("\n\n"), 4096);
+      const rows3 = cleanDepositRows(r3.parsed?.timeDeposits, "CNY");
+      collected.push(...rows3);
+      if (r3.model) usedModels.push(r3.model);
+      totalMs += r3.latencyMs;
+      if (rows3.length > 0) hitLabels.push(`CNY(${rows3.length})`);
+    } catch (e) {
+      passErrors.push(`CNY:${e.message.slice(0, 40)}`);
+    }
+  }
+
+  // Fallback per currency only if a pass returned zero rows
   for (const cur of ["HKD", "USD", "CNY"]) {
     if (!collected.some((d) => d.currency === cur)) {
       collected.push(...existingDeposits.filter((d) => d.currency === cur));
     }
   }
 
-  const finalRows = dedupeDeposits(collected).slice(0, 68);
+  const finalRows = dedupeDeposits(collected).slice(0, 140);
 
-  if (hitLabels.length > 0 && finalRows.length >= 8) {
+  if (hitLabels.length > 0 && finalRows.length >= 10) {
     const uniqueBanks = new Set(finalRows.map((r) => r.bank)).size;
     sourceLogs.push({
       name: "香港定期利率爬蟲",
@@ -700,7 +749,7 @@ async function main() {
     sourceLogs.push({ name: "香港金行飾金爬蟲", status: "err", detail: err.message.slice(0, 90) });
   }
 
-  await sleep(2200);
+  await sleep(2500);
 
   try {
     const dRes = await updateTimeDeposits(current.timeDeposits, sourceLogs);
@@ -711,7 +760,7 @@ async function main() {
     sourceLogs.push({ name: "香港定期利率爬蟲", status: "err", detail: err.message.slice(0, 90) });
   }
 
-  await sleep(2200);
+  await sleep(2500);
 
   try {
     const cRes = await updateMoneyChangers(current.moneyChangers, spotRates, sourceLogs);
