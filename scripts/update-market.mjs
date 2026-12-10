@@ -1,9 +1,10 @@
 /**
  * R! Money — Automated Market Data Updater (GitHub Actions + Groq)
- * Zero external npm dependencies (Node 20+ built-in fetch).
- * Reads GROQ_API_KEY strictly from environment variable (GitHub Secrets).
- * v3: Expanded HK Time Deposits (MoneySmart 19-bank + MoneyHero) covering
- *     恒生銀行、中銀香港、南洋商業銀行、滙豐、渣打、富邦、工銀、東亞、星展、數字銀行 (HKD / USD / CNY).
+ * v4:
+ * - HTML Table-row extractor keeps each bank row (e.g. 恒生 | 2.40% | 2.20% | HK$10,000) intact on 1 line
+ * - Verified MoneyHero HKD / USD / CNY URLs + MoneySmart + 10Life + Syfe for 南洋/恒生/中銀 full coverage
+ * - Uses reasoning_effort: "low" + max_tokens: 4096 so Groq gpt-oss-120b never truncates JSON
+ * - Detailed error diagnostics written to data/market.json for Secret Console
  */
 
 import fs from "node:fs/promises";
@@ -44,56 +45,114 @@ function getHKTStamp() {
   return `${fmt.format(now)} HKT`;
 }
 
-function stripHtmlToText(html, maxChars = 65000) {
-  return html
-    .replace(/<script[\s\S]*?<\/script>/gi, " ")
-    .replace(/<style[\s\S]*?<\/style>/gi, " ")
-    .replace(/<noscript[\s\S]*?<\/noscript>/gi, " ")
-    .replace(/<!--[\s\S]*?-->/g, " ")
-    .replace(/<\/(tr|p|div|li|h1|h2|h3|h4|table|section)>/gi, "\n")
-    .replace(/<\/(td|th)>/gi, " | ")
-    .replace(/<[^>]+>/g, " ")
+function decodeEntities(str) {
+  return str
     .replace(/&nbsp;/gi, " ")
     .replace(/&amp;/gi, "&")
     .replace(/&#36;/gi, "$")
+    .replace(/&quot;/gi, '"')
+    .replace(/&#39;/gi, "'")
+    .replace(/&lt;/gi, "<")
+    .replace(/&gt;/gi, ">");
+}
+
+function stripTagsInline(fragment) {
+  return decodeEntities(
+    fragment
+      .replace(/<script[\s\S]*?<\/script>/gi, " ")
+      .replace(/<style[\s\S]*?<\/style>/gi, " ")
+      .replace(/<[^>]+>/g, " ")
+  )
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+// Extract HTML <table> rows cleanly (each <tr> becomes 1 single "col1 | col2 | col3" line!)
+function extractTablesToLines(html) {
+  const cleaned = html
+    .replace(/<script[\s\S]*?<\/script>/gi, "")
+    .replace(/<style[\s\S]*?<\/style>/gi, "");
+
+  const rows = [];
+  const trRegex = /<tr\b[^>]*>([\s\S]*?)<\/tr>/gi;
+  let trMatch;
+  while ((trMatch = trRegex.exec(cleaned)) !== null) {
+    const trBody = trMatch[1];
+    const cells = [];
+    const cellRegex = /<(?:td|th)\b[^>]*>([\s\S]*?)<\/(?:td|th)>/gi;
+    let cellMatch;
+    while ((cellMatch = cellRegex.exec(trBody)) !== null) {
+      const txt = stripTagsInline(cellMatch[1]);
+      if (txt) cells.push(txt);
+    }
+    if (cells.length >= 2) {
+      const line = cells.join(" | ");
+      if (line.length <= 280) rows.push(line);
+    }
+  }
+  return rows;
+}
+
+function stripHtmlToText(html, maxChars = 75000) {
+  return decodeEntities(
+    html
+      .replace(/<script[\s\S]*?<\/script>/gi, " ")
+      .replace(/<style[\s\S]*?<\/style>/gi, " ")
+      .replace(/<noscript[\s\S]*?<\/noscript>/gi, " ")
+      .replace(/<!--[\s\S]*?-->/g, " ")
+      .replace(/<\/(tr|p|div|li|h1|h2|h3|h4|table|section)>/gi, "\n")
+      .replace(/<\/(td|th)>/gi, " | ")
+      .replace(/<[^>]+>/g, " ")
+  )
     .replace(/[ \t]+/g, " ")
     .replace(/\n\s*\n+/g, "\n")
     .trim()
     .slice(0, maxChars);
 }
 
-// Prioritize table/rate lines containing both bank names & percentage numbers so key banks never get cut off
-function filterRelevantLines(text, regex, maxChars = 4200, priorityRegex = null) {
-  const lines = text.split("\n").map((l) => l.trim()).filter((l) => l.length >= 2 && l.length <= 280);
+// Build compact prompt text prioritizing clean table rows first, then filtered body lines
+function buildCompactSnippet(fetched, regex, maxChars = 3600, priorityRegex = null) {
   const seen = new Set();
   const kept = [];
   let total = 0;
 
   const tryAdd = (line) => {
-    if (seen.has(line)) return false;
-    if (total + line.length + 1 > maxChars) return false;
-    seen.add(line);
-    kept.push(line);
-    total += line.length + 1;
+    const t = line.trim();
+    if (t.length < 3 || t.length > 260) return false;
+    if (seen.has(t)) return false;
+    if (total + t.length + 1 > maxChars) return false;
+    seen.add(t);
+    kept.push(t);
+    total += t.length + 1;
     return true;
   };
 
+  // 1. Table rows matching priorityRegex (e.g. bank + %)
+  if (priorityRegex && fetched.tableRows?.length) {
+    for (const row of fetched.tableRows) {
+      if (priorityRegex.test(row)) tryAdd(row);
+    }
+  }
+  // 2. Table rows matching general regex
+  if (fetched.tableRows?.length) {
+    for (const row of fetched.tableRows) {
+      if (regex.test(row)) tryAdd(row);
+    }
+  }
+  // 3. Body lines matching priorityRegex
+  const lines = (fetched.text || "").split("\n");
   if (priorityRegex) {
     for (const line of lines) {
-      if (priorityRegex.test(line)) {
-        tryAdd(line);
-      }
+      if (priorityRegex.test(line)) tryAdd(line);
     }
   }
-
+  // 4. Body lines matching general regex
   for (const line of lines) {
-    if (regex.test(line)) {
-      tryAdd(line);
-    }
+    if (regex.test(line)) tryAdd(line);
   }
 
-  if (kept.length < 5) {
-    return text.slice(0, maxChars);
+  if (kept.length < 4) {
+    return (fetched.text || "").slice(0, maxChars);
   }
   return kept.join("\n");
 }
@@ -113,26 +172,27 @@ function extractJSONFromText(raw) {
     if (start >= 0 && end > start) {
       return JSON.parse(cleaned.slice(start, end + 1));
     }
-    throw new Error("無法從 AI 回覆中解析 JSON");
+    throw new Error("AI 回覆非完整 JSON (可能截斷)");
   }
 }
 
-async function fetchTextSafe(url, timeoutMs = 15000) {
+async function fetchPageSafe(url, timeoutMs = 15000) {
   const ctrl = new AbortController();
   const timer = setTimeout(() => ctrl.abort(), timeoutMs);
   try {
     const res = await fetch(url, { headers: HEADERS, signal: ctrl.signal, redirect: "follow" });
     if (!res.ok) {
-      return { ok: false, status: res.status, text: "", url, reason: `HTTP ${res.status}` };
+      return { ok: false, status: res.status, text: "", tableRows: [], url, reason: `HTTP ${res.status}` };
     }
     const html = await res.text();
+    const tableRows = extractTablesToLines(html);
     const text = stripHtmlToText(html);
     if (text.length < 120) {
-      return { ok: false, status: res.status, text: "", url, reason: "頁面內容過短或需JS載入" };
+      return { ok: false, status: res.status, text: "", tableRows: [], url, reason: "頁面內容過短或需JS" };
     }
-    return { ok: true, status: res.status, text, url };
+    return { ok: true, status: res.status, text, tableRows, url };
   } catch (err) {
-    return { ok: false, status: 0, text: "", url, reason: err.name === "AbortError" ? "連線逾時" : err.message };
+    return { ok: false, status: 0, text: "", tableRows: [], url, reason: err.name === "AbortError" ? "連線逾時" : err.message };
   } finally {
     clearTimeout(timer);
   }
@@ -140,21 +200,17 @@ async function fetchTextSafe(url, timeoutMs = 15000) {
 
 async function fetchFirstWorking(candidates) {
   for (const c of candidates) {
-    const r = await fetchTextSafe(c.url);
-    if (r.ok) {
-      return { ...r, label: c.label };
-    }
+    const r = await fetchPageSafe(c.url);
+    if (r.ok) return { ...r, label: c.label };
   }
-  return { ok: false, label: candidates[0]?.label || "未知來源", text: "", reason: "所有來源均無法讀取" };
+  return { ok: false, label: candidates[0]?.label || "未知來源", text: "", tableRows: [], reason: "所有來源均無法讀取" };
 }
 
 async function fetchLiveSpotFX() {
   try {
     const res = await fetch("https://open.er-api.com/v6/latest/HKD");
     const json = await res.json();
-    if (json && json.rates) {
-      return json.rates;
-    }
+    if (json && json.rates) return json.rates;
   } catch (_) {}
   return null;
 }
@@ -185,14 +241,14 @@ async function resolveGroqModels() {
       }
     }
   } catch (err) {
-    console.warn("Model discovery failed, using preferred list:", err.message);
+    console.warn("Model discovery failed:", err.message);
   }
 
   cachedGroqModels = PREFERRED_GROQ_MODELS;
   return cachedGroqModels;
 }
 
-async function callGroqJSON(systemPrompt, userPrompt, maxTokens = 2600) {
+async function callGroqJSON(systemPrompt, userPrompt, maxTokens = 4096) {
   if (!GROQ_API_KEY) {
     throw new Error("未設定 GROQ_API_KEY");
   }
@@ -201,7 +257,19 @@ async function callGroqJSON(systemPrompt, userPrompt, maxTokens = 2600) {
   let lastError = null;
 
   for (const model of models) {
-    for (const useJsonMode of [true, false]) {
+    const isReasoningModel = /(gpt-oss|qwen3|deepseek-r1)/i.test(model);
+    const attempts = isReasoningModel
+      ? [
+          { jsonMode: true, lowReasoning: true },
+          { jsonMode: false, lowReasoning: true },
+          { jsonMode: true, lowReasoning: false }
+        ]
+      : [
+          { jsonMode: true, lowReasoning: false },
+          { jsonMode: false, lowReasoning: false }
+        ];
+
+    for (const opt of attempts) {
       const t0 = Date.now();
       try {
         const payload = {
@@ -213,9 +281,8 @@ async function callGroqJSON(systemPrompt, userPrompt, maxTokens = 2600) {
             { role: "user", content: userPrompt }
           ]
         };
-        if (useJsonMode) {
-          payload.response_format = { type: "json_object" };
-        }
+        if (opt.jsonMode) payload.response_format = { type: "json_object" };
+        if (opt.lowReasoning) payload.reasoning_effort = "low";
 
         const res = await fetch("https://api.groq.com/openai/v1/chat/completions", {
           method: "POST",
@@ -229,7 +296,7 @@ async function callGroqJSON(systemPrompt, userPrompt, maxTokens = 2600) {
 
         if (!res.ok) {
           const errBody = await res.text();
-          lastError = new Error(`Groq ${model} HTTP ${res.status}: ${errBody.slice(0, 140)}`);
+          lastError = new Error(`Groq ${model} HTTP ${res.status}: ${errBody.slice(0, 120)}`);
 
           if (res.status === 429) {
             await sleep(4500);
@@ -238,7 +305,7 @@ async function callGroqJSON(systemPrompt, userPrompt, maxTokens = 2600) {
           if (res.status === 404 || /decommissioned|not found|access/i.test(errBody)) {
             break;
           }
-          if (res.status === 400 && useJsonMode) {
+          if (res.status === 400) {
             continue;
           }
           break;
@@ -274,21 +341,21 @@ async function updateGoldPrices(existingGold, sourceLogs) {
     return { data: existingGold, usedModel: null, latencyMs: 0, updated: false };
   }
 
-  const compactText = filterRelevantLines(
-    fetched.text,
+  const compactText = buildCompactSnippet(
+    fetched,
     /(周大福|周生生|六福|謝瑞麟|景福|鎮金店|飾金|金粒|金條|賣出|買入|999|\d{2},?\d{3})/,
-    3400
+    3000
   );
 
   const sys = `你是香港金融數據整理專家。只輸出合法 JSON，不要任何解釋文字。
-從文字中提取香港主要金行今日「999.9 飾金」及「金粒/金條」的每司馬兩港幣價格：
+從文字中提取香港主要金行今日「999.9 飾金」及「金粒/金條」每司馬兩港幣價格：
 {"goldPrices":[{"brand":"周大福","jewelrySell":43232,"jewelryBuy":34323,"barSell":40950,"barBuy":35300}]}
 規則：
 - 單位為港幣/司馬兩（約 20000–95000）。
 - 若無金粒價，barSell 約飾金賣出×0.945，barBuy 約飾金買入×1.03，取整數。
 - 優先提取：周大福、周生生、六福珠寶、謝瑞麟 TSL。`;
 
-  const { parsed, model, latencyMs } = await callGroqJSON(sys, `來源：${fetched.label}\n${compactText}`, 1400);
+  const { parsed, model, latencyMs } = await callGroqJSON(sys, `來源：${fetched.label}\n${compactText}`, 2048);
 
   const urlMap = {
     "周大福": "https://www.chowtaifook.com/zh-hk/eshop/realtime-gold-price.html",
@@ -319,12 +386,12 @@ async function updateGoldPrices(existingGold, sourceLogs) {
   return { data: existingGold, usedModel: model, latencyMs, updated: false };
 }
 
-// ==================== 2. 香港定期存款利率 (HKD + USD + CNY 全銀行覆蓋) ====================
+// ==================== 2. 香港定期存款利率 (恒生 / 中銀 / 南洋 / 滙豐 / 渣打 / 富邦 / 數字銀行) ====================
 function normalizeBankName(raw) {
   const s = String(raw || "").trim();
   if (/恒生|恆生|hang\s*seng/i.test(s)) return "恒生銀行";
   if (/中銀|中國銀行|bochk/i.test(s)) return "中銀香港";
-  if (/南洋|ncb/i.test(s)) return "南洋商業銀行";
+  if (/南洋|南商|ncb/i.test(s)) return "南洋商業銀行";
   if (/滙豐|匯豐|hsbc/i.test(s)) return "滙豐銀行";
   if (/渣打|standard\s*chartered/i.test(s)) return "渣打銀行";
   if (/富邦|fubon/i.test(s)) return "富邦銀行";
@@ -339,6 +406,9 @@ function normalizeBankName(raw) {
   if (/大眾|public\s*bank/i.test(s)) return "大眾銀行";
   if (/上海商業|shacom/i.test(s)) return "上海商業銀行";
   if (/花旗|citi/i.test(s)) return "花旗銀行";
+  if (/集友|chiyu/i.test(s)) return "集友銀行";
+  if (/交銀|交通銀行/i.test(s)) return "交通銀行";
+  if (/華僑|ocbc/i.test(s)) return "華僑銀行";
   if (/mox/i.test(s)) return "Mox Bank";
   if (/pao/i.test(s)) return "PAObank";
   if (/za\s*bank|眾安/i.test(s)) return "ZA Bank";
@@ -349,21 +419,19 @@ function normalizeBankName(raw) {
   return s.slice(0, 14);
 }
 
-function cleanDepositRows(rawList) {
+function cleanDepositRows(rawList, defaultCurrency = null) {
   const validCurrencies = new Set(["HKD", "USD", "CNY"]);
   return (rawList || [])
-    .filter(
-      (d) =>
-        d &&
-        d.bank &&
-        validCurrencies.has(String(d.currency).toUpperCase()) &&
-        Number(d.rate) > 0.1 &&
-        Number(d.rate) < 12 &&
-        [3, 6, 12].includes(Number(d.months))
-    )
+    .filter((d) => {
+      if (!d || !d.bank) return false;
+      const cur = String(d.currency || defaultCurrency || "").toUpperCase();
+      const rate = Number(d.rate);
+      const months = Number(d.months);
+      return validCurrencies.has(cur) && rate > 0.1 && rate < 10 && [3, 6, 12].includes(months);
+    })
     .map((d) => ({
       bank: normalizeBankName(d.bank),
-      currency: String(d.currency).toUpperCase(),
+      currency: String(d.currency || defaultCurrency).toUpperCase(),
       months: Number(d.months),
       rate: Math.round(Number(d.rate) * 100) / 100,
       minAmount: String(d.minAmount || "詳見銀行條款").trim().slice(0, 22),
@@ -388,76 +456,77 @@ function dedupeDeposits(rows) {
 }
 
 async function updateTimeDeposits(existingDeposits, sourceLogs) {
-  // Fetch MoneySmart (19 HK banks incl. 恒生/中銀/南洋) + MoneyHero (supplement)
-  const [msHkd, mhHkd, msUsd, msCny] = await Promise.all([
-    fetchTextSafe("https://blog.moneysmart.hk/zh-hk/investment/%E6%B8%AF%E5%85%83-%E5%AE%9A%E6%9C%9F%E5%AD%98%E6%AC%BE-%E5%84%AA%E6%83%A0%E5%88%A9%E7%8E%87-%E6%AF%94%E8%BC%83/"),
-    fetchTextSafe("https://www.moneyhero.com.hk/zh/banking/blog/time-deposit/hkd"),
-    fetchTextSafe("https://blog.moneysmart.hk/zh-hk/investment/best-usd-fixed-deposit/"),
-    fetchTextSafe("https://blog.moneysmart.hk/zh-hk/investment/%E4%BA%BA%E6%B0%91%E5%B9%A3-%E5%AE%9A%E6%9C%9F%E5%AD%98%E6%AC%BE-%E5%84%AA%E6%83%A0%E5%88%A9%E7%8E%87-%E8%B3%BA%E6%81%AF-%E9%8A%80%E8%A1%8C%E6%AF%94%E8%BC%83-%E9%AB%98%E6%81%AF%E6%94%BB%E7%95%A5/")
+  // Verified live URLs from MoneyHero (HKD / USD / CNY) + MoneySmart + 10Life + Syfe
+  const [mhHkd, msHkd, mhUsd, l10Usd, mhCny] = await Promise.all([
+    fetchPageSafe("https://www.moneyhero.com.hk/zh/banking/blog/time-deposit/hkd"),
+    fetchPageSafe("https://blog.moneysmart.hk/zh-hk/investment/%E6%B8%AF%E5%85%83-%E5%AE%9A%E6%9C%9F%E5%AD%98%E6%AC%BE-%E5%84%AA%E6%83%A0%E5%88%A9%E7%8E%87-%E6%AF%94%E8%BC%83/"),
+    fetchPageSafe("https://www.moneyhero.com.hk/zh/banking/blog/%E7%BE%8E%E5%85%83%E5%AE%9A%E6%9C%9F%E5%AD%98%E6%AC%BE-%E5%88%A9%E7%8E%87-%E5%84%AA%E6%83%A0%E6%AF%94%E8%BC%83"),
+    fetchPageSafe("https://www.10life.com/zh-HK/blog/usd-fixed-deposit-rates"),
+    fetchPageSafe("https://www.moneyhero.com.hk/zh/banking/blog/%E4%BA%BA%E6%B0%91%E5%B9%A3-%E5%AE%9A%E6%9C%9F%E5%AD%98%E6%AC%BE-%E5%88%A9%E6%81%AF%E5%84%AA%E6%83%A0%E5%A4%A7%E6%AF%94%E4%BD%B5")
   ]);
 
-  const bankNamesRegex = /(恒生|恆生|中銀|中國銀行|南洋|滙豐|匯豐|HSBC|渣打|富邦|工銀|建行|東亞|星展|DBS|創興|招商|大新|信銀|大眾|上海商業|花旗|Citi|Mox|PAO|ZA|眾安|WeLab|livi|螞蟻|天星)/i;
-  const priorityRowRegex = new RegExp(`(${bankNamesRegex.source}).*(\\d+\\.\\d+%|\\d+%)`, "i");
-  const generalDepRegex = /(\d+(\.\d+)?%|定期|定存|個月|HKD|USD|CNY|RMB|新資金|起存|恒生|中銀|南洋|滙豐|渣打|富邦|工銀|建行|東亞|星展|創興|大眾|Mox|PAO|ZA|WeLab)/i;
+  const bankRe = /(恒生|恆生|中銀|中國銀行|南洋|南商|滙豐|匯豐|HSBC|渣打|富邦|工銀|建行|東亞|星展|DBS|創興|招商|大新|信銀|大眾|上海商業|花旗|集友|交銀|華僑|Mox|PAO|ZA|眾安|WeLab|livi|螞蟻|天星)/i;
+  const priorityRe = new RegExp(`(${bankRe.source}).*(\\d+(?:\\.\\d+)?%)`, "i");
+  const generalRe = /(\d+(\.\d+)?%|定期|定存|個月|HKD|USD|CNY|RMB|新資金|起存|恒生|中銀|南洋|南商|滙豐|渣打|富邦|工銀|建行|東亞|星展|創興|上海商業|大眾|集友|Mox|PAO|ZA|WeLab)/i;
 
   const collected = [];
   const usedModels = [];
-  let totalMs = 0;
   const hitLabels = [];
+  const passErrors = [];
+  let totalMs = 0;
 
-  // ---- Pass A: HKD (focus on capturing ALL major HK banks incl. 恒生/中銀/南洋) ----
-  const hkdSnippet = [
-    msHkd.ok ? `=== MoneySmart 19間港元定期 ===\n${filterRelevantLines(msHkd.text, generalDepRegex, 3000, priorityRowRegex)}` : "",
-    mhHkd.ok ? `=== MoneyHero 港元定期 ===\n${filterRelevantLines(mhHkd.text, generalDepRegex, 1400, priorityRowRegex)}` : ""
-  ].filter(Boolean).join("\n\n");
+  // ---- Pass 1: HKD (MoneyHero 12-bank table + MoneySmart 19-bank table) ----
+  const hkdParts = [];
+  if (mhHkd.ok) hkdParts.push("=== MoneyHero 港元定期表 ===\n" + buildCompactSnippet(mhHkd, generalRe, 2400, priorityRe));
+  if (msHkd.ok) hkdParts.push("=== MoneySmart 港元定期表 ===\n" + buildCompactSnippet(msHkd, generalRe, 2200, priorityRe));
 
-  if (hkdSnippet) {
-    const sysHKD = `你是香港銀行港元定存數據整理專家。只輸出合法 JSON，不要任何解釋文字。
-從提供的網頁文字中提取香港各大銀行「港元 HKD」3、6、12 個月定期存款年利率（不要7天/1個月兌換極短期）：
-{"timeDeposits":[{"bank":"恒生銀行","currency":"HKD","months":3,"rate":2.40,"minAmount":"HK$10,000","tag":"網上新資金"}]}
+  if (hkdParts.length > 0) {
+    const sysHKD = `你是香港銀行港元定期數據提取器。只輸出合法 JSON，不要任何說明文字。
+從以下表格文字中，提取香港各大銀行「港元 HKD」3、6、12 個月一般/新資金定期存款年利率（略過7天/1個月兌換極短期）：
+{"timeDeposits":[{"bank":"恒生銀行","currency":"HKD","months":3,"rate":2.4,"minAmount":"HK$10,000","tag":"網上新資金"}]}
 規則：
-- currency 一律為 "HKD"，months 只能為整數 3、6 或 12，rate 為純數字百分比。
-- 務必盡力收錄以下銀行（只要文字中有其利率都要抽出）：恒生銀行、中銀香港、南洋商業銀行、滙豐銀行、渣打銀行、富邦銀行、工銀亞洲、東亞銀行、星展銀行、創興銀行、大眾銀行、建行亞洲、大新銀行、信銀國際、Mox Bank、PAObank、ZA Bank、WeLab Bank。
-- 每間銀行優先抽出 3 個月與 6 個月（如有 12 個月亦可），總計輸出 22 至 36 筆。`;
+- 務必把表格內出現的 恒生銀行、中銀香港、南洋商業銀行、滙豐銀行、渣打銀行、富邦銀行、工銀亞洲、東亞銀行、星展銀行、創興銀行、上海商業銀行、大眾銀行、Mox、PAObank、ZA Bank 全部抽出（特別留意恒生與中銀）。
+- months 只能為 3、6 或 12；rate 為純數字（例如 2.4，不含 %）。
+- 每間銀行抽出 3 個月與 6 個月（有 12 個月亦可），總計最多 32 筆。`;
 
     try {
-      const rA = await callGroqJSON(sysHKD, hkdSnippet, 2600);
-      const rowsA = cleanDepositRows(rA.parsed?.timeDeposits);
-      collected.push(...rowsA);
-      if (rA.model) usedModels.push(rA.model);
-      totalMs += rA.latencyMs;
-      if (rowsA.length > 0) hitLabels.push(`HKD(${rowsA.length})`);
+      const r1 = await callGroqJSON(sysHKD, hkdParts.join("\n\n"), 4096);
+      const rows1 = cleanDepositRows(r1.parsed?.timeDeposits, "HKD");
+      collected.push(...rows1);
+      if (r1.model) usedModels.push(r1.model);
+      totalMs += r1.latencyMs;
+      if (rows1.length > 0) hitLabels.push(`HKD(${rows1.length})`);
     } catch (e) {
-      console.warn("HKD Groq pass failed:", e.message);
+      passErrors.push(`HKD:${e.message.slice(0, 45)}`);
     }
   }
 
-  await sleep(2500);
+  await sleep(2200);
 
-  // ---- Pass B: USD & CNY (covering 恒生/中銀/南洋/滙豐/渣打/富邦/數字銀行) ----
-  const fxDepSnippet = [
-    msUsd.ok ? `=== MoneySmart 美元定期 ===\n${filterRelevantLines(msUsd.text, generalDepRegex, 2600, priorityRowRegex)}` : "",
-    msCny.ok ? `=== MoneySmart 人民幣定期 ===\n${filterRelevantLines(msCny.text, generalDepRegex, 1500, priorityRowRegex)}` : ""
-  ].filter(Boolean).join("\n\n");
+  // ---- Pass 2: USD & CNY (MoneyHero USD + 10Life USD + MoneyHero CNY) ----
+  const fxParts = [];
+  if (mhUsd.ok) fxParts.push("=== MoneyHero 美元定期 ===\n" + buildCompactSnippet(mhUsd, generalRe, 2000, priorityRe));
+  if (l10Usd.ok) fxParts.push("=== 10Life 美元定期 ===\n" + buildCompactSnippet(l10Usd, generalRe, 1400, priorityRe));
+  if (mhCny.ok) fxParts.push("=== MoneyHero 人民幣定期 ===\n" + buildCompactSnippet(mhCny, generalRe, 1400, priorityRe));
 
-  if (fxDepSnippet) {
-    const sysFX = `你是香港銀行外幣定存數據整理專家。只輸出合法 JSON，不要任何解釋文字。
-從提供的網頁文字中提取香港各大銀行「美元 USD」與「人民幣 CNY」3、6、12 個月定期存款年利率（不要7天/1個月兌換極短期）：
-{"timeDeposits":[{"bank":"中銀香港","currency":"USD","months":3,"rate":3.80,"minAmount":"US$1,000","tag":"手機銀行"}]}
+  if (fxParts.length > 0) {
+    const sysFX = `你是香港銀行外幣定期數據提取器。只輸出合法 JSON，不要任何說明文字。
+從以下表格文字中，提取香港各大銀行「美元 USD」與「人民幣 CNY」3、6、12 個月定期年利率（略過7天/1個月兌換極短期）：
+{"timeDeposits":[{"bank":"恒生銀行","currency":"USD","months":3,"rate":3.8,"minAmount":"US$2,000","tag":"優越理財"}]}
 規則：
-- currency 只能為 "USD" 或 "CNY"，months 只能為整數 3、6 或 12，rate 為純數字百分比。
-- 務必盡力收錄：恒生銀行、中銀香港、南洋商業銀行、滙豐銀行、渣打銀行、富邦銀行、工銀亞洲、東亞銀行、星展銀行、花旗銀行、Mox Bank、PAObank、ZA Bank。
-- 美元優先抽出 10 至 18 筆，人民幣抽出 6 至 12 筆。`;
+- currency 只能為 "USD" 或 "CNY"；months 只能為 3、6 或 12；rate 為純數字（不含 %）。
+- 務必抽出文字中出現的 恒生銀行、中銀香港、南洋商業銀行、滙豐銀行、渣打銀行、富邦銀行、星展銀行、工銀亞洲、東亞銀行、集友銀行、Mox、PAObank、ZA Bank。
+- 總計最多 28 筆。`;
 
     try {
-      const rB = await callGroqJSON(sysFX, fxDepSnippet, 2400);
-      const rowsB = cleanDepositRows(rB.parsed?.timeDeposits);
-      collected.push(...rowsB);
-      if (rB.model) usedModels.push(rB.model);
-      totalMs += rB.latencyMs;
-      if (rowsB.length > 0) hitLabels.push(`外幣(${rowsB.length})`);
+      const r2 = await callGroqJSON(sysFX, fxParts.join("\n\n"), 4096);
+      const rows2 = cleanDepositRows(r2.parsed?.timeDeposits);
+      collected.push(...rows2);
+      if (r2.model) usedModels.push(r2.model);
+      totalMs += r2.latencyMs;
+      if (rows2.length > 0) hitLabels.push(`外幣(${rows2.length})`);
     } catch (e) {
-      console.warn("USD/CNY Groq pass failed:", e.message);
+      passErrors.push(`外幣:${e.message.slice(0, 45)}`);
     }
   }
 
@@ -468,19 +537,20 @@ async function updateTimeDeposits(existingDeposits, sourceLogs) {
     }
   }
 
-  const finalRows = dedupeDeposits(collected).slice(0, 65);
+  const finalRows = dedupeDeposits(collected).slice(0, 68);
 
-  if (hitLabels.length > 0 && finalRows.length >= 10) {
+  if (hitLabels.length > 0 && finalRows.length >= 8) {
     const uniqueBanks = new Set(finalRows.map((r) => r.bank)).size;
     sourceLogs.push({
       name: "香港定期利率爬蟲",
       status: "ok",
-      detail: `MoneySmart+Hero · ${uniqueBanks} 間銀行 / ${finalRows.length} 筆 (${hitLabels.join("+")})`
+      detail: `${uniqueBanks} 間銀行 / ${finalRows.length} 筆 (${hitLabels.join("+")})`
     });
     return { data: finalRows, usedModel: usedModels[0] || null, latencyMs: totalMs, updated: true };
   }
 
-  sourceLogs.push({ name: "香港定期利率爬蟲", status: "warn", detail: "解析筆數不足，沿用舊值" });
+  const errNote = passErrors.length ? passErrors.join("; ") : "來源表單未回傳有效筆數";
+  sourceLogs.push({ name: "香港定期利率爬蟲", status: "warn", detail: `沿用舊值 (${errNote})` });
   return { data: existingDeposits, usedModel: usedModels[0] || null, latencyMs: totalMs, updated: false };
 }
 
@@ -492,7 +562,7 @@ async function updateMoneyChangers(existingChangers, spotRatesFromHKD, sourceLog
     { shop: "堅成找換", area: "尖沙咀重慶大廈", url: "https://www.ksme.hk/" }
   ];
 
-  const results = await Promise.all(shopsToFetch.map(async (s) => ({ ...s, res: await fetchTextSafe(s.url) })));
+  const results = await Promise.all(shopsToFetch.map(async (s) => ({ ...s, res: await fetchPageSafe(s.url) })));
   const okShops = results.filter((r) => r.res.ok);
 
   if (okShops.length === 0) {
@@ -507,7 +577,7 @@ async function updateMoneyChangers(existingChangers, spotRatesFromHKD, sourceLog
 
   const fxRegex = /(JPY|KRW|TWD|CNY|RMB|THB|USD|GBP|EUR|AUD|SGD|日圓|日元|韓元|韓圓|台幣|新台幣|人民幣|泰銖|美元|美金|英鎊|歐元|歐羅|\d+\.\d{2,5})/i;
   const snippet = okShops
-    .map((s) => `=== ${s.shop} (${s.area}) ===\n${filterRelevantLines(s.res.text, fxRegex, 1400)}`)
+    .map((s) => `=== ${s.shop} (${s.area}) ===\n${buildCompactSnippet(s.res, fxRegex, 1600)}`)
     .join("\n\n");
 
   const spotSummary = spotRatesFromHKD
@@ -522,7 +592,7 @@ async function updateMoneyChangers(existingChangers, spotRatesFromHKD, sourceLog
 格式：{"moneyChangers":{"JPY":[{"shop":"發達鳥找換店","area":"深水埗","sellHKD":0.0489,"buyHKD":0.0479}]}}
 規則：sellHKD 通常略高於 buyHKD；只輸出文字中確有數字的項目。`;
 
-  const { parsed, model, latencyMs } = await callGroqJSON(sys, snippet, 1800);
+  const { parsed, model, latencyMs } = await callGroqJSON(sys, snippet, 2500);
 
   const shopMetaMap = {
     "發達鳥找換店": { area: "深水埗", url: "https://www.richbirdhk.com/26368260322257720729.html" },
@@ -630,7 +700,7 @@ async function main() {
     sourceLogs.push({ name: "香港金行飾金爬蟲", status: "err", detail: err.message.slice(0, 90) });
   }
 
-  await sleep(2500);
+  await sleep(2200);
 
   try {
     const dRes = await updateTimeDeposits(current.timeDeposits, sourceLogs);
@@ -641,7 +711,7 @@ async function main() {
     sourceLogs.push({ name: "香港定期利率爬蟲", status: "err", detail: err.message.slice(0, 90) });
   }
 
-  await sleep(2500);
+  await sleep(2200);
 
   try {
     const cRes = await updateMoneyChangers(current.moneyChangers, spotRates, sourceLogs);
