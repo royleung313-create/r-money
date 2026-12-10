@@ -1,14 +1,14 @@
 {
-  "updatedAt": "2026-12-10 17:54 HKT",
+  "updatedAt": "2026-12-10 18:23 HKT",
   "sourceMode": "groq-auto",
-  "sourceNote": "GitHub Actions + Groq 自動更新 (2026-12-10 17:54 HKT)",
+  "sourceNote": "GitHub Actions + Groq 自動更新 (2026-12-10 18:23 HKT)",
   "aiStatus": {
     "provider": "Groq",
     "model": "openai/gpt-oss-120b",
     "status": "online",
-    "lastRun": "2026-12-10 17:54 HKT",
-    "latencyMs": 14706,
-    "summary": "成功 3/3 組資料源 · 總耗時 35.7s",
+    "lastRun": "2026-12-10 18:23 HKT",
+    "latencyMs": 14235,
+    "summary": "成功 3/3 組資料源 · 總耗時 37.0s",
     "sources": [
       {
         "name": "香港金行飾金爬蟲",
@@ -18,7 +18,7 @@
       {
         "name": "香港定期利率爬蟲",
         "status": "ok",
-        "detail": "20 間銀行 / 140 筆 (HKD(59)+USD(53)+CNY(48))"
+        "detail": "19 間銀行 / 140 筆 (HKD(45)+USD(53)+CNY(48))"
       },
       {
         "name": "找換店牌價爬蟲",
@@ -320,14 +320,6 @@
         "url": "https://yoyorate.com/compare/hk/hkd-to-krw"
       },
       {
-        "shop": "極博",
-        "area": "香港",
-        "sellHKD": 0.00589,
-        "buyHKD": 0.0057,
-        "updated": "",
-        "url": "https://yoyorate.com/compare/hk/hkd-to-krw"
-      },
-      {
         "shop": "匯通",
         "area": "香港",
         "sellHKD": 0.00589,
@@ -344,10 +336,10 @@
         "url": "https://yoyorate.com/compare/hk/hkd-to-krw"
       },
       {
-        "shop": "Capital",
+        "shop": "極博",
         "area": "香港",
-        "sellHKD": 0.0059,
-        "buyHKD": 0.00582,
+        "sellHKD": 0.00589,
+        "buyHKD": 0.0057,
         "updated": "",
         "url": "https://yoyorate.com/compare/hk/hkd-to-krw"
       },
@@ -360,6 +352,14 @@
         "url": "https://yoyorate.com/compare/hk/hkd-to-krw"
       },
       {
+        "shop": "Capital",
+        "area": "香港",
+        "sellHKD": 0.0059,
+        "buyHKD": 0.00582,
+        "updated": "",
+        "url": "https://yoyorate.com/compare/hk/hkd-to-krw"
+      },
+      {
         "shop": "Pacific",
         "area": "香港",
         "sellHKD": 0.0059,
@@ -368,7 +368,7 @@
         "url": "https://yoyorate.com/compare/hk/hkd-to-krw"
       },
       {
-        "shop": "多福",
+        "shop": "CityForex",
         "area": "香港",
         "sellHKD": 0.00591,
         "buyHKD": 0.00577,
@@ -376,7 +376,7 @@
         "url": "https://yoyorate.com/compare/hk/hkd-to-krw"
       },
       {
-        "shop": "CityForex",
+        "shop": "多福",
         "area": "香港",
         "sellHKD": 0.00591,
         "buyHKD": 0.00577,
@@ -735,10 +735,10 @@
         "url": "https://yoyorate.com/compare/hk/hkd-to-twd"
       },
       {
-        "shop": "匯通",
+        "shop": "銀豐",
         "area": "香港",
         "sellHKD": 0.2427,
-        "buyHKD": 0.2398,
+        "buyHKD": 0.241,
         "updated": "",
         "url": "https://yoyorate.com/compare/hk/hkd-to-twd"
       }
@@ -963,18 +963,18 @@
         "url": "https://yoyorate.com/compare/hk/hkd-to-cny"
       },
       {
-        "shop": "專業",
-        "area": "香港",
-        "sellHKD": 1.17925,
-        "buyHKD": 1.17371,
-        "updated": "",
-        "url": "https://yoyorate.com/compare/hk/hkd-to-cny"
-      },
-      {
         "shop": "銀豐",
         "area": "香港",
         "sellHKD": 1.17925,
         "buyHKD": 1.17827,
+        "updated": "",
+        "url": "https://yoyorate.com/compare/hk/hkd-to-cny"
+      },
+      {
+        "shop": "小女孩",
+        "area": "香港",
+        "sellHKD": 1.17925,
+        "buyHKD": 1.17606,
         "updated": "",
         "url": "https://yoyorate.com/compare/hk/hkd-to-cny"
       }
@@ -1173,7 +1173,7 @@
         "url": "https://yoyorate.com/compare/hk/hkd-to-thb"
       },
       {
-        "shop": "Pacific",
+        "shop": "Capital",
         "area": "香港",
         "sellHKD": 0.2355,
         "buyHKD": 0.232,
@@ -1181,7 +1181,7 @@
         "url": "https://yoyorate.com/compare/hk/hkd-to-thb"
       },
       {
-        "shop": "Capital",
+        "shop": "Pacific",
         "area": "香港",
         "sellHKD": 0.2355,
         "buyHKD": 0.232,
@@ -1279,18 +1279,18 @@
         "url": "https://yoyorate.com/compare/hk/hkd-to-usd"
       },
       {
-        "shop": "玲玲子",
-        "area": "香港",
-        "sellHKD": 7.833,
-        "buyHKD": 7.72,
-        "updated": "",
-        "url": "https://yoyorate.com/compare/hk/hkd-to-usd"
-      },
-      {
         "shop": "小女孩",
         "area": "香港",
         "sellHKD": 7.833,
         "buyHKD": 7.825,
+        "updated": "",
+        "url": "https://yoyorate.com/compare/hk/hkd-to-usd"
+      },
+      {
+        "shop": "玲玲子",
+        "area": "香港",
+        "sellHKD": 7.833,
+        "buyHKD": 7.72,
         "updated": "",
         "url": "https://yoyorate.com/compare/hk/hkd-to-usd"
       },
@@ -1437,18 +1437,18 @@
         "url": "https://bcel1985.blogspot.com/"
       },
       {
-        "shop": "多福",
-        "area": "香港",
-        "sellHKD": 7.85,
-        "buyHKD": 7.73,
-        "updated": "",
-        "url": "https://yoyorate.com/compare/hk/hkd-to-usd"
-      },
-      {
         "shop": "景緻",
         "area": "香港",
         "sellHKD": 7.85,
         "buyHKD": 7.77,
+        "updated": "",
+        "url": "https://yoyorate.com/compare/hk/hkd-to-usd"
+      },
+      {
+        "shop": "多福",
+        "area": "香港",
+        "sellHKD": 7.85,
+        "buyHKD": 7.73,
         "updated": "",
         "url": "https://yoyorate.com/compare/hk/hkd-to-usd"
       },
@@ -1670,6 +1670,14 @@
         "url": "https://yoyorate.com/compare/hk/hkd-to-gbp"
       },
       {
+        "shop": "匯通",
+        "area": "香港",
+        "sellHKD": 10.47,
+        "buyHKD": 10.4,
+        "updated": "",
+        "url": "https://yoyorate.com/compare/hk/hkd-to-gbp"
+      },
+      {
         "shop": "吉祥",
         "area": "香港",
         "sellHKD": 10.47,
@@ -1679,14 +1687,6 @@
       },
       {
         "shop": "極博",
-        "area": "香港",
-        "sellHKD": 10.47,
-        "buyHKD": 10.4,
-        "updated": "",
-        "url": "https://yoyorate.com/compare/hk/hkd-to-gbp"
-      },
-      {
-        "shop": "匯通",
         "area": "香港",
         "sellHKD": 10.47,
         "buyHKD": 10.4,
@@ -1903,18 +1903,18 @@
         "url": "https://yoyorate.com/compare/hk/hkd-to-eur"
       },
       {
-        "shop": "極博",
-        "area": "香港",
-        "sellHKD": 8.76,
-        "buyHKD": 8.3,
-        "updated": "",
-        "url": "https://yoyorate.com/compare/hk/hkd-to-eur"
-      },
-      {
         "shop": "Capital",
         "area": "香港",
         "sellHKD": 8.76,
         "buyHKD": 8.69,
+        "updated": "",
+        "url": "https://yoyorate.com/compare/hk/hkd-to-eur"
+      },
+      {
+        "shop": "極博",
+        "area": "香港",
+        "sellHKD": 8.76,
+        "buyHKD": 8.3,
         "updated": "",
         "url": "https://yoyorate.com/compare/hk/hkd-to-eur"
       },
@@ -2296,7 +2296,7 @@
       "currency": "CNY",
       "months": 3,
       "rate": 1.5,
-      "minAmount": "無",
+      "minAmount": "沒有",
       "tag": "最新參考"
     },
     {
@@ -2328,7 +2328,7 @@
       "currency": "CNY",
       "months": 3,
       "rate": 1.2,
-      "minAmount": "無",
+      "minAmount": "沒有",
       "tag": "最新參考"
     },
     {
@@ -2352,7 +2352,7 @@
       "currency": "CNY",
       "months": 3,
       "rate": 1.1,
-      "minAmount": "無",
+      "minAmount": "沒有",
       "tag": "最新參考"
     },
     {
@@ -2416,7 +2416,7 @@
       "currency": "CNY",
       "months": 6,
       "rate": 1.5,
-      "minAmount": "無",
+      "minAmount": "沒有",
       "tag": "最新參考"
     },
     {
@@ -2440,7 +2440,7 @@
       "currency": "CNY",
       "months": 6,
       "rate": 1.3,
-      "minAmount": "無",
+      "minAmount": "沒有",
       "tag": "最新參考"
     },
     {
@@ -2488,7 +2488,7 @@
       "currency": "CNY",
       "months": 6,
       "rate": 1.1,
-      "minAmount": "無",
+      "minAmount": "沒有",
       "tag": "最新參考"
     },
     {
@@ -2544,7 +2544,7 @@
       "currency": "CNY",
       "months": 12,
       "rate": 1.5,
-      "minAmount": "無",
+      "minAmount": "沒有",
       "tag": "最新參考"
     },
     {
@@ -2552,7 +2552,7 @@
       "currency": "CNY",
       "months": 12,
       "rate": 1.35,
-      "minAmount": "無",
+      "minAmount": "沒有",
       "tag": "最新參考"
     },
     {
@@ -2608,7 +2608,7 @@
       "currency": "CNY",
       "months": 12,
       "rate": 1.1,
-      "minAmount": "無",
+      "minAmount": "沒有",
       "tag": "最新參考"
     },
     {
@@ -2668,6 +2668,14 @@
       "tag": "最新參考"
     },
     {
+      "bank": "創興銀行",
+      "currency": "HKD",
+      "months": 3,
+      "rate": 3.2,
+      "minAmount": "HKD 5,000",
+      "tag": "最新參考"
+    },
+    {
       "bank": "東亞銀行",
       "currency": "HKD",
       "months": 3,
@@ -2696,7 +2704,7 @@
       "currency": "HKD",
       "months": 3,
       "rate": 3.1,
-      "minAmount": "HKD >= 500,000",
+      "minAmount": "HKD 500,000",
       "tag": "最新參考"
     },
     {
@@ -2720,7 +2728,7 @@
       "currency": "HKD",
       "months": 3,
       "rate": 2.9,
-      "minAmount": "HKD 1,000 起",
+      "minAmount": "HKD 1,000",
       "tag": "最新參考"
     },
     {
@@ -2764,35 +2772,19 @@
       "tag": "最新參考"
     },
     {
-      "bank": "招商永隆",
-      "currency": "HKD",
-      "months": 3,
-      "rate": 1.95,
-      "minAmount": "HKD 500,000",
-      "tag": "最新參考"
-    },
-    {
-      "bank": "交通銀行",
-      "currency": "HKD",
-      "months": 3,
-      "rate": 0.12,
-      "minAmount": "HKD 500,000",
-      "tag": "最新參考"
-    },
-    {
-      "bank": "創興銀行",
-      "currency": "HKD",
-      "months": 3,
-      "rate": 0.12,
-      "minAmount": "HKD 5,000",
-      "tag": "最新參考"
-    },
-    {
       "bank": "富邦銀行",
       "currency": "HKD",
       "months": 6,
       "rate": 3.5,
       "minAmount": "HKD 1,000,000",
+      "tag": "最新參考"
+    },
+    {
+      "bank": "創興銀行",
+      "currency": "HKD",
+      "months": 6,
+      "rate": 3.3,
+      "minAmount": "HKD 5,000",
       "tag": "最新參考"
     },
     {
@@ -2832,7 +2824,7 @@
       "currency": "HKD",
       "months": 6,
       "rate": 3.2,
-      "minAmount": "HKD >= 500,000",
+      "minAmount": "HKD 500,000",
       "tag": "最新參考"
     },
     {
@@ -2840,7 +2832,7 @@
       "currency": "HKD",
       "months": 6,
       "rate": 3.2,
-      "minAmount": "HKD 1,000 起",
+      "minAmount": "HKD 1,000",
       "tag": "最新參考"
     },
     {
@@ -2908,30 +2900,6 @@
       "tag": "最新參考"
     },
     {
-      "bank": "招商永隆",
-      "currency": "HKD",
-      "months": 6,
-      "rate": 2,
-      "minAmount": "HKD 500,000",
-      "tag": "最新參考"
-    },
-    {
-      "bank": "交通銀行",
-      "currency": "HKD",
-      "months": 6,
-      "rate": 0.12,
-      "minAmount": "HKD 500,000",
-      "tag": "最新參考"
-    },
-    {
-      "bank": "創興銀行",
-      "currency": "HKD",
-      "months": 6,
-      "rate": 0.12,
-      "minAmount": "HKD 5,000",
-      "tag": "最新參考"
-    },
-    {
       "bank": "富邦銀行",
       "currency": "HKD",
       "months": 12,
@@ -2944,7 +2912,7 @@
       "currency": "HKD",
       "months": 12,
       "rate": 3.5,
-      "minAmount": "HKD 1,000 起",
+      "minAmount": "HKD 1,000",
       "tag": "最新參考"
     },
     {
@@ -2952,7 +2920,7 @@
       "currency": "HKD",
       "months": 12,
       "rate": 3.45,
-      "minAmount": "HKD >= 500,000",
+      "minAmount": "HKD 500,000",
       "tag": "最新參考"
     },
     {
@@ -2961,6 +2929,14 @@
       "months": 12,
       "rate": 3.38,
       "minAmount": "HKD 1,000",
+      "tag": "最新參考"
+    },
+    {
+      "bank": "創興銀行",
+      "currency": "HKD",
+      "months": 12,
+      "rate": 3.3,
+      "minAmount": "HKD 5,000",
       "tag": "最新參考"
     },
     {
@@ -3028,35 +3004,11 @@
       "tag": "最新參考"
     },
     {
-      "bank": "招商永隆",
-      "currency": "HKD",
-      "months": 12,
-      "rate": 2,
-      "minAmount": "HKD 500,000",
-      "tag": "最新參考"
-    },
-    {
-      "bank": "創興銀行",
-      "currency": "HKD",
-      "months": 12,
-      "rate": 0.25,
-      "minAmount": "HKD 5,000",
-      "tag": "最新參考"
-    },
-    {
-      "bank": "交通銀行",
-      "currency": "HKD",
-      "months": 12,
-      "rate": 0.15,
-      "minAmount": "HKD 500,000",
-      "tag": "最新參考"
-    },
-    {
       "bank": "富邦銀行",
       "currency": "USD",
       "months": 3,
       "rate": 4.3,
-      "minAmount": "USD 65000",
+      "minAmount": "USD 65,000",
       "tag": "最新參考"
     },
     {
@@ -3072,7 +3024,7 @@
       "currency": "USD",
       "months": 3,
       "rate": 4.2,
-      "minAmount": "USD 1000000",
+      "minAmount": "USD 1,000,000",
       "tag": "最新參考"
     },
     {
@@ -3080,7 +3032,7 @@
       "currency": "USD",
       "months": 3,
       "rate": 3.9,
-      "minAmount": "USD 13000",
+      "minAmount": "USD 13,000",
       "tag": "最新參考"
     },
     {
@@ -3088,7 +3040,7 @@
       "currency": "USD",
       "months": 3,
       "rate": 3.9,
-      "minAmount": "USD 10000",
+      "minAmount": "USD 10,000",
       "tag": "最新參考"
     },
     {
@@ -3096,7 +3048,7 @@
       "currency": "USD",
       "months": 3,
       "rate": 3.9,
-      "minAmount": "USD 6000",
+      "minAmount": "USD 6,000",
       "tag": "最新參考"
     },
     {
@@ -3112,7 +3064,7 @@
       "currency": "USD",
       "months": 3,
       "rate": 3.85,
-      "minAmount": "USD 1000",
+      "minAmount": "USD 1,000",
       "tag": "最新參考"
     },
     {
@@ -3120,7 +3072,7 @@
       "currency": "USD",
       "months": 3,
       "rate": 3.8,
-      "minAmount": "USD 2000",
+      "minAmount": "USD 2,000",
       "tag": "最新參考"
     },
     {
@@ -3144,7 +3096,7 @@
       "currency": "USD",
       "months": 3,
       "rate": 3.3,
-      "minAmount": "USD 2000",
+      "minAmount": "USD 2,000",
       "tag": "最新參考"
     },
     {
@@ -3152,7 +3104,7 @@
       "currency": "USD",
       "months": 3,
       "rate": 3.3,
-      "minAmount": "USD 1000",
+      "minAmount": "USD 1,000",
       "tag": "最新參考"
     },
     {
@@ -3160,7 +3112,7 @@
       "currency": "USD",
       "months": 3,
       "rate": 3.3,
-      "minAmount": "USD 2000",
+      "minAmount": "USD 2,000",
       "tag": "最新參考"
     },
     {
@@ -3168,7 +3120,7 @@
       "currency": "USD",
       "months": 3,
       "rate": 3.1,
-      "minAmount": "USD 1000",
+      "minAmount": "USD 1,000",
       "tag": "最新參考"
     },
     {
@@ -3176,7 +3128,7 @@
       "currency": "USD",
       "months": 3,
       "rate": 0.25,
-      "minAmount": "USD 1000",
+      "minAmount": "USD 1,000",
       "tag": "最新參考"
     },
     {
@@ -3192,7 +3144,7 @@
       "currency": "USD",
       "months": 6,
       "rate": 4.3,
-      "minAmount": "USD 65000",
+      "minAmount": "USD 65,000",
       "tag": "最新參考"
     },
     {
@@ -3208,7 +3160,7 @@
       "currency": "USD",
       "months": 6,
       "rate": 4.2,
-      "minAmount": "USD 1000000",
+      "minAmount": "USD 1,000,000",
       "tag": "最新參考"
     },
     {
@@ -3224,7 +3176,7 @@
       "currency": "USD",
       "months": 6,
       "rate": 4.05,
-      "minAmount": "USD 13000",
+      "minAmount": "USD 13,000",
       "tag": "最新參考"
     },
     {
@@ -3232,7 +3184,7 @@
       "currency": "USD",
       "months": 6,
       "rate": 4,
-      "minAmount": "USD 2000",
+      "minAmount": "USD 2,000",
       "tag": "最新參考"
     },
     {
@@ -3240,7 +3192,7 @@
       "currency": "USD",
       "months": 6,
       "rate": 4,
-      "minAmount": "USD 10000",
+      "minAmount": "USD 10,000",
       "tag": "最新參考"
     },
     {
@@ -3256,7 +3208,7 @@
       "currency": "USD",
       "months": 6,
       "rate": 3.95,
-      "minAmount": "USD 1000",
+      "minAmount": "USD 1,000",
       "tag": "最新參考"
     },
     {
@@ -3264,7 +3216,7 @@
       "currency": "USD",
       "months": 6,
       "rate": 3.9,
-      "minAmount": "USD 6000",
+      "minAmount": "USD 6,000",
       "tag": "最新參考"
     },
     {
@@ -3280,7 +3232,7 @@
       "currency": "USD",
       "months": 6,
       "rate": 3.4,
-      "minAmount": "USD 2000",
+      "minAmount": "USD 2,000",
       "tag": "最新參考"
     },
     {
@@ -3288,7 +3240,7 @@
       "currency": "USD",
       "months": 6,
       "rate": 3.3,
-      "minAmount": "USD 2000",
+      "minAmount": "USD 2,000",
       "tag": "最新參考"
     },
     {
@@ -3296,7 +3248,7 @@
       "currency": "USD",
       "months": 6,
       "rate": 3.3,
-      "minAmount": "USD 1000",
+      "minAmount": "USD 1,000",
       "tag": "最新參考"
     },
     {
@@ -3304,7 +3256,7 @@
       "currency": "USD",
       "months": 6,
       "rate": 3.05,
-      "minAmount": "USD 1000",
+      "minAmount": "USD 1,000",
       "tag": "最新參考"
     },
     {
@@ -3312,7 +3264,7 @@
       "currency": "USD",
       "months": 6,
       "rate": 0.25,
-      "minAmount": "USD 1000",
+      "minAmount": "USD 1,000",
       "tag": "最新參考"
     },
     {
@@ -3336,7 +3288,7 @@
       "currency": "USD",
       "months": 12,
       "rate": 4.3,
-      "minAmount": "USD 1000000",
+      "minAmount": "USD 1,000,000",
       "tag": "最新參考"
     },
     {
@@ -3344,7 +3296,7 @@
       "currency": "USD",
       "months": 12,
       "rate": 4.3,
-      "minAmount": "USD 65000",
+      "minAmount": "USD 65,000",
       "tag": "最新參考"
     },
     {
@@ -3360,7 +3312,7 @@
       "currency": "USD",
       "months": 12,
       "rate": 4.15,
-      "minAmount": "USD 13000",
+      "minAmount": "USD 13,000",
       "tag": "最新參考"
     },
     {
@@ -3368,7 +3320,7 @@
       "currency": "USD",
       "months": 12,
       "rate": 4.05,
-      "minAmount": "USD 10000",
+      "minAmount": "USD 10,000",
       "tag": "最新參考"
     },
     {
@@ -3384,7 +3336,7 @@
       "currency": "USD",
       "months": 12,
       "rate": 3.95,
-      "minAmount": "USD 1000",
+      "minAmount": "USD 1,000",
       "tag": "最新參考"
     },
     {
@@ -3392,7 +3344,7 @@
       "currency": "USD",
       "months": 12,
       "rate": 3.7,
-      "minAmount": "USD 6000",
+      "minAmount": "USD 6,000",
       "tag": "最新參考"
     },
     {
@@ -3400,7 +3352,55 @@
       "currency": "USD",
       "months": 12,
       "rate": 3.6,
-      "minAmount": "USD 2000",
+      "minAmount": "USD 2,000",
+      "tag": "最新參考"
+    },
+    {
+      "bank": "富融銀行",
+      "currency": "USD",
+      "months": 12,
+      "rate": 3.6,
+      "minAmount": "無",
+      "tag": "最新參考"
+    },
+    {
+      "bank": "渣打銀行",
+      "currency": "USD",
+      "months": 12,
+      "rate": 3.4,
+      "minAmount": "USD 2,000",
+      "tag": "最新參考"
+    },
+    {
+      "bank": "滙豐銀行",
+      "currency": "USD",
+      "months": 12,
+      "rate": 3.3,
+      "minAmount": "USD 2,000",
+      "tag": "最新參考"
+    },
+    {
+      "bank": "招商永隆",
+      "currency": "USD",
+      "months": 12,
+      "rate": 2.8,
+      "minAmount": "USD 1,000",
+      "tag": "最新參考"
+    },
+    {
+      "bank": "創興銀行",
+      "currency": "USD",
+      "months": 12,
+      "rate": 0.25,
+      "minAmount": "USD 1,000",
+      "tag": "最新參考"
+    },
+    {
+      "bank": "ZA Bank",
+      "currency": "USD",
+      "months": 12,
+      "rate": 0.2,
+      "minAmount": "USD 1",
       "tag": "最新參考"
     }
   ],
