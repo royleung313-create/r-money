@@ -197,7 +197,8 @@ const state = {
 
   // Tab 4 & 5
   selectedGoldIndex: 0,
-  dbsMode: "dbsToMiles",
+  openMilesBankId: null, // All collapsed by default!
+  milesBankState: {},
   tripMultiplier: 1,
 
   // Secret triple tap tracker
@@ -1255,35 +1256,48 @@ function calcGold() {
   }
 }
 
-// ==================== TAB 5: 哩數 (DBS$) ====================
+// ==================== TAB 5: 哩數 (6大銀行摺疊轉換器) ====================
+function getMilesBanks() {
+  return state.rules.milesBanks || [];
+}
+
+function ensureBankState(bank) {
+  if (!state.milesBankState[bank.id]) {
+    state.milesBankState[bank.id] = {
+      cardId: bank.cards[0].id,
+      mode: "pointsToMiles", // or "milesToPoints"
+      inputVal: String(bank.defaultInput || 10000),
+      targetHint: ""
+    };
+  }
+  return state.milesBankState[bank.id];
+}
+
+function calcRedemptionFee(card, miles) {
+  if (!miles || miles <= 0 || card.feeType === "free") {
+    return { amount: 0, text: "HK$ 0 (豁免)" };
+  }
+  if (card.feeType === "flat") {
+    return { amount: card.feeRate, text: `HK$ ${card.feeRate.toLocaleString()} / 次` };
+  }
+  if (card.feeType === "per5000") {
+    let fee = Math.ceil(miles / 5000) * card.feeRate;
+    if (card.feeMin && fee < card.feeMin) fee = card.feeMin;
+    if (card.feeMax && fee > card.feeMax) fee = card.feeMax;
+    return { amount: fee, text: `HK$ ${fee.toLocaleString()}` };
+  }
+  return { amount: 0, text: "視乎銀行條款" };
+}
+
+function formatRatioPill(card) {
+  if (card.unitsPer1000 === 50) return "$1 RC = 20 里";
+  if (card.unitsPer1000 === 100 && card.unitName.includes("RC")) return "$1 RC = 10 里";
+  if (card.unitName.includes("簽賬")) return `HK$${card.unitsPer1000 / 1000} = 1 里`;
+  return `${card.unitsPer1000.toLocaleString()} ${card.unitName} = 1,000 里`;
+}
+
 function initMilesTab() {
-  const sel = $("dbsCardSelect");
-  sel.innerHTML = "";
-  state.rules.dbs.cards.forEach((c) => {
-    const opt = document.createElement("option");
-    opt.value = c.id;
-    opt.textContent = `${c.name} (DBS$${c.dbsPer1000}=1,000里)`;
-    sel.appendChild(opt);
-  });
-
-  sel.addEventListener("change", calcDBS);
-  $("dbsInput").addEventListener("input", calcDBS);
-
-  document.querySelectorAll("#dbsModeToggle .seg-btn").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      document.querySelectorAll("#dbsModeToggle .seg-btn").forEach((b) => b.classList.remove("active"));
-      btn.classList.add("active");
-      state.dbsMode = btn.dataset.mode;
-      if (state.dbsMode === "dbsToMiles") {
-        $("dbsInputLabel").textContent = "輸入現有 DBS$";
-        $("dbsInput").value = 480;
-      } else {
-        $("dbsInputLabel").textContent = "輸入目標飛行哩數";
-        $("dbsInput").value = 26000;
-      }
-      calcDBS();
-    });
-  });
+  renderMilesAccordion();
 
   document.querySelectorAll(".mini-seg").forEach((btn) => {
     btn.addEventListener("click", () => {
@@ -1294,33 +1308,157 @@ function initMilesTab() {
     });
   });
 
-  $("milesChartNote").textContent = state.rules.dbs.chartNote;
-  calcDBS();
+  $("milesChartNote").textContent = state.rules.dbs.chartNote + " 點擊任何航點即自動反計所需積分。";
   renderMilesDestinations();
 }
 
-function calcDBS() {
-  const card = state.rules.dbs.cards.find((c) => c.id === $("dbsCardSelect").value) || state.rules.dbs.cards[0];
-  const val = parseFloat($("dbsInput").value) || 0;
+function renderMilesAccordion() {
+  const wrap = $("milesAccordionList");
+  if (!wrap) return;
+  wrap.innerHTML = "";
 
-  $("dbsRatioBadge").textContent = `DBS$${card.dbsPer1000} = 1,000里`;
-  $("dbsEarnRef").textContent = `本地 ${card.earnLocal} · 海外 ${card.earnOverseas}`;
-  $("dbsCardNote").textContent = `支援兌換：${state.rules.dbs.programs.join(" / ")}。${card.feeNote}。`;
+  getMilesBanks().forEach((bank) => {
+    const bState = ensureBankState(bank);
+    const isOpen = state.openMilesBankId === bank.id;
+    const card = bank.cards.find((c) => c.id === bState.cardId) || bank.cards[0];
+
+    const wrapper = document.createElement("div");
+    wrapper.className = "bank-acc-card" + (isOpen ? " open" : "");
+    wrapper.id = `bank-acc-${bank.id}`;
+
+    const optionsHtml = bank.cards
+      .map((c) => `<option value="${c.id}" ${c.id === card.id ? "selected" : ""}>${c.name}</option>`)
+      .join("");
+
+    wrapper.innerHTML = `
+      <button type="button" class="bank-acc-head" data-bank-toggle="${bank.id}">
+        <div class="bank-acc-left">
+          <span class="bank-dot" style="background:${bank.color}"></span>
+          <div style="min-width:0;">
+            <div class="bank-acc-title-row">
+              <span class="bank-acc-name">${bank.name}</span>
+              <span class="bank-acc-tag">${bank.shortBadge}</span>
+            </div>
+            <div class="bank-acc-summary">${bank.summary}</div>
+          </div>
+        </div>
+        <span class="bank-acc-chevron">▼</span>
+      </button>
+      <div class="bank-acc-body">
+        <div class="bank-ratio-row">
+          <span class="small-muted">選擇卡種</span>
+          <span class="pill-badge" data-role="ratioBadge">${formatRatioPill(card)}</span>
+        </div>
+        <div class="field">
+          <select data-role="cardSelect" aria-label="${bank.name} 卡種">${optionsHtml}</select>
+        </div>
+        <div class="mode-toggle" data-role="modeToggle">
+          <button type="button" class="seg-btn ${bState.mode === "pointsToMiles" ? "active" : ""}" data-mode="pointsToMiles">${card.unitName} → 哩數</button>
+          <button type="button" class="seg-btn ${bState.mode === "milesToPoints" ? "active" : ""}" data-mode="milesToPoints">目標哩數 → 需要${card.unitName}</button>
+        </div>
+        <div class="field" style="margin-top: 12px;">
+          <label data-role="inputLabel"></label>
+          <input type="number" inputmode="decimal" data-role="valInput" value="${bState.inputVal}" class="fx-big-input" />
+        </div>
+        <div class="result-banner">
+          <div class="result-main">
+            <span class="result-label" data-role="resLabel">可兌換飛行哩數</span>
+            <span class="result-val accent" data-role="resMain">--</span>
+          </div>
+          <div class="result-sub-grid">
+            <div>
+              <span class="small-muted">預計手續費</span>
+              <strong data-role="feeOut">--</strong>
+            </div>
+            <div>
+              <span class="small-muted">儲里參考</span>
+              <strong data-role="earnRef">${card.earnRef}</strong>
+            </div>
+          </div>
+        </div>
+        <p class="note-line" data-role="cardNote" style="margin: 10px 0 0;"></p>
+      </div>
+    `;
+
+    // Toggle open/close on header click (accordion behavior)
+    wrapper.querySelector(`[data-bank-toggle="${bank.id}"]`).addEventListener("click", () => {
+      state.openMilesBankId = state.openMilesBankId === bank.id ? null : bank.id;
+      renderMilesAccordion();
+    });
+
+    // Card select change
+    const sel = wrapper.querySelector('[data-role="cardSelect"]');
+    sel.addEventListener("change", (e) => {
+      bState.cardId = e.target.value;
+      const newCard = bank.cards.find((c) => c.id === bState.cardId) || bank.cards[0];
+      // Update toggle button labels to match card unitName (e.g. DBS$ vs COMPASS$, or 簽賬 HK$ vs 360° 積分)
+      const btns = wrapper.querySelectorAll('[data-role="modeToggle"] .seg-btn');
+      btns[0].textContent = `${newCard.unitName} → 哩數`;
+      btns[1].textContent = `目標哩數 → 需要${newCard.unitName}`;
+      updateSingleBankResult(bank, wrapper);
+    });
+
+    // Mode toggle
+    wrapper.querySelectorAll('[data-role="modeToggle"] .seg-btn').forEach((btn) => {
+      btn.addEventListener("click", () => {
+        bState.mode = btn.dataset.mode;
+        bState.targetHint = "";
+        wrapper.querySelectorAll('[data-role="modeToggle"] .seg-btn').forEach((b) => {
+          b.classList.toggle("active", b.dataset.mode === bState.mode);
+        });
+        const inputEl = wrapper.querySelector('[data-role="valInput"]');
+        if (bState.mode === "pointsToMiles") {
+          bState.inputVal = String(bank.defaultInput);
+        } else {
+          bState.inputVal = "13000";
+        }
+        inputEl.value = bState.inputVal;
+        updateSingleBankResult(bank, wrapper);
+      });
+    });
+
+    // Numeric input
+    wrapper.querySelector('[data-role="valInput"]').addEventListener("input", (e) => {
+      bState.inputVal = e.target.value;
+      updateSingleBankResult(bank, wrapper);
+    });
+
+    updateSingleBankResult(bank, wrapper);
+    wrap.appendChild(wrapper);
+  });
+}
+
+function updateSingleBankResult(bank, cardEl) {
+  const bState = ensureBankState(bank);
+  const card = bank.cards.find((c) => c.id === bState.cardId) || bank.cards[0];
+  const val = parseFloat(bState.inputVal) || 0;
+
+  cardEl.querySelector('[data-role="ratioBadge"]').textContent = formatRatioPill(card);
+  cardEl.querySelector('[data-role="earnRef"]').textContent = card.earnRef;
+  cardEl.querySelector('[data-role="cardNote"]').textContent = `支援計劃：${bank.programs.join(" / ")}。${card.feeNote}。`;
+
+  const inputLabel = cardEl.querySelector('[data-role="inputLabel"]');
+  const resLabel = cardEl.querySelector('[data-role="resLabel"]');
+  const resMain = cardEl.querySelector('[data-role="resMain"]');
 
   let miles = 0;
-  if (state.dbsMode === "dbsToMiles") {
-    miles = Math.floor((val / card.dbsPer1000) * 1000);
-    $("dbsResultLabel").textContent = "可兌換飛行哩數";
-    $("dbsResultMain").textContent = `${miles.toLocaleString()} 里`;
+  if (bState.mode === "pointsToMiles") {
+    inputLabel.textContent = `輸入現有 ${card.unitName}`;
+    miles = Math.floor((val / card.unitsPer1000) * 1000);
+    resLabel.textContent = "可兌換 / 賺取飛行哩數";
+    resMain.textContent = `${miles.toLocaleString()} 里`;
   } else {
+    inputLabel.textContent = bState.targetHint
+      ? `目標哩數（${bState.targetHint}）`
+      : "輸入目標飛行哩數";
     miles = val;
-    const reqDBS = Math.ceil((val / 1000) * card.dbsPer1000);
-    $("dbsResultLabel").textContent = `換 ${val.toLocaleString()} 里需要`;
-    $("dbsResultMain").textContent = `DBS$ ${reqDBS.toLocaleString()}`;
+    const reqUnits = Math.ceil((val / 1000) * card.unitsPer1000);
+    resLabel.textContent = `換 ${val.toLocaleString()} 里需要`;
+    resMain.textContent = `${reqUnits.toLocaleString()} ${card.unitName}`;
   }
 
-  const fee = card.feePer5000 > 0 && miles > 0 ? Math.ceil(miles / 5000) * card.feePer5000 : 0;
-  $("dbsFeeOut").textContent = fee === 0 ? "HK$ 0 (豁免)" : `HK$ ${fee.toLocaleString()}`;
+  const fee = calcRedemptionFee(card, miles);
+  cardEl.querySelector('[data-role="feeOut"]').textContent = fee.text;
 }
 
 function renderMilesDestinations() {
@@ -1346,14 +1484,20 @@ function renderMilesDestinations() {
       <td style="color:var(--gold);font-weight:700">${biz.toLocaleString()}</td>
     `;
     tr.addEventListener("click", () => {
-      state.dbsMode = "milesToDbs";
-      document.querySelectorAll("#dbsModeToggle .seg-btn").forEach((b) => {
-        b.classList.toggle("active", b.dataset.mode === "milesToDbs");
-      });
-      $("dbsInputLabel").textContent = `目標哩數（${d.cities} ${mult === 1 ? "單程" : "來回"}經濟艙）`;
-      $("dbsInput").value = econ;
-      calcDBS();
-      window.scrollTo({ top: 0, behavior: "smooth" });
+      const banks = getMilesBanks();
+      const targetId = state.openMilesBankId || banks[0]?.id || "dbs";
+      const bank = banks.find((b) => b.id === targetId) || banks[0];
+      if (!bank) return;
+
+      state.openMilesBankId = bank.id;
+      const bState = ensureBankState(bank);
+      bState.mode = "milesToPoints";
+      bState.inputVal = String(econ);
+      bState.targetHint = `${d.cities} ${mult === 1 ? "單程" : "來回"}經濟艙`;
+      renderMilesAccordion();
+
+      const el = $(`bank-acc-${bank.id}`);
+      if (el) el.scrollIntoView({ behavior: "smooth", block: "center" });
     });
     tbody.appendChild(tr);
   });

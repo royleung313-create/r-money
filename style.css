@@ -1276,3 +1276,117 @@ body.keypad-collapsed {
   flex: 1 1 130px;
   min-width: 0;
 }
+
+
+/* Multi-Bank Collapsible Miles Accordion */
+.bank-acc-list {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.bank-acc-card {
+  background: var(--input-bg);
+  border: 1px solid var(--card-border);
+  border-radius: 15px;
+  overflow: hidden;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.bank-acc-card.open {
+  border-color: var(--accent);
+  box-shadow: 0 6px 20px rgba(244, 63, 94, 0.12);
+}
+
+.bank-acc-head {
+  width: 100%;
+  border: none;
+  background: transparent;
+  color: var(--text);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 13px 14px;
+  cursor: pointer;
+  text-align: left;
+}
+
+.bank-acc-head:active {
+  background: var(--row-hover-bg);
+}
+
+.bank-acc-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.bank-dot {
+  width: 10px;
+  height: 32px;
+  border-radius: 5px;
+  flex-shrink: 0;
+}
+
+.bank-acc-title-row {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex-wrap: wrap;
+}
+
+.bank-acc-name {
+  font-size: 0.94rem;
+  font-weight: 800;
+}
+
+.bank-acc-tag {
+  font-size: 0.67rem;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: var(--bg-elevated);
+  border: 1px solid var(--card-border);
+  color: var(--text-muted);
+}
+
+.bank-acc-summary {
+  font-size: 0.72rem;
+  color: var(--text-muted);
+  margin-top: 3px;
+}
+
+.bank-acc-chevron {
+  font-size: 0.82rem;
+  color: var(--text-muted);
+  transition: transform 0.2s ease;
+  flex-shrink: 0;
+  padding: 4px 6px;
+}
+
+.bank-acc-card.open .bank-acc-chevron {
+  transform: rotate(180deg);
+  color: var(--accent);
+}
+
+.bank-acc-body {
+  display: none;
+  padding: 0 14px 14px;
+  border-top: 1px solid var(--card-border);
+  padding-top: 12px;
+  animation: fadeSlide 0.18s ease;
+}
+
+.bank-acc-card.open .bank-acc-body {
+  display: block;
+}
+
+.bank-ratio-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+  gap: 8px;
+}
