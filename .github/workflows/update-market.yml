@@ -1,0 +1,39 @@
+name: R! Money Auto Market Update (Groq)
+
+on:
+  schedule:
+    # Hong Kong Time (UTC+8): 09:30, 13:30, 17:30 daily
+    - cron: '30 1,5,9 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  update-market-data:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Fetch HK market data & parse via Groq
+        env:
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+        run: node scripts/update-market.mjs
+
+      - name: Commit updated data/market.json
+        run: |
+          git config user.name "R! Money Bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add data/market.json
+          if git diff --staged --quiet; then
+            echo "No changes to commit."
+          else
+            git commit -m "chore: auto update HK market data via Groq"
+            git push
+          fi
