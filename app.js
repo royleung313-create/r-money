@@ -1031,7 +1031,17 @@ function renderMoneyChangers() {
   const rows = allRows.filter((r) => matchDistrictFilter(r, areaFilter));
 
   $("changerCountBadge").textContent = `${rows.length} 間`;
-  $("marketSourceNote").textContent = `更新：${state.market.updatedAt} ｜ ${state.market.sourceNote}`;
+  const curMeta = [...state.baseCurrencies, ...EXTRA_CURRENCY_CATALOG].find((c) => c.code === code);
+  const curLabel = curMeta ? curMeta.name : code;
+  const cleanNote = String(state.market.sourceNote || "")
+    .replace(/GitHub\s*Actions\s*\+?\s*/gi, "")
+    .replace(/GitHub\s*/gi, "")
+    .trim();
+  const sellTh = $("changerSellTh");
+  const buyTh = $("changerBuyTh");
+  if (sellTh) sellTh.textContent = `賣出 (1 ${code}→HKD)`;
+  if (buyTh) buyTh.textContent = `買入 (HKD)`;
+  $("marketSourceNote").innerHTML = `<span class="changer-unit-pill">報價基準：1 ${code} (${curLabel}) = 港幣 HKD</span><br/>更新：${state.market.updatedAt}${cleanNote ? ` · ${cleanNote.replace(/\s*\([^)]*HKT\)\s*/g, "").trim()}` : ""}`;
 
   const tbody = $("changerTableBody");
   tbody.innerHTML = "";
@@ -1308,7 +1318,7 @@ function initMilesTab() {
     });
   });
 
-  $("milesChartNote").textContent = state.rules.dbs.chartNote + " 點擊任何航點即自動反計所需積分。";
+  $("milesChartNote").textContent = state.rules.dbs.chartNote + " 點擊任意艙等數字（經濟／特選／商務／頭等）即反計所需積分。";
   renderMilesDestinations();
 }
 
@@ -1461,44 +1471,60 @@ function updateSingleBankResult(bank, cardEl) {
   cardEl.querySelector('[data-role="feeOut"]').textContent = fee.text;
 }
 
+function applyMilesTargetToOpenBank(milesVal, hintText) {
+  const banks = getMilesBanks();
+  const targetId = state.openMilesBankId || banks[0]?.id || "dbs";
+  const bank = banks.find((b) => b.id === targetId) || banks[0];
+  if (!bank) return;
+
+  state.openMilesBankId = bank.id;
+  const bState = ensureBankState(bank);
+  bState.mode = "milesToPoints";
+  bState.inputVal = String(milesVal);
+  bState.targetHint = hintText;
+  renderMilesAccordion();
+
+  const el = $(`bank-acc-${bank.id}`);
+  if (el) el.scrollIntoView({ behavior: "smooth", block: "center" });
+}
+
 function renderMilesDestinations() {
   const tbody = $("milesDestBody");
   tbody.innerHTML = "";
   const mult = state.tripMultiplier;
+  const tripText = mult === 1 ? "單程" : "來回";
 
   state.rules.dbs.destinations.forEach((d) => {
     const econ = d.econ * mult;
     const pey = d.pey * mult;
     const biz = d.biz * mult;
+    const first = d.first ? d.first * mult : null;
+    const diffHtml = d.difficulty ? `<span class="diff-tag">${d.difficulty}</span>` : "";
+
     const tr = document.createElement("tr");
     tr.innerHTML = `
       <td>
-        <div style="display:flex;align-items:center;gap:6px;">
+        <div style="display:flex;align-items:center;gap:5px;">
           ${flagHTML(d.flag, true)}
           <strong>${d.cities}</strong>
         </div>
-        <div class="small-muted">${d.region} (${mult === 1 ? "單程" : "來回"})</div>
+        <div class="small-muted">${d.region} (${tripText})${diffHtml}</div>
       </td>
-      <td><strong>${econ.toLocaleString()}</strong></td>
-      <td class="small-muted">${pey.toLocaleString()}</td>
-      <td style="color:var(--gold);font-weight:700">${biz.toLocaleString()}</td>
+      <td><button type="button" class="cabin-btn econ" data-miles="${econ}" data-cabin="經濟艙">${econ.toLocaleString()}</button></td>
+      <td><button type="button" class="cabin-btn pey" data-miles="${pey}" data-cabin="特選經濟">${pey.toLocaleString()}</button></td>
+      <td><button type="button" class="cabin-btn biz" data-miles="${biz}" data-cabin="商務艙">${biz.toLocaleString()}</button></td>
+      <td>${first ? `<button type="button" class="cabin-btn first" data-miles="${first}" data-cabin="頭等艙">${first.toLocaleString()}</button>` : `<span class="small-muted">—</span>`}</td>
     `;
-    tr.addEventListener("click", () => {
-      const banks = getMilesBanks();
-      const targetId = state.openMilesBankId || banks[0]?.id || "dbs";
-      const bank = banks.find((b) => b.id === targetId) || banks[0];
-      if (!bank) return;
 
-      state.openMilesBankId = bank.id;
-      const bState = ensureBankState(bank);
-      bState.mode = "milesToPoints";
-      bState.inputVal = String(econ);
-      bState.targetHint = `${d.cities} ${mult === 1 ? "單程" : "來回"}經濟艙`;
-      renderMilesAccordion();
-
-      const el = $(`bank-acc-${bank.id}`);
-      if (el) el.scrollIntoView({ behavior: "smooth", block: "center" });
+    tr.querySelectorAll(".cabin-btn").forEach((btn) => {
+      btn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        const m = Number(btn.dataset.miles);
+        const cabin = btn.dataset.cabin;
+        applyMilesTargetToOpenBank(m, `${d.cities} ${tripText}${cabin}`);
+      });
     });
+
     tbody.appendChild(tr);
   });
 }
@@ -1586,6 +1612,19 @@ function renderSecretDataStatus() {
   $("pingGps").textContent = state.gpsActive
     ? `🟢 ${state.gpsCityName} (${state.gpsCountryCode || "OK"})`
     : "⚪ 尚未按定位";
+
+  const swEl = $("pingSw");
+  if (swEl) {
+    if (!("serviceWorker" in navigator)) {
+      swEl.textContent = "⚪ 瀏覽器不支援";
+    } else if (navigator.serviceWorker.controller) {
+      swEl.textContent = "🟢 已啟用（無網可開）";
+      swEl.className = "diag-val diag-ok";
+    } else {
+      swEl.textContent = "🟡 初次載入中（重整後生效）";
+      swEl.className = "diag-val diag-warn";
+    }
+  }
 }
 
 async function pingEndpoint(url) {
@@ -1908,6 +1947,29 @@ function renderAddCurModalContent() {
   }
 }
 
+
+// ==================== PWA OFFLINE SERVICE WORKER ====================
+function registerOfflineSW() {
+  if (!("serviceWorker" in navigator)) return;
+  window.addEventListener("load", () => {
+    navigator.serviceWorker
+      .register("./sw.js")
+      .then((reg) => {
+        console.log("R! Money Offline SW ready:", reg.scope);
+      })
+      .catch((err) => {
+        console.warn("SW register skipped:", err.message);
+      });
+  });
+
+  window.addEventListener("offline", () => {
+    $("fxSyncBadge").textContent = `離線模式 · ${state.fxUpdatedAt}`;
+  });
+  window.addEventListener("online", () => {
+    fetchLiveFX();
+  });
+}
+
 // ==================== BOOTSTRAP ====================
 function renderAllModules() {
   initFXTab();
@@ -1924,6 +1986,7 @@ document.addEventListener("DOMContentLoaded", () => {
   initKeypad();
   initSecretConsole();
   initAddCurrencyModal();
+  registerOfflineSW();
   $("refreshBtn").addEventListener("click", fetchLiveFX);
   loadAppData();
 });

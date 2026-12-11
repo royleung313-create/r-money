@@ -1390,3 +1390,76 @@ body.keypad-collapsed {
   margin-bottom: 8px;
   gap: 8px;
 }
+
+
+/* v9 Polish: Prevent ext-chip wrapping & Mobile 4-cabin Miles Table */
+.ext-chip {
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.accent-link-chip {
+  background: var(--accent-soft);
+  border-color: rgba(244, 63, 94, 0.35);
+  color: var(--accent);
+}
+
+.changer-unit-pill {
+  display: inline-block;
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--accent);
+  background: var(--accent-soft);
+  padding: 2px 7px;
+  border-radius: 6px;
+  margin-right: 6px;
+}
+
+.miles-table th,
+.miles-table td {
+  padding: 9px 4px;
+  font-size: 0.77rem;
+}
+
+.miles-table th:not(:first-child),
+.miles-table td:not(:first-child) {
+  text-align: right;
+  white-space: nowrap;
+}
+
+.cabin-btn {
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-variant-numeric: tabular-nums;
+  padding: 4px 5px;
+  border-radius: 7px;
+  cursor: pointer;
+  transition: background 0.14s ease, border-color 0.14s ease;
+}
+.cabin-btn:hover,
+.cabin-btn:active {
+  background: var(--accent-soft);
+  border-color: rgba(244, 63, 94, 0.35);
+}
+.cabin-btn.econ { font-weight: 800; }
+.cabin-btn.pey { color: var(--text-muted); font-weight: 600; }
+.cabin-btn.biz { color: var(--gold); font-weight: 800; }
+.cabin-btn.first { color: #c084fc; font-weight: 800; }
+[data-theme="light"] .cabin-btn.first { color: #7e22ce; }
+
+.diff-tag {
+  display: inline-block;
+  font-size: 0.63rem;
+  font-weight: 700;
+  padding: 1px 5px;
+  border-radius: 5px;
+  background: var(--input-bg);
+  border: 1px solid var(--card-border);
+  color: var(--text-muted);
+  margin-left: 4px;
+  vertical-align: middle;
+}

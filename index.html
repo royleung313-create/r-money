@@ -152,9 +152,9 @@
             <thead>
               <tr>
                 <th>找換店 / 銀行</th>
-                <th>賣出 (港幣唱外幣)</th>
-                <th>買入</th>
-                <th>牌價</th>
+                <th id="changerSellTh">賣出 (1 外幣→HKD)</th>
+                <th id="changerBuyTh">買入 (HKD)</th>
+                <th>連結</th>
               </tr>
             </thead>
             <tbody id="changerTableBody"></tbody>
@@ -383,19 +383,25 @@
             <button type="button" class="mini-seg" data-trip="2">來回</button>
           </div>
         </div>
-        <p class="note-line" id="milesChartNote">點擊任何航點即可自動展開並反計需要幾多積分。</p>
+        <p class="note-line" id="milesChartNote">點擊表格內任何艙等數字（經濟／特選／商務／頭等），即刻反計所需積分或簽賬額。</p>
         <div class="table-wrap">
-          <table class="data-table clickable-rows">
+          <table class="data-table miles-table">
             <thead>
               <tr>
-                <th>熱門航點</th>
-                <th>經濟艙</th>
-                <th>特選經濟</th>
-                <th>商務艙</th>
+                <th>航點</th>
+                <th>經濟</th>
+                <th>特選</th>
+                <th>商務</th>
+                <th>頭等</th>
               </tr>
             </thead>
             <tbody id="milesDestBody"></tbody>
           </table>
+        </div>
+        <div class="link-row" style="margin-top: 12px;">
+          <a href="https://www.cathaypacific.com/cx/zh_HK/book-a-trip.html" target="_blank" rel="noopener" class="ext-chip accent-link-chip">✈️ 國泰官網換機票 ↗</a>
+          <a href="https://seats.aero/asia-miles" target="_blank" rel="noopener" class="ext-chip">🔎 Seats.aero 查放位 ↗</a>
+          <a href="https://www.pointsyeah.com/" target="_blank" rel="noopener" class="ext-chip">🔎 PointsYeah 查位 ↗</a>
         </div>
       </div>
     </section>
@@ -464,6 +470,7 @@
             <div class="diag-row"><span>天氣 API (Open-Meteo)</span><span class="diag-val" id="pingWeather">檢測中...</span></div>
             <div class="diag-row"><span>市場資料 (market.json)</span><span class="diag-val" id="pingMarket">檢測中...</span></div>
             <div class="diag-row"><span>GPS 定位狀態</span><span class="diag-val" id="pingGps">未啟用</span></div>
+            <div class="diag-row"><span>離線快取引擎 (PWA)</span><span class="diag-val" id="pingSw">檢測中...</span></div>
           </div>
         </div>
 
