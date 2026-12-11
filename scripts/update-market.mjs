@@ -1182,7 +1182,7 @@ async function main() {
   const updatedMarket = {
     updatedAt: stamp,
     sourceMode: sourceModeLabel,
-    sourceNote: `GitHub Actions + ${usedNim && !usedGroq ? "NVIDIA NIM" : "Groq/NIM"} 自動更新 (${stamp})`,
+    sourceNote: `${usedNim && !usedGroq ? "NVIDIA NIM" : "AI"} 自動更新 (${stamp})`,
     aiStatus: {
       provider: providerLabel,
       model: usedModels.size ? [...usedModels].join(", ") : PREFERRED_GROQ_MODELS[0],
