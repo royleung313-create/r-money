@@ -1,14 +1,14 @@
 {
-  "updatedAt": "2026-12-29 04:16 HKT",
+  "updatedAt": "2026-12-29 16:45 HKT",
   "sourceMode": "groq-auto",
-  "sourceNote": "AI 自動更新 (2026-12-29 04:16 HKT)",
+  "sourceNote": "AI 自動更新 (2026-12-29 16:45 HKT)",
   "aiStatus": {
     "provider": "Groq (NIM 後備就緒)",
     "model": "openai/gpt-oss-120b",
     "status": "online",
-    "lastRun": "2026-12-29 04:16 HKT",
-    "latencyMs": 7071,
-    "summary": "成功 3/3 組資料源 · 總耗時 197.1s",
+    "lastRun": "2026-12-29 16:45 HKT",
+    "latencyMs": 16649,
+    "summary": "成功 3/3 組資料源 · 總耗時 45.0s",
     "sources": [
       {
         "name": "香港金行飾金爬蟲",
@@ -18,7 +18,7 @@
       {
         "name": "香港定期利率爬蟲",
         "status": "ok",
-        "detail": "19 間銀行 / 140 筆 (HKD(45)+USD(51))"
+        "detail": "20 間銀行 / 114 筆 (HKD(51)+USD(53)+CNY(16))"
       },
       {
         "name": "找換店牌價爬蟲",
@@ -37,178 +37,178 @@
       {
         "shop": "激安の両替 DonkiFX",
         "area": "元朗 (嘉城廣場)",
-        "sellHKD": 0.0485,
-        "buyHKD": 0.048,
+        "sellHKD": 0.0483,
+        "buyHKD": 0.0478,
         "url": "https://www.donkifx.com/rate"
       },
       {
         "shop": "小女孩找換店 (沙田)",
         "area": "沙田 (好運中心)",
-        "sellHKD": 0.0485,
-        "buyHKD": 0.0481,
+        "sellHKD": 0.0483,
+        "buyHKD": 0.0479,
         "url": "https://www.littlegirlexchange.com/"
       },
       {
         "shop": "發達鳥找換店",
         "area": "深水埗 (福華街)",
-        "sellHKD": 0.0485,
-        "buyHKD": 0.0481,
+        "sellHKD": 0.0483,
+        "buyHKD": 0.0479,
         "url": "https://www.richbirdhk.com/26368260322257720729.html"
+      },
+      {
+        "shop": "捷匯找換",
+        "area": "深水埗",
+        "sellHKD": 0.0483,
+        "buyHKD": 0.0478,
+        "url": "https://hk.ttrate.com/zh_hk/"
       },
       {
         "shop": "飛鳥找換店",
         "area": "油麻地 (現時點)",
-        "sellHKD": 0.0485,
-        "buyHKD": 0.048,
+        "sellHKD": 0.0483,
+        "buyHKD": 0.0478,
         "url": "https://www.crazybirdhk.com/"
+      },
+      {
+        "shop": "匯點通找換",
+        "area": "油麻地",
+        "sellHKD": 0.0483,
+        "buyHKD": 0.0478,
+        "url": "https://hk.ttrate.com/zh_hk/"
       },
       {
         "shop": "2XCHANGE",
         "area": "尖沙咀",
-        "sellHKD": 0.0485,
-        "buyHKD": 0.0482,
+        "sellHKD": 0.0483,
+        "buyHKD": 0.048,
         "url": "https://hk.ttrate.com/zh_hk/"
       },
       {
         "shop": "Capital 找換",
         "area": "尖沙咀",
-        "sellHKD": 0.0485,
-        "buyHKD": 0.0482,
+        "sellHKD": 0.0483,
+        "buyHKD": 0.048,
         "url": "https://hk.ttrate.com/zh_hk/"
       },
       {
         "shop": "堅成找換",
         "area": "尖沙咀 (重慶大廈)",
-        "sellHKD": 0.0485,
-        "buyHKD": 0.048,
+        "sellHKD": 0.0483,
+        "buyHKD": 0.0478,
         "url": "https://www.ksme.hk/"
       },
       {
         "shop": "小女孩找換店 (上環)",
         "area": "上環 / 中環",
-        "sellHKD": 0.0485,
-        "buyHKD": 0.0482,
+        "sellHKD": 0.0483,
+        "buyHKD": 0.048,
         "url": "https://www.littlegirlexchange.com/"
       },
       {
         "shop": "成記找換",
         "area": "上環",
-        "sellHKD": 0.0485,
-        "buyHKD": 0.0481,
+        "sellHKD": 0.0483,
+        "buyHKD": 0.0479,
         "url": "https://hk.ttrate.com/zh_hk/"
       },
       {
         "shop": "百年找換",
         "area": "中環",
-        "sellHKD": 0.0485,
-        "buyHKD": 0.048,
+        "sellHKD": 0.0483,
+        "buyHKD": 0.0478,
         "url": "https://bcel1985.blogspot.com/"
       },
       {
         "shop": "利澳找換",
         "area": "中環",
-        "sellHKD": 0.0485,
-        "buyHKD": 0.0481,
+        "sellHKD": 0.0483,
+        "buyHKD": 0.0479,
         "url": "https://hk.ttrate.com/zh_hk/"
       },
       {
         "shop": "City Foreign Exchange",
         "area": "元朗",
-        "sellHKD": 0.0486,
-        "buyHKD": 0.0478,
+        "sellHKD": 0.0484,
+        "buyHKD": 0.0476,
         "url": "https://yoyorate.com/compare/hk/hkd-to-jpy?district=%E5%85%83%E6%9C%97"
       },
       {
         "shop": "生生外幣找換",
         "area": "沙田 (沙田中心)",
-        "sellHKD": 0.0486,
-        "buyHKD": 0.0479,
+        "sellHKD": 0.0484,
+        "buyHKD": 0.0477,
         "url": "https://hk.ttrate.com/zh_hk/"
       },
       {
         "shop": "精明找換",
         "area": "荃灣",
-        "sellHKD": 0.0486,
-        "buyHKD": 0.0479,
+        "sellHKD": 0.0484,
+        "buyHKD": 0.0477,
         "url": "https://hk.ttrate.com/zh_hk/"
       },
       {
         "shop": "特里找換",
         "area": "葵涌",
-        "sellHKD": 0.0486,
-        "buyHKD": 0.0478,
-        "url": "https://hk.ttrate.com/zh_hk/"
-      },
-      {
-        "shop": "捷匯找換",
-        "area": "深水埗",
-        "sellHKD": 0.0486,
-        "buyHKD": 0.048,
-        "url": "https://hk.ttrate.com/zh_hk/"
-      },
-      {
-        "shop": "匯點通找換",
-        "area": "油麻地",
-        "sellHKD": 0.0486,
-        "buyHKD": 0.048,
+        "sellHKD": 0.0484,
+        "buyHKD": 0.0476,
         "url": "https://hk.ttrate.com/zh_hk/"
       },
       {
         "shop": "玲玲子找換",
         "area": "旺角",
-        "sellHKD": 0.0486,
-        "buyHKD": 0.0479,
+        "sellHKD": 0.0484,
+        "buyHKD": 0.0477,
         "url": "https://hk.ttrate.com/zh_hk/"
       },
       {
         "shop": "多福找換 (觀塘)",
         "area": "觀塘 / 九龍灣",
-        "sellHKD": 0.0486,
-        "buyHKD": 0.0479,
+        "sellHKD": 0.0484,
+        "buyHKD": 0.0477,
         "url": "https://www.dfexchange.com/"
       },
       {
         "shop": "牛記找換",
         "area": "上環 (急庇利街)",
-        "sellHKD": 0.0486,
-        "buyHKD": 0.048,
+        "sellHKD": 0.0484,
+        "buyHKD": 0.0478,
         "url": "https://www.nkcl.com.hk/zh/counter/rate"
       },
       {
         "shop": "惠捷找換 GME",
         "area": "銅鑼灣 (蘭芳道)",
-        "sellHKD": 0.0486,
-        "buyHKD": 0.0479,
+        "sellHKD": 0.0484,
+        "buyHKD": 0.0477,
         "url": "https://hk.ttrate.com/zh_hk/"
-      },
-      {
-        "shop": "多福找換",
-        "area": "元朗 (教育路) / 觀塘 / 尖沙咀",
-        "sellHKD": 0.0487,
-        "buyHKD": 0.0479,
-        "url": "https://www.dfexchange.com/",
-        "updated": "官網實時"
       },
       {
         "shop": "屯門置樂找換",
         "area": "屯門",
-        "sellHKD": 0.0487,
-        "buyHKD": 0.0478,
+        "sellHKD": 0.0485,
+        "buyHKD": 0.0476,
         "url": "https://hk.ttrate.com/zh_hk/"
       },
       {
         "shop": "滙豐銀行 (電匯參考)",
         "area": "網上銀行",
-        "sellHKD": 0.0488,
-        "buyHKD": 0.0477,
+        "sellHKD": 0.0486,
+        "buyHKD": 0.0475,
         "url": "https://www.hsbc.com.hk/zh-hk/investments/products/foreign-exchange/currency-rate/"
       },
       {
         "shop": "中銀香港 (電匯參考)",
         "area": "網上銀行",
-        "sellHKD": 0.0488,
-        "buyHKD": 0.0477,
+        "sellHKD": 0.0486,
+        "buyHKD": 0.0475,
         "url": "https://www.bochk.com/tc/investment/rates/hkdrates.html"
+      },
+      {
+        "shop": "多福找換",
+        "area": "元朗 (教育路) / 觀塘 / 尖沙咀",
+        "sellHKD": 0.0487,
+        "buyHKD": 0.0477,
+        "url": "https://www.dfexchange.com/",
+        "updated": "官網實時"
       },
       {
         "shop": "小女孩",
@@ -285,6 +285,34 @@
         "url": "https://yoyorate.com/compare/hk/hkd-to-krw"
       },
       {
+        "shop": "小女孩找換店 (沙田)",
+        "area": "沙田 (好運中心)",
+        "sellHKD": 0.00586,
+        "buyHKD": 0.00582,
+        "url": "https://www.littlegirlexchange.com/"
+      },
+      {
+        "shop": "2XCHANGE",
+        "area": "尖沙咀",
+        "sellHKD": 0.00586,
+        "buyHKD": 0.00583,
+        "url": "https://hk.ttrate.com/zh_hk/"
+      },
+      {
+        "shop": "Capital 找換",
+        "area": "尖沙咀",
+        "sellHKD": 0.00586,
+        "buyHKD": 0.00582,
+        "url": "https://hk.ttrate.com/zh_hk/"
+      },
+      {
+        "shop": "小女孩找換店 (上環)",
+        "area": "上環 / 中環",
+        "sellHKD": 0.00586,
+        "buyHKD": 0.00582,
+        "url": "https://www.littlegirlexchange.com/"
+      },
+      {
         "shop": "銀豐",
         "area": "香港",
         "sellHKD": 0.00587,
@@ -293,52 +321,136 @@
         "url": "https://yoyorate.com/compare/hk/hkd-to-krw"
       },
       {
-        "shop": "小女孩找換店 (沙田)",
-        "area": "沙田 (好運中心)",
-        "sellHKD": 0.00588,
-        "buyHKD": 0.00584,
-        "url": "https://www.littlegirlexchange.com/"
+        "shop": "激安の両替 DonkiFX",
+        "area": "元朗 (嘉城廣場)",
+        "sellHKD": 0.00587,
+        "buyHKD": 0.0058,
+        "url": "https://www.donkifx.com/rate"
+      },
+      {
+        "shop": "生生外幣找換",
+        "area": "沙田 (沙田中心)",
+        "sellHKD": 0.00587,
+        "buyHKD": 0.0058,
+        "url": "https://hk.ttrate.com/zh_hk/"
       },
       {
         "shop": "發達鳥找換店",
         "area": "深水埗 (福華街)",
-        "sellHKD": 0.00588,
-        "buyHKD": 0.00583,
+        "sellHKD": 0.00587,
+        "buyHKD": 0.00581,
         "url": "https://www.richbirdhk.com/26368260322257720729.html"
       },
       {
-        "shop": "2XCHANGE",
-        "area": "尖沙咀",
-        "sellHKD": 0.00588,
-        "buyHKD": 0.00585,
+        "shop": "捷匯找換",
+        "area": "深水埗",
+        "sellHKD": 0.00587,
+        "buyHKD": 0.0058,
         "url": "https://hk.ttrate.com/zh_hk/"
       },
       {
-        "shop": "Capital 找換",
-        "area": "尖沙咀",
-        "sellHKD": 0.00588,
-        "buyHKD": 0.00584,
+        "shop": "飛鳥找換店",
+        "area": "油麻地 (現時點)",
+        "sellHKD": 0.00587,
+        "buyHKD": 0.00581,
+        "url": "https://www.crazybirdhk.com/"
+      },
+      {
+        "shop": "匯點通找換",
+        "area": "油麻地",
+        "sellHKD": 0.00587,
+        "buyHKD": 0.0058,
         "url": "https://hk.ttrate.com/zh_hk/"
       },
       {
-        "shop": "小女孩找換店 (上環)",
-        "area": "上環 / 中環",
-        "sellHKD": 0.00588,
-        "buyHKD": 0.00584,
-        "url": "https://www.littlegirlexchange.com/"
+        "shop": "玲玲子找換",
+        "area": "旺角",
+        "sellHKD": 0.00587,
+        "buyHKD": 0.0058,
+        "url": "https://hk.ttrate.com/zh_hk/"
+      },
+      {
+        "shop": "堅成找換",
+        "area": "尖沙咀 (重慶大廈)",
+        "sellHKD": 0.00587,
+        "buyHKD": 0.00581,
+        "url": "https://www.ksme.hk/"
+      },
+      {
+        "shop": "牛記找換",
+        "area": "上環 (急庇利街)",
+        "sellHKD": 0.00587,
+        "buyHKD": 0.0058,
+        "url": "https://www.nkcl.com.hk/zh/counter/rate"
       },
       {
         "shop": "成記找換",
         "area": "上環",
-        "sellHKD": 0.00588,
-        "buyHKD": 0.00583,
+        "sellHKD": 0.00587,
+        "buyHKD": 0.00581,
         "url": "https://hk.ttrate.com/zh_hk/"
+      },
+      {
+        "shop": "百年找換",
+        "area": "中環",
+        "sellHKD": 0.00587,
+        "buyHKD": 0.00581,
+        "url": "https://bcel1985.blogspot.com/"
       },
       {
         "shop": "利澳找換",
         "area": "中環",
+        "sellHKD": 0.00587,
+        "buyHKD": 0.00582,
+        "url": "https://hk.ttrate.com/zh_hk/"
+      },
+      {
+        "shop": "多福找換",
+        "area": "元朗 (教育路) / 觀塘 / 尖沙咀",
         "sellHKD": 0.00588,
-        "buyHKD": 0.00584,
+        "buyHKD": 0.00579,
+        "url": "https://www.dfexchange.com/"
+      },
+      {
+        "shop": "City Foreign Exchange",
+        "area": "元朗",
+        "sellHKD": 0.00588,
+        "buyHKD": 0.00578,
+        "url": "https://yoyorate.com/compare/hk/hkd-to-jpy?district=%E5%85%83%E6%9C%97"
+      },
+      {
+        "shop": "屯門置樂找換",
+        "area": "屯門",
+        "sellHKD": 0.00588,
+        "buyHKD": 0.00578,
+        "url": "https://hk.ttrate.com/zh_hk/"
+      },
+      {
+        "shop": "精明找換",
+        "area": "荃灣",
+        "sellHKD": 0.00588,
+        "buyHKD": 0.00579,
+        "url": "https://hk.ttrate.com/zh_hk/"
+      },
+      {
+        "shop": "特里找換",
+        "area": "葵涌",
+        "sellHKD": 0.00588,
+        "buyHKD": 0.00578,
+        "url": "https://hk.ttrate.com/zh_hk/"
+      },
+      {
+        "shop": "多福找換 (觀塘)",
+        "area": "觀塘 / 九龍灣",
+        "sellHKD": 0.00588,
+        "buyHKD": 0.00579,
+        "url": "https://www.dfexchange.com/"
+      },
+      {
+        "shop": "惠捷找換 GME",
+        "area": "銅鑼灣 (蘭芳道)",
+        "sellHKD": 0.00588,
+        "buyHKD": 0.0058,
         "url": "https://hk.ttrate.com/zh_hk/"
       },
       {
@@ -388,124 +500,58 @@
         "buyHKD": 0.0052,
         "updated": "",
         "url": "https://yoyorate.com/compare/hk/hkd-to-krw"
-      },
-      {
-        "shop": "匯通",
-        "area": "香港",
-        "sellHKD": 0.00589,
-        "buyHKD": 0.00582,
-        "updated": "",
-        "url": "https://yoyorate.com/compare/hk/hkd-to-krw"
-      },
-      {
-        "shop": "多福找換",
-        "area": "元朗 (教育路) / 觀塘 / 尖沙咀",
-        "sellHKD": 0.00589,
-        "buyHKD": 0.00581,
-        "url": "https://www.dfexchange.com/"
-      },
-      {
-        "shop": "激安の両替 DonkiFX",
-        "area": "元朗 (嘉城廣場)",
-        "sellHKD": 0.00589,
-        "buyHKD": 0.00582,
-        "url": "https://www.donkifx.com/rate"
-      },
-      {
-        "shop": "生生外幣找換",
-        "area": "沙田 (沙田中心)",
-        "sellHKD": 0.00589,
-        "buyHKD": 0.00581,
-        "url": "https://hk.ttrate.com/zh_hk/"
-      },
-      {
-        "shop": "精明找換",
-        "area": "荃灣",
-        "sellHKD": 0.00589,
-        "buyHKD": 0.00581,
-        "url": "https://hk.ttrate.com/zh_hk/"
-      },
-      {
-        "shop": "捷匯找換",
-        "area": "深水埗",
-        "sellHKD": 0.00589,
-        "buyHKD": 0.00582,
-        "url": "https://hk.ttrate.com/zh_hk/"
-      },
-      {
-        "shop": "飛鳥找換店",
-        "area": "油麻地 (現時點)",
-        "sellHKD": 0.00589,
-        "buyHKD": 0.00582,
-        "url": "https://www.crazybirdhk.com/"
-      },
-      {
-        "shop": "匯點通找換",
-        "area": "油麻地",
-        "sellHKD": 0.00589,
-        "buyHKD": 0.00582,
-        "url": "https://hk.ttrate.com/zh_hk/"
-      },
-      {
-        "shop": "玲玲子找換",
-        "area": "旺角",
-        "sellHKD": 0.00589,
-        "buyHKD": 0.00581,
-        "url": "https://hk.ttrate.com/zh_hk/"
-      },
-      {
-        "shop": "堅成找換",
-        "area": "尖沙咀 (重慶大廈)",
-        "sellHKD": 0.00589,
-        "buyHKD": 0.00582,
-        "url": "https://www.ksme.hk/"
-      },
-      {
-        "shop": "多福找換 (觀塘)",
-        "area": "觀塘 / 九龍灣",
-        "sellHKD": 0.00589,
-        "buyHKD": 0.00581,
-        "url": "https://www.dfexchange.com/"
-      },
-      {
-        "shop": "牛記找換",
-        "area": "上環 (急庇利街)",
-        "sellHKD": 0.00589,
-        "buyHKD": 0.00582,
-        "url": "https://www.nkcl.com.hk/zh/counter/rate"
-      },
-      {
-        "shop": "百年找換",
-        "area": "中環",
-        "sellHKD": 0.00589,
-        "buyHKD": 0.00582,
-        "url": "https://bcel1985.blogspot.com/"
-      },
-      {
-        "shop": "惠捷找換 GME",
-        "area": "銅鑼灣 (蘭芳道)",
-        "sellHKD": 0.00589,
-        "buyHKD": 0.00581,
-        "url": "https://hk.ttrate.com/zh_hk/"
-      },
-      {
-        "shop": "Capital",
-        "area": "香港",
-        "sellHKD": 0.0059,
-        "buyHKD": 0.00582,
-        "updated": "",
-        "url": "https://yoyorate.com/compare/hk/hkd-to-krw"
-      },
-      {
-        "shop": "Pacific",
-        "area": "香港",
-        "sellHKD": 0.0059,
-        "buyHKD": 0.00582,
-        "updated": "",
-        "url": "https://yoyorate.com/compare/hk/hkd-to-krw"
       }
     ],
     "TWD": [
+      {
+        "shop": "2XCHANGE",
+        "area": "尖沙咀",
+        "sellHKD": 0.2373,
+        "buyHKD": 0.2361,
+        "url": "https://hk.ttrate.com/zh_hk/"
+      },
+      {
+        "shop": "小女孩找換店 (沙田)",
+        "area": "沙田 (好運中心)",
+        "sellHKD": 0.2374,
+        "buyHKD": 0.2356,
+        "url": "https://www.littlegirlexchange.com/"
+      },
+      {
+        "shop": "Capital 找換",
+        "area": "尖沙咀",
+        "sellHKD": 0.2374,
+        "buyHKD": 0.2358,
+        "url": "https://hk.ttrate.com/zh_hk/"
+      },
+      {
+        "shop": "小女孩找換店 (上環)",
+        "area": "上環 / 中環",
+        "sellHKD": 0.2374,
+        "buyHKD": 0.2358,
+        "url": "https://www.littlegirlexchange.com/"
+      },
+      {
+        "shop": "發達鳥找換店",
+        "area": "深水埗 (福華街)",
+        "sellHKD": 0.2375,
+        "buyHKD": 0.2354,
+        "url": "https://www.richbirdhk.com/26368260322257720729.html"
+      },
+      {
+        "shop": "成記找換",
+        "area": "上環",
+        "sellHKD": 0.2375,
+        "buyHKD": 0.2354,
+        "url": "https://hk.ttrate.com/zh_hk/"
+      },
+      {
+        "shop": "利澳找換",
+        "area": "中環",
+        "sellHKD": 0.2375,
+        "buyHKD": 0.2356,
+        "url": "https://hk.ttrate.com/zh_hk/"
+      },
       {
         "shop": "萬事達",
         "area": "香港",
@@ -513,6 +559,27 @@
         "buyHKD": 0.237097,
         "updated": "",
         "url": "https://yoyorate.com/compare/hk/hkd-to-twd"
+      },
+      {
+        "shop": "飛鳥找換店",
+        "area": "油麻地 (現時點)",
+        "sellHKD": 0.2376,
+        "buyHKD": 0.2351,
+        "url": "https://www.crazybirdhk.com/"
+      },
+      {
+        "shop": "堅成找換",
+        "area": "尖沙咀 (重慶大廈)",
+        "sellHKD": 0.2376,
+        "buyHKD": 0.2351,
+        "url": "https://www.ksme.hk/"
+      },
+      {
+        "shop": "百年找換",
+        "area": "中環",
+        "sellHKD": 0.2376,
+        "buyHKD": 0.2351,
+        "url": "https://bcel1985.blogspot.com/"
       },
       {
         "shop": "VISA",
@@ -523,170 +590,100 @@
         "url": "https://yoyorate.com/compare/hk/hkd-to-twd"
       },
       {
-        "shop": "2XCHANGE",
-        "area": "尖沙咀",
-        "sellHKD": 0.2377,
-        "buyHKD": 0.2365,
-        "url": "https://hk.ttrate.com/zh_hk/"
-      },
-      {
-        "shop": "Capital 找換",
-        "area": "尖沙咀",
-        "sellHKD": 0.2378,
-        "buyHKD": 0.2363,
-        "url": "https://hk.ttrate.com/zh_hk/"
-      },
-      {
-        "shop": "小女孩找換店 (上環)",
-        "area": "上環 / 中環",
-        "sellHKD": 0.2378,
-        "buyHKD": 0.2363,
-        "url": "https://www.littlegirlexchange.com/"
-      },
-      {
-        "shop": "小女孩找換店 (沙田)",
-        "area": "沙田 (好運中心)",
-        "sellHKD": 0.2379,
-        "buyHKD": 0.236,
-        "url": "https://www.littlegirlexchange.com/"
-      },
-      {
-        "shop": "發達鳥找換店",
-        "area": "深水埗 (福華街)",
-        "sellHKD": 0.2379,
-        "buyHKD": 0.2358,
-        "url": "https://www.richbirdhk.com/26368260322257720729.html"
-      },
-      {
-        "shop": "利澳找換",
-        "area": "中環",
-        "sellHKD": 0.2379,
-        "buyHKD": 0.236,
-        "url": "https://hk.ttrate.com/zh_hk/"
-      },
-      {
-        "shop": "飛鳥找換店",
-        "area": "油麻地 (現時點)",
-        "sellHKD": 0.238,
-        "buyHKD": 0.2355,
-        "url": "https://www.crazybirdhk.com/"
-      },
-      {
-        "shop": "堅成找換",
-        "area": "尖沙咀 (重慶大廈)",
-        "sellHKD": 0.238,
-        "buyHKD": 0.2355,
-        "url": "https://www.ksme.hk/"
-      },
-      {
-        "shop": "成記找換",
-        "area": "上環",
-        "sellHKD": 0.238,
-        "buyHKD": 0.2358,
-        "url": "https://hk.ttrate.com/zh_hk/"
-      },
-      {
         "shop": "激安の両替 DonkiFX",
         "area": "元朗 (嘉城廣場)",
-        "sellHKD": 0.2381,
-        "buyHKD": 0.2353,
+        "sellHKD": 0.2377,
+        "buyHKD": 0.2349,
         "url": "https://www.donkifx.com/rate"
-      },
-      {
-        "shop": "匯點通找換",
-        "area": "油麻地",
-        "sellHKD": 0.2381,
-        "buyHKD": 0.2353,
-        "url": "https://hk.ttrate.com/zh_hk/"
-      },
-      {
-        "shop": "百年找換",
-        "area": "中環",
-        "sellHKD": 0.2381,
-        "buyHKD": 0.2355,
-        "url": "https://bcel1985.blogspot.com/"
       },
       {
         "shop": "捷匯找換",
         "area": "深水埗",
-        "sellHKD": 0.2382,
-        "buyHKD": 0.2353,
+        "sellHKD": 0.2377,
+        "buyHKD": 0.2349,
+        "url": "https://hk.ttrate.com/zh_hk/"
+      },
+      {
+        "shop": "匯點通找換",
+        "area": "油麻地",
+        "sellHKD": 0.2377,
+        "buyHKD": 0.2349,
         "url": "https://hk.ttrate.com/zh_hk/"
       },
       {
         "shop": "玲玲子找換",
         "area": "旺角",
-        "sellHKD": 0.2382,
-        "buyHKD": 0.2351,
+        "sellHKD": 0.2378,
+        "buyHKD": 0.2347,
         "url": "https://hk.ttrate.com/zh_hk/"
       },
       {
         "shop": "牛記找換",
         "area": "上環 (急庇利街)",
-        "sellHKD": 0.2382,
-        "buyHKD": 0.2353,
+        "sellHKD": 0.2378,
+        "buyHKD": 0.2349,
         "url": "https://www.nkcl.com.hk/zh/counter/rate"
       },
       {
         "shop": "生生外幣找換",
         "area": "沙田 (沙田中心)",
-        "sellHKD": 0.2383,
-        "buyHKD": 0.2351,
+        "sellHKD": 0.2379,
+        "buyHKD": 0.2347,
         "url": "https://hk.ttrate.com/zh_hk/"
       },
       {
         "shop": "多福找換 (觀塘)",
         "area": "觀塘 / 九龍灣",
-        "sellHKD": 0.2383,
-        "buyHKD": 0.2348,
+        "sellHKD": 0.2379,
+        "buyHKD": 0.2344,
         "url": "https://www.dfexchange.com/"
       },
       {
         "shop": "惠捷找換 GME",
         "area": "銅鑼灣 (蘭芳道)",
-        "sellHKD": 0.2383,
-        "buyHKD": 0.2351,
+        "sellHKD": 0.2379,
+        "buyHKD": 0.2347,
         "url": "https://hk.ttrate.com/zh_hk/"
       },
       {
         "shop": "City Foreign Exchange",
         "area": "元朗",
-        "sellHKD": 0.2384,
-        "buyHKD": 0.2346,
+        "sellHKD": 0.238,
+        "buyHKD": 0.2342,
         "url": "https://yoyorate.com/compare/hk/hkd-to-jpy?district=%E5%85%83%E6%9C%97"
       },
       {
         "shop": "精明找換",
         "area": "荃灣",
-        "sellHKD": 0.2384,
-        "buyHKD": 0.2348,
+        "sellHKD": 0.238,
+        "buyHKD": 0.2344,
         "url": "https://hk.ttrate.com/zh_hk/"
       },
       {
         "shop": "特里找換",
         "area": "葵涌",
-        "sellHKD": 0.2385,
-        "buyHKD": 0.2346,
+        "sellHKD": 0.2381,
+        "buyHKD": 0.2342,
         "url": "https://hk.ttrate.com/zh_hk/"
       },
       {
         "shop": "屯門置樂找換",
         "area": "屯門",
-        "sellHKD": 0.2387,
-        "buyHKD": 0.2344,
+        "sellHKD": 0.2383,
+        "buyHKD": 0.2339,
         "url": "https://hk.ttrate.com/zh_hk/"
       },
       {
         "shop": "滙豐銀行 (電匯參考)",
         "area": "網上銀行",
-        "sellHKD": 0.2392,
-        "buyHKD": 0.2341,
+        "sellHKD": 0.2388,
+        "buyHKD": 0.2337,
         "url": "https://www.hsbc.com.hk/zh-hk/investments/products/foreign-exchange/currency-rate/"
       },
       {
         "shop": "多福找換",
         "area": "元朗 (教育路) / 觀塘 / 尖沙咀",
-        "sellHKD": 0.2393,
+        "sellHKD": 0.2389,
         "buyHKD": 0.2341,
         "url": "https://www.dfexchange.com/",
         "updated": "官網實時"
@@ -694,8 +691,8 @@
       {
         "shop": "中銀香港 (電匯參考)",
         "area": "網上銀行",
-        "sellHKD": 0.2393,
-        "buyHKD": 0.2339,
+        "sellHKD": 0.2389,
+        "buyHKD": 0.2335,
         "url": "https://www.bochk.com/tc/investment/rates/hkdrates.html"
       },
       {
@@ -751,8 +748,8 @@
       {
         "shop": "多福找換",
         "area": "元朗 (教育路) / 觀塘 / 尖沙咀",
-        "sellHKD": 1.147,
-        "buyHKD": 1.147,
+        "sellHKD": 1.143,
+        "buyHKD": 1.143,
         "url": "https://www.dfexchange.com/",
         "updated": "官網實時"
       },
@@ -765,102 +762,144 @@
         "url": "https://yoyorate.com/compare/hk/hkd-to-cny"
       },
       {
+        "shop": "小女孩找換店 (沙田)",
+        "area": "沙田 (好運中心)",
+        "sellHKD": 1.173,
+        "buyHKD": 1.164,
+        "url": "https://www.littlegirlexchange.com/"
+      },
+      {
         "shop": "2XCHANGE",
         "area": "尖沙咀",
-        "sellHKD": 1.174,
-        "buyHKD": 1.168,
+        "sellHKD": 1.173,
+        "buyHKD": 1.167,
+        "url": "https://hk.ttrate.com/zh_hk/"
+      },
+      {
+        "shop": "Capital 找換",
+        "area": "尖沙咀",
+        "sellHKD": 1.173,
+        "buyHKD": 1.165,
         "url": "https://hk.ttrate.com/zh_hk/"
       },
       {
         "shop": "小女孩找換店 (上環)",
         "area": "上環 / 中環",
-        "sellHKD": 1.174,
-        "buyHKD": 1.167,
-        "url": "https://www.littlegirlexchange.com/"
-      },
-      {
-        "shop": "小女孩找換店 (沙田)",
-        "area": "沙田 (好運中心)",
-        "sellHKD": 1.175,
-        "buyHKD": 1.166,
+        "sellHKD": 1.173,
+        "buyHKD": 1.165,
         "url": "https://www.littlegirlexchange.com/"
       },
       {
         "shop": "發達鳥找換店",
         "area": "深水埗 (福華街)",
-        "sellHKD": 1.175,
-        "buyHKD": 1.164,
+        "sellHKD": 1.174,
+        "buyHKD": 1.163,
         "url": "https://www.richbirdhk.com/26368260322257720729.html"
       },
       {
-        "shop": "Capital 找換",
-        "area": "尖沙咀",
-        "sellHKD": 1.175,
-        "buyHKD": 1.167,
-        "url": "https://hk.ttrate.com/zh_hk/"
+        "shop": "飛鳥找換店",
+        "area": "油麻地 (現時點)",
+        "sellHKD": 1.174,
+        "buyHKD": 1.162,
+        "url": "https://www.crazybirdhk.com/"
+      },
+      {
+        "shop": "堅成找換",
+        "area": "尖沙咀 (重慶大廈)",
+        "sellHKD": 1.174,
+        "buyHKD": 1.162,
+        "url": "https://www.ksme.hk/"
       },
       {
         "shop": "成記找換",
         "area": "上環",
-        "sellHKD": 1.175,
-        "buyHKD": 1.164,
+        "sellHKD": 1.174,
+        "buyHKD": 1.163,
         "url": "https://hk.ttrate.com/zh_hk/"
+      },
+      {
+        "shop": "百年找換",
+        "area": "中環",
+        "sellHKD": 1.174,
+        "buyHKD": 1.162,
+        "url": "https://bcel1985.blogspot.com/"
       },
       {
         "shop": "利澳找換",
         "area": "中環",
-        "sellHKD": 1.175,
-        "buyHKD": 1.166,
+        "sellHKD": 1.174,
+        "buyHKD": 1.164,
         "url": "https://hk.ttrate.com/zh_hk/"
       },
       {
         "shop": "激安の両替 DonkiFX",
         "area": "元朗 (嘉城廣場)",
-        "sellHKD": 1.176,
-        "buyHKD": 1.162,
+        "sellHKD": 1.175,
+        "buyHKD": 1.161,
         "url": "https://www.donkifx.com/rate"
+      },
+      {
+        "shop": "生生外幣找換",
+        "area": "沙田 (沙田中心)",
+        "sellHKD": 1.175,
+        "buyHKD": 1.16,
+        "url": "https://hk.ttrate.com/zh_hk/"
       },
       {
         "shop": "捷匯找換",
         "area": "深水埗",
-        "sellHKD": 1.176,
-        "buyHKD": 1.162,
+        "sellHKD": 1.175,
+        "buyHKD": 1.161,
         "url": "https://hk.ttrate.com/zh_hk/"
-      },
-      {
-        "shop": "飛鳥找換店",
-        "area": "油麻地 (現時點)",
-        "sellHKD": 1.176,
-        "buyHKD": 1.163,
-        "url": "https://www.crazybirdhk.com/"
       },
       {
         "shop": "匯點通找換",
         "area": "油麻地",
-        "sellHKD": 1.176,
-        "buyHKD": 1.162,
+        "sellHKD": 1.175,
+        "buyHKD": 1.161,
         "url": "https://hk.ttrate.com/zh_hk/"
       },
       {
-        "shop": "堅成找換",
-        "area": "尖沙咀 (重慶大廈)",
-        "sellHKD": 1.176,
-        "buyHKD": 1.163,
-        "url": "https://www.ksme.hk/"
+        "shop": "玲玲子找換",
+        "area": "旺角",
+        "sellHKD": 1.175,
+        "buyHKD": 1.16,
+        "url": "https://hk.ttrate.com/zh_hk/"
       },
       {
         "shop": "牛記找換",
         "area": "上環 (急庇利街)",
-        "sellHKD": 1.176,
-        "buyHKD": 1.162,
+        "sellHKD": 1.175,
+        "buyHKD": 1.161,
         "url": "https://www.nkcl.com.hk/zh/counter/rate"
       },
       {
-        "shop": "百年找換",
-        "area": "中環",
+        "shop": "惠捷找換 GME",
+        "area": "銅鑼灣 (蘭芳道)",
+        "sellHKD": 1.175,
+        "buyHKD": 1.16,
+        "url": "https://hk.ttrate.com/zh_hk/"
+      },
+      {
+        "shop": "City Foreign Exchange",
+        "area": "元朗",
         "sellHKD": 1.176,
-        "buyHKD": 1.163,
-        "url": "https://bcel1985.blogspot.com/"
+        "buyHKD": 1.157,
+        "url": "https://yoyorate.com/compare/hk/hkd-to-jpy?district=%E5%85%83%E6%9C%97"
+      },
+      {
+        "shop": "精明找換",
+        "area": "荃灣",
+        "sellHKD": 1.176,
+        "buyHKD": 1.158,
+        "url": "https://hk.ttrate.com/zh_hk/"
+      },
+      {
+        "shop": "多福找換 (觀塘)",
+        "area": "觀塘 / 九龍灣",
+        "sellHKD": 1.176,
+        "buyHKD": 1.158,
+        "url": "https://www.dfexchange.com/"
       },
       {
         "shop": "VISA",
@@ -887,58 +926,16 @@
         "url": "https://yoyorate.com/compare/hk/hkd-to-cny"
       },
       {
-        "shop": "生生外幣找換",
-        "area": "沙田 (沙田中心)",
+        "shop": "屯門置樂找換",
+        "area": "屯門",
         "sellHKD": 1.177,
-        "buyHKD": 1.161,
+        "buyHKD": 1.156,
         "url": "https://hk.ttrate.com/zh_hk/"
-      },
-      {
-        "shop": "精明找換",
-        "area": "荃灣",
-        "sellHKD": 1.177,
-        "buyHKD": 1.16,
-        "url": "https://hk.ttrate.com/zh_hk/"
-      },
-      {
-        "shop": "玲玲子找換",
-        "area": "旺角",
-        "sellHKD": 1.177,
-        "buyHKD": 1.161,
-        "url": "https://hk.ttrate.com/zh_hk/"
-      },
-      {
-        "shop": "多福找換 (觀塘)",
-        "area": "觀塘 / 九龍灣",
-        "sellHKD": 1.177,
-        "buyHKD": 1.16,
-        "url": "https://www.dfexchange.com/"
-      },
-      {
-        "shop": "惠捷找換 GME",
-        "area": "銅鑼灣 (蘭芳道)",
-        "sellHKD": 1.177,
-        "buyHKD": 1.161,
-        "url": "https://hk.ttrate.com/zh_hk/"
-      },
-      {
-        "shop": "City Foreign Exchange",
-        "area": "元朗",
-        "sellHKD": 1.178,
-        "buyHKD": 1.159,
-        "url": "https://yoyorate.com/compare/hk/hkd-to-jpy?district=%E5%85%83%E6%9C%97"
       },
       {
         "shop": "特里找換",
         "area": "葵涌",
-        "sellHKD": 1.178,
-        "buyHKD": 1.159,
-        "url": "https://hk.ttrate.com/zh_hk/"
-      },
-      {
-        "shop": "屯門置樂找換",
-        "area": "屯門",
-        "sellHKD": 1.179,
+        "sellHKD": 1.177,
         "buyHKD": 1.157,
         "url": "https://hk.ttrate.com/zh_hk/"
       },
@@ -959,18 +956,18 @@
         "url": "https://yoyorate.com/compare/hk/hkd-to-cny"
       },
       {
-        "shop": "專業",
+        "shop": "銀豐",
         "area": "香港",
         "sellHKD": 1.17925,
-        "buyHKD": 1.17371,
+        "buyHKD": 1.17827,
         "updated": "",
         "url": "https://yoyorate.com/compare/hk/hkd-to-cny"
       },
       {
-        "shop": "小女孩",
+        "shop": "專業",
         "area": "香港",
         "sellHKD": 1.17925,
-        "buyHKD": 1.17606,
+        "buyHKD": 1.17371,
         "updated": "",
         "url": "https://yoyorate.com/compare/hk/hkd-to-cny"
       }
@@ -979,176 +976,176 @@
       {
         "shop": "2XCHANGE",
         "area": "尖沙咀",
-        "sellHKD": 0.2307,
-        "buyHKD": 0.2295,
-        "url": "https://hk.ttrate.com/zh_hk/"
-      },
-      {
-        "shop": "Capital 找換",
-        "area": "尖沙咀",
-        "sellHKD": 0.2308,
+        "sellHKD": 0.2305,
         "buyHKD": 0.2293,
         "url": "https://hk.ttrate.com/zh_hk/"
       },
       {
         "shop": "小女孩找換店 (上環)",
         "area": "上環 / 中環",
-        "sellHKD": 0.2308,
-        "buyHKD": 0.2293,
+        "sellHKD": 0.2305,
+        "buyHKD": 0.229,
         "url": "https://www.littlegirlexchange.com/"
       },
       {
         "shop": "小女孩找換店 (沙田)",
         "area": "沙田 (好運中心)",
-        "sellHKD": 0.2309,
-        "buyHKD": 0.2291,
+        "sellHKD": 0.2306,
+        "buyHKD": 0.2288,
         "url": "https://www.littlegirlexchange.com/"
       },
       {
         "shop": "發達鳥找換店",
         "area": "深水埗 (福華街)",
-        "sellHKD": 0.2309,
-        "buyHKD": 0.2288,
+        "sellHKD": 0.2306,
+        "buyHKD": 0.2286,
         "url": "https://www.richbirdhk.com/26368260322257720729.html"
       },
       {
-        "shop": "利澳找換",
-        "area": "中環",
-        "sellHKD": 0.2309,
-        "buyHKD": 0.2291,
+        "shop": "Capital 找換",
+        "area": "尖沙咀",
+        "sellHKD": 0.2306,
+        "buyHKD": 0.229,
         "url": "https://hk.ttrate.com/zh_hk/"
       },
       {
         "shop": "飛鳥找換店",
         "area": "油麻地 (現時點)",
-        "sellHKD": 0.231,
-        "buyHKD": 0.2286,
+        "sellHKD": 0.2307,
+        "buyHKD": 0.2283,
         "url": "https://www.crazybirdhk.com/"
-      },
-      {
-        "shop": "堅成找換",
-        "area": "尖沙咀 (重慶大廈)",
-        "sellHKD": 0.231,
-        "buyHKD": 0.2286,
-        "url": "https://www.ksme.hk/"
       },
       {
         "shop": "成記找換",
         "area": "上環",
-        "sellHKD": 0.231,
+        "sellHKD": 0.2307,
+        "buyHKD": 0.2286,
+        "url": "https://hk.ttrate.com/zh_hk/"
+      },
+      {
+        "shop": "利澳找換",
+        "area": "中環",
+        "sellHKD": 0.2307,
         "buyHKD": 0.2288,
         "url": "https://hk.ttrate.com/zh_hk/"
       },
       {
         "shop": "激安の両替 DonkiFX",
         "area": "元朗 (嘉城廣場)",
-        "sellHKD": 0.2311,
-        "buyHKD": 0.2284,
+        "sellHKD": 0.2308,
+        "buyHKD": 0.2281,
         "url": "https://www.donkifx.com/rate"
       },
       {
-        "shop": "匯點通找換",
-        "area": "油麻地",
-        "sellHKD": 0.2311,
-        "buyHKD": 0.2284,
-        "url": "https://hk.ttrate.com/zh_hk/"
+        "shop": "堅成找換",
+        "area": "尖沙咀 (重慶大廈)",
+        "sellHKD": 0.2308,
+        "buyHKD": 0.2283,
+        "url": "https://www.ksme.hk/"
       },
       {
         "shop": "百年找換",
         "area": "中環",
-        "sellHKD": 0.2311,
-        "buyHKD": 0.2286,
+        "sellHKD": 0.2308,
+        "buyHKD": 0.2283,
         "url": "https://bcel1985.blogspot.com/"
       },
       {
         "shop": "捷匯找換",
         "area": "深水埗",
-        "sellHKD": 0.2312,
-        "buyHKD": 0.2284,
+        "sellHKD": 0.2309,
+        "buyHKD": 0.2281,
+        "url": "https://hk.ttrate.com/zh_hk/"
+      },
+      {
+        "shop": "匯點通找換",
+        "area": "油麻地",
+        "sellHKD": 0.2309,
+        "buyHKD": 0.2281,
         "url": "https://hk.ttrate.com/zh_hk/"
       },
       {
         "shop": "玲玲子找換",
         "area": "旺角",
-        "sellHKD": 0.2312,
-        "buyHKD": 0.2282,
+        "sellHKD": 0.2309,
+        "buyHKD": 0.2279,
         "url": "https://hk.ttrate.com/zh_hk/"
       },
       {
         "shop": "牛記找換",
         "area": "上環 (急庇利街)",
-        "sellHKD": 0.2312,
-        "buyHKD": 0.2284,
+        "sellHKD": 0.2309,
+        "buyHKD": 0.2281,
         "url": "https://www.nkcl.com.hk/zh/counter/rate"
       },
       {
         "shop": "生生外幣找換",
         "area": "沙田 (沙田中心)",
-        "sellHKD": 0.2313,
-        "buyHKD": 0.2282,
+        "sellHKD": 0.231,
+        "buyHKD": 0.2279,
+        "url": "https://hk.ttrate.com/zh_hk/"
+      },
+      {
+        "shop": "惠捷找換 GME",
+        "area": "銅鑼灣 (蘭芳道)",
+        "sellHKD": 0.231,
+        "buyHKD": 0.2279,
+        "url": "https://hk.ttrate.com/zh_hk/"
+      },
+      {
+        "shop": "精明找換",
+        "area": "荃灣",
+        "sellHKD": 0.2311,
+        "buyHKD": 0.2277,
         "url": "https://hk.ttrate.com/zh_hk/"
       },
       {
         "shop": "多福找換 (觀塘)",
         "area": "觀塘 / 九龍灣",
-        "sellHKD": 0.2313,
-        "buyHKD": 0.2279,
+        "sellHKD": 0.2311,
+        "buyHKD": 0.2277,
         "url": "https://www.dfexchange.com/"
-      },
-      {
-        "shop": "惠捷找換 GME",
-        "area": "銅鑼灣 (蘭芳道)",
-        "sellHKD": 0.2313,
-        "buyHKD": 0.2282,
-        "url": "https://hk.ttrate.com/zh_hk/"
       },
       {
         "shop": "City Foreign Exchange",
         "area": "元朗",
-        "sellHKD": 0.2314,
-        "buyHKD": 0.2277,
+        "sellHKD": 0.2312,
+        "buyHKD": 0.2274,
         "url": "https://yoyorate.com/compare/hk/hkd-to-jpy?district=%E5%85%83%E6%9C%97"
-      },
-      {
-        "shop": "精明找換",
-        "area": "荃灣",
-        "sellHKD": 0.2314,
-        "buyHKD": 0.2279,
-        "url": "https://hk.ttrate.com/zh_hk/"
       },
       {
         "shop": "特里找換",
         "area": "葵涌",
-        "sellHKD": 0.2315,
-        "buyHKD": 0.2277,
+        "sellHKD": 0.2312,
+        "buyHKD": 0.2274,
         "url": "https://hk.ttrate.com/zh_hk/"
       },
       {
         "shop": "屯門置樂找換",
         "area": "屯門",
-        "sellHKD": 0.2317,
-        "buyHKD": 0.2275,
+        "sellHKD": 0.2314,
+        "buyHKD": 0.2272,
         "url": "https://hk.ttrate.com/zh_hk/"
       },
       {
         "shop": "滙豐銀行 (電匯參考)",
         "area": "網上銀行",
-        "sellHKD": 0.2322,
-        "buyHKD": 0.2272,
+        "sellHKD": 0.2319,
+        "buyHKD": 0.227,
         "url": "https://www.hsbc.com.hk/zh-hk/investments/products/foreign-exchange/currency-rate/"
       },
       {
         "shop": "中銀香港 (電匯參考)",
         "area": "網上銀行",
-        "sellHKD": 0.2323,
-        "buyHKD": 0.227,
+        "sellHKD": 0.232,
+        "buyHKD": 0.2267,
         "url": "https://www.bochk.com/tc/investment/rates/hkdrates.html"
       },
       {
         "shop": "多福找換",
         "area": "元朗 (教育路) / 觀塘 / 尖沙咀",
-        "sellHKD": 0.2346,
-        "buyHKD": 0.2301,
+        "sellHKD": 0.2339,
+        "buyHKD": 0.2299,
         "url": "https://www.dfexchange.com/",
         "updated": "官網實時"
       },
@@ -1169,7 +1166,7 @@
         "url": "https://yoyorate.com/compare/hk/hkd-to-thb"
       },
       {
-        "shop": "Pacific",
+        "shop": "Capital",
         "area": "香港",
         "sellHKD": 0.2355,
         "buyHKD": 0.232,
@@ -1177,7 +1174,7 @@
         "url": "https://yoyorate.com/compare/hk/hkd-to-thb"
       },
       {
-        "shop": "Capital",
+        "shop": "Pacific",
         "area": "香港",
         "sellHKD": 0.2355,
         "buyHKD": 0.232,
@@ -1201,10 +1198,10 @@
         "url": "https://yoyorate.com/compare/hk/hkd-to-thb"
       },
       {
-        "shop": "小女孩",
+        "shop": "極博",
         "area": "香港",
         "sellHKD": 0.236,
-        "buyHKD": 0.2333,
+        "buyHKD": 0.233,
         "updated": "",
         "url": "https://yoyorate.com/compare/hk/hkd-to-thb"
       }
@@ -1227,14 +1224,6 @@
         "url": "https://yoyorate.com/compare/hk/hkd-to-usd"
       },
       {
-        "shop": "HKForex",
-        "area": "香港",
-        "sellHKD": 7.83,
-        "buyHKD": 7.812,
-        "updated": "",
-        "url": "https://yoyorate.com/compare/hk/hkd-to-usd"
-      },
-      {
         "shop": "極博",
         "area": "香港",
         "sellHKD": 7.83,
@@ -1243,10 +1232,10 @@
         "url": "https://yoyorate.com/compare/hk/hkd-to-usd"
       },
       {
-        "shop": "Capital",
+        "shop": "HKForex",
         "area": "香港",
-        "sellHKD": 7.832,
-        "buyHKD": 7.821,
+        "sellHKD": 7.83,
+        "buyHKD": 7.812,
         "updated": "",
         "url": "https://yoyorate.com/compare/hk/hkd-to-usd"
       },
@@ -1267,10 +1256,10 @@
         "url": "https://yoyorate.com/compare/hk/hkd-to-usd"
       },
       {
-        "shop": "玲玲子",
+        "shop": "Capital",
         "area": "香港",
-        "sellHKD": 7.833,
-        "buyHKD": 7.72,
+        "sellHKD": 7.832,
+        "buyHKD": 7.821,
         "updated": "",
         "url": "https://yoyorate.com/compare/hk/hkd-to-usd"
       },
@@ -1287,6 +1276,14 @@
         "area": "香港",
         "sellHKD": 7.833,
         "buyHKD": 7.825,
+        "updated": "",
+        "url": "https://yoyorate.com/compare/hk/hkd-to-usd"
+      },
+      {
+        "shop": "玲玲子",
+        "area": "香港",
+        "sellHKD": 7.833,
+        "buyHKD": 7.72,
         "updated": "",
         "url": "https://yoyorate.com/compare/hk/hkd-to-usd"
       },
@@ -1321,14 +1318,6 @@
         "buyHKD": 7.7,
         "updated": "",
         "url": "https://yoyorate.com/compare/hk/hkd-to-usd"
-      },
-      {
-        "shop": "多福找換",
-        "area": "元朗 (教育路) / 觀塘 / 尖沙咀",
-        "sellHKD": 7.84,
-        "buyHKD": 7.73,
-        "url": "https://www.dfexchange.com/",
-        "updated": "官網實時"
       },
       {
         "shop": "永恆",
@@ -1386,6 +1375,14 @@
         "url": "https://yoyorate.com/compare/hk/hkd-to-usd"
       },
       {
+        "shop": "多福找換",
+        "area": "元朗 (教育路) / 觀塘 / 尖沙咀",
+        "sellHKD": 7.85,
+        "buyHKD": 7.73,
+        "url": "https://www.dfexchange.com/",
+        "updated": "官網實時"
+      },
+      {
         "shop": "小女孩找換店 (上環)",
         "area": "上環 / 中環",
         "sellHKD": 7.85,
@@ -1422,17 +1419,17 @@
         "url": "https://yoyorate.com/compare/hk/hkd-to-usd"
       },
       {
-        "shop": "成記找換",
-        "area": "上環",
-        "sellHKD": 7.855,
-        "buyHKD": 7.783,
-        "url": "https://hk.ttrate.com/zh_hk/"
-      },
-      {
         "shop": "利澳找換",
         "area": "中環",
         "sellHKD": 7.855,
         "buyHKD": 7.791,
+        "url": "https://hk.ttrate.com/zh_hk/"
+      },
+      {
+        "shop": "成記找換",
+        "area": "上環",
+        "sellHKD": 7.856,
+        "buyHKD": 7.783,
         "url": "https://hk.ttrate.com/zh_hk/"
       },
       {
@@ -1462,176 +1459,176 @@
       {
         "shop": "2XCHANGE",
         "area": "尖沙咀",
-        "sellHKD": 10.036,
-        "buyHKD": 9.984,
+        "sellHKD": 10.024,
+        "buyHKD": 9.972,
         "url": "https://hk.ttrate.com/zh_hk/"
       },
       {
         "shop": "小女孩找換店 (上環)",
         "area": "上環 / 中環",
-        "sellHKD": 10.039,
-        "buyHKD": 9.974,
+        "sellHKD": 10.027,
+        "buyHKD": 9.962,
         "url": "https://www.littlegirlexchange.com/"
       },
       {
         "shop": "Capital 找換",
         "area": "尖沙咀",
-        "sellHKD": 10.04,
-        "buyHKD": 9.974,
+        "sellHKD": 10.028,
+        "buyHKD": 9.962,
         "url": "https://hk.ttrate.com/zh_hk/"
       },
       {
         "shop": "小女孩找換店 (沙田)",
         "area": "沙田 (好運中心)",
-        "sellHKD": 10.042,
-        "buyHKD": 9.964,
+        "sellHKD": 10.03,
+        "buyHKD": 9.952,
         "url": "https://www.littlegirlexchange.com/"
       },
       {
         "shop": "發達鳥找換店",
         "area": "深水埗 (福華街)",
-        "sellHKD": 10.044,
-        "buyHKD": 9.954,
+        "sellHKD": 10.032,
+        "buyHKD": 9.942,
         "url": "https://www.richbirdhk.com/26368260322257720729.html"
       },
       {
         "shop": "利澳找換",
         "area": "中環",
-        "sellHKD": 10.045,
-        "buyHKD": 9.964,
+        "sellHKD": 10.033,
+        "buyHKD": 9.952,
         "url": "https://hk.ttrate.com/zh_hk/"
       },
       {
         "shop": "成記找換",
         "area": "上環",
-        "sellHKD": 10.046,
-        "buyHKD": 9.954,
+        "sellHKD": 10.034,
+        "buyHKD": 9.942,
         "url": "https://hk.ttrate.com/zh_hk/"
       },
       {
         "shop": "飛鳥找換店",
         "area": "油麻地 (現時點)",
-        "sellHKD": 10.048,
-        "buyHKD": 9.944,
+        "sellHKD": 10.036,
+        "buyHKD": 9.932,
         "url": "https://www.crazybirdhk.com/"
       },
       {
         "shop": "堅成找換",
         "area": "尖沙咀 (重慶大廈)",
-        "sellHKD": 10.049,
-        "buyHKD": 9.944,
+        "sellHKD": 10.037,
+        "buyHKD": 9.932,
         "url": "https://www.ksme.hk/"
       },
       {
         "shop": "百年找換",
         "area": "中環",
-        "sellHKD": 10.05,
-        "buyHKD": 9.944,
+        "sellHKD": 10.038,
+        "buyHKD": 9.932,
         "url": "https://bcel1985.blogspot.com/"
       },
       {
         "shop": "激安の両替 DonkiFX",
         "area": "元朗 (嘉城廣場)",
-        "sellHKD": 10.052,
-        "buyHKD": 9.934,
+        "sellHKD": 10.04,
+        "buyHKD": 9.922,
         "url": "https://www.donkifx.com/rate"
       },
       {
         "shop": "匯點通找換",
         "area": "油麻地",
-        "sellHKD": 10.053,
-        "buyHKD": 9.934,
+        "sellHKD": 10.041,
+        "buyHKD": 9.922,
         "url": "https://hk.ttrate.com/zh_hk/"
       },
       {
         "shop": "捷匯找換",
         "area": "深水埗",
-        "sellHKD": 10.054,
-        "buyHKD": 9.934,
+        "sellHKD": 10.042,
+        "buyHKD": 9.922,
         "url": "https://hk.ttrate.com/zh_hk/"
       },
       {
         "shop": "牛記找換",
         "area": "上環 (急庇利街)",
-        "sellHKD": 10.056,
-        "buyHKD": 9.934,
+        "sellHKD": 10.044,
+        "buyHKD": 9.922,
         "url": "https://www.nkcl.com.hk/zh/counter/rate"
       },
       {
         "shop": "玲玲子找換",
         "area": "旺角",
-        "sellHKD": 10.057,
-        "buyHKD": 9.924,
+        "sellHKD": 10.045,
+        "buyHKD": 9.911,
         "url": "https://hk.ttrate.com/zh_hk/"
       },
       {
         "shop": "生生外幣找換",
         "area": "沙田 (沙田中心)",
-        "sellHKD": 10.059,
-        "buyHKD": 9.924,
+        "sellHKD": 10.047,
+        "buyHKD": 9.911,
         "url": "https://hk.ttrate.com/zh_hk/"
       },
       {
         "shop": "惠捷找換 GME",
         "area": "銅鑼灣 (蘭芳道)",
-        "sellHKD": 10.06,
-        "buyHKD": 9.924,
+        "sellHKD": 10.048,
+        "buyHKD": 9.911,
         "url": "https://hk.ttrate.com/zh_hk/"
       },
       {
         "shop": "多福找換 (觀塘)",
         "area": "觀塘 / 九龍灣",
-        "sellHKD": 10.062,
-        "buyHKD": 9.914,
+        "sellHKD": 10.05,
+        "buyHKD": 9.901,
         "url": "https://www.dfexchange.com/"
       },
       {
         "shop": "精明找換",
         "area": "荃灣",
-        "sellHKD": 10.064,
-        "buyHKD": 9.914,
+        "sellHKD": 10.052,
+        "buyHKD": 9.901,
         "url": "https://hk.ttrate.com/zh_hk/"
       },
       {
         "shop": "City Foreign Exchange",
         "area": "元朗",
-        "sellHKD": 10.066,
-        "buyHKD": 9.904,
+        "sellHKD": 10.054,
+        "buyHKD": 9.891,
         "url": "https://yoyorate.com/compare/hk/hkd-to-jpy?district=%E5%85%83%E6%9C%97"
       },
       {
         "shop": "特里找換",
         "area": "葵涌",
-        "sellHKD": 10.069,
-        "buyHKD": 9.904,
+        "sellHKD": 10.057,
+        "buyHKD": 9.891,
         "url": "https://hk.ttrate.com/zh_hk/"
       },
       {
         "shop": "屯門置樂找換",
         "area": "屯門",
-        "sellHKD": 10.076,
-        "buyHKD": 9.894,
+        "sellHKD": 10.064,
+        "buyHKD": 9.881,
         "url": "https://hk.ttrate.com/zh_hk/"
       },
       {
         "shop": "滙豐銀行 (電匯參考)",
         "area": "網上銀行",
-        "sellHKD": 10.099,
-        "buyHKD": 9.884,
+        "sellHKD": 10.087,
+        "buyHKD": 9.871,
         "url": "https://www.hsbc.com.hk/zh-hk/investments/products/foreign-exchange/currency-rate/"
       },
       {
         "shop": "中銀香港 (電匯參考)",
         "area": "網上銀行",
-        "sellHKD": 10.102,
-        "buyHKD": 9.874,
+        "sellHKD": 10.09,
+        "buyHKD": 9.861,
         "url": "https://www.bochk.com/tc/investment/rates/hkdrates.html"
       },
       {
         "shop": "多福找換",
         "area": "元朗 (教育路) / 觀塘 / 尖沙咀",
         "sellHKD": 10.15,
-        "buyHKD": 9.9,
+        "buyHKD": 9.91,
         "url": "https://www.dfexchange.com/",
         "updated": "官網實時"
       },
@@ -1668,7 +1665,7 @@
         "url": "https://yoyorate.com/compare/hk/hkd-to-gbp"
       },
       {
-        "shop": "極博",
+        "shop": "匯通",
         "area": "香港",
         "sellHKD": 10.47,
         "buyHKD": 10.4,
@@ -1676,7 +1673,7 @@
         "url": "https://yoyorate.com/compare/hk/hkd-to-gbp"
       },
       {
-        "shop": "匯通",
+        "shop": "極博",
         "area": "香港",
         "sellHKD": 10.47,
         "buyHKD": 10.4,
@@ -1696,176 +1693,176 @@
       {
         "shop": "2XCHANGE",
         "area": "尖沙咀",
-        "sellHKD": 8.395,
-        "buyHKD": 8.352,
+        "sellHKD": 8.377,
+        "buyHKD": 8.333,
         "url": "https://hk.ttrate.com/zh_hk/"
       },
       {
         "shop": "小女孩找換店 (上環)",
         "area": "上環 / 中環",
-        "sellHKD": 8.398,
-        "buyHKD": 8.343,
+        "sellHKD": 8.379,
+        "buyHKD": 8.325,
         "url": "https://www.littlegirlexchange.com/"
       },
       {
         "shop": "Capital 找換",
         "area": "尖沙咀",
-        "sellHKD": 8.399,
-        "buyHKD": 8.343,
+        "sellHKD": 8.38,
+        "buyHKD": 8.325,
         "url": "https://hk.ttrate.com/zh_hk/"
       },
       {
         "shop": "小女孩找換店 (沙田)",
         "area": "沙田 (好運中心)",
-        "sellHKD": 8.4,
-        "buyHKD": 8.335,
+        "sellHKD": 8.382,
+        "buyHKD": 8.317,
         "url": "https://www.littlegirlexchange.com/"
       },
       {
         "shop": "發達鳥找換店",
         "area": "深水埗 (福華街)",
-        "sellHKD": 8.402,
-        "buyHKD": 8.327,
+        "sellHKD": 8.383,
+        "buyHKD": 8.308,
         "url": "https://www.richbirdhk.com/26368260322257720729.html"
       },
       {
         "shop": "利澳找換",
         "area": "中環",
-        "sellHKD": 8.403,
-        "buyHKD": 8.335,
+        "sellHKD": 8.384,
+        "buyHKD": 8.317,
         "url": "https://hk.ttrate.com/zh_hk/"
       },
       {
         "shop": "成記找換",
         "area": "上環",
-        "sellHKD": 8.404,
-        "buyHKD": 8.327,
+        "sellHKD": 8.385,
+        "buyHKD": 8.308,
         "url": "https://hk.ttrate.com/zh_hk/"
       },
       {
         "shop": "飛鳥找換店",
         "area": "油麻地 (現時點)",
-        "sellHKD": 8.405,
-        "buyHKD": 8.318,
+        "sellHKD": 8.387,
+        "buyHKD": 8.3,
         "url": "https://www.crazybirdhk.com/"
       },
       {
         "shop": "堅成找換",
         "area": "尖沙咀 (重慶大廈)",
-        "sellHKD": 8.406,
-        "buyHKD": 8.318,
+        "sellHKD": 8.388,
+        "buyHKD": 8.3,
         "url": "https://www.ksme.hk/"
       },
       {
         "shop": "百年找換",
         "area": "中環",
-        "sellHKD": 8.407,
-        "buyHKD": 8.318,
+        "sellHKD": 8.388,
+        "buyHKD": 8.3,
         "url": "https://bcel1985.blogspot.com/"
       },
       {
         "shop": "激安の両替 DonkiFX",
         "area": "元朗 (嘉城廣場)",
-        "sellHKD": 8.409,
-        "buyHKD": 8.31,
+        "sellHKD": 8.39,
+        "buyHKD": 8.291,
         "url": "https://www.donkifx.com/rate"
-      },
-      {
-        "shop": "捷匯找換",
-        "area": "深水埗",
-        "sellHKD": 8.41,
-        "buyHKD": 8.31,
-        "url": "https://hk.ttrate.com/zh_hk/"
       },
       {
         "shop": "匯點通找換",
         "area": "油麻地",
-        "sellHKD": 8.41,
-        "buyHKD": 8.31,
+        "sellHKD": 8.391,
+        "buyHKD": 8.291,
+        "url": "https://hk.ttrate.com/zh_hk/"
+      },
+      {
+        "shop": "捷匯找換",
+        "area": "深水埗",
+        "sellHKD": 8.392,
+        "buyHKD": 8.291,
+        "url": "https://hk.ttrate.com/zh_hk/"
+      },
+      {
+        "shop": "玲玲子找換",
+        "area": "旺角",
+        "sellHKD": 8.394,
+        "buyHKD": 8.283,
         "url": "https://hk.ttrate.com/zh_hk/"
       },
       {
         "shop": "牛記找換",
         "area": "上環 (急庇利街)",
-        "sellHKD": 8.412,
-        "buyHKD": 8.31,
+        "sellHKD": 8.394,
+        "buyHKD": 8.291,
         "url": "https://www.nkcl.com.hk/zh/counter/rate"
-      },
-      {
-        "shop": "玲玲子找換",
-        "area": "旺角",
-        "sellHKD": 8.413,
-        "buyHKD": 8.301,
-        "url": "https://hk.ttrate.com/zh_hk/"
       },
       {
         "shop": "生生外幣找換",
         "area": "沙田 (沙田中心)",
-        "sellHKD": 8.415,
-        "buyHKD": 8.301,
+        "sellHKD": 8.396,
+        "buyHKD": 8.283,
         "url": "https://hk.ttrate.com/zh_hk/"
       },
       {
         "shop": "惠捷找換 GME",
         "area": "銅鑼灣 (蘭芳道)",
-        "sellHKD": 8.415,
-        "buyHKD": 8.301,
+        "sellHKD": 8.397,
+        "buyHKD": 8.283,
         "url": "https://hk.ttrate.com/zh_hk/"
       },
       {
         "shop": "多福找換",
         "area": "元朗 (教育路) / 觀塘 / 尖沙咀",
-        "sellHKD": 8.417,
-        "buyHKD": 8.293,
+        "sellHKD": 8.399,
+        "buyHKD": 8.275,
         "url": "https://www.dfexchange.com/"
       },
       {
         "shop": "多福找換 (觀塘)",
         "area": "觀塘 / 九龍灣",
-        "sellHKD": 8.417,
-        "buyHKD": 8.293,
+        "sellHKD": 8.399,
+        "buyHKD": 8.275,
         "url": "https://www.dfexchange.com/"
       },
       {
         "shop": "精明找換",
         "area": "荃灣",
-        "sellHKD": 8.419,
-        "buyHKD": 8.293,
+        "sellHKD": 8.4,
+        "buyHKD": 8.275,
         "url": "https://hk.ttrate.com/zh_hk/"
       },
       {
         "shop": "City Foreign Exchange",
         "area": "元朗",
-        "sellHKD": 8.42,
-        "buyHKD": 8.285,
+        "sellHKD": 8.402,
+        "buyHKD": 8.266,
         "url": "https://yoyorate.com/compare/hk/hkd-to-jpy?district=%E5%85%83%E6%9C%97"
       },
       {
         "shop": "特里找換",
         "area": "葵涌",
-        "sellHKD": 8.423,
-        "buyHKD": 8.285,
+        "sellHKD": 8.404,
+        "buyHKD": 8.266,
         "url": "https://hk.ttrate.com/zh_hk/"
       },
       {
         "shop": "屯門置樂找換",
         "area": "屯門",
-        "sellHKD": 8.429,
-        "buyHKD": 8.276,
+        "sellHKD": 8.41,
+        "buyHKD": 8.258,
         "url": "https://hk.ttrate.com/zh_hk/"
       },
       {
         "shop": "滙豐銀行 (電匯參考)",
         "area": "網上銀行",
-        "sellHKD": 8.448,
-        "buyHKD": 8.268,
+        "sellHKD": 8.429,
+        "buyHKD": 8.25,
         "url": "https://www.hsbc.com.hk/zh-hk/investments/products/foreign-exchange/currency-rate/"
       },
       {
         "shop": "中銀香港 (電匯參考)",
         "area": "網上銀行",
-        "sellHKD": 8.451,
-        "buyHKD": 8.259,
+        "sellHKD": 8.432,
+        "buyHKD": 8.241,
         "url": "https://www.bochk.com/tc/investment/rates/hkdrates.html"
       },
       {
@@ -1901,18 +1898,18 @@
         "url": "https://yoyorate.com/compare/hk/hkd-to-eur"
       },
       {
-        "shop": "極博",
-        "area": "香港",
-        "sellHKD": 8.76,
-        "buyHKD": 8.3,
-        "updated": "",
-        "url": "https://yoyorate.com/compare/hk/hkd-to-eur"
-      },
-      {
         "shop": "Capital",
         "area": "香港",
         "sellHKD": 8.76,
         "buyHKD": 8.69,
+        "updated": "",
+        "url": "https://yoyorate.com/compare/hk/hkd-to-eur"
+      },
+      {
+        "shop": "極博",
+        "area": "香港",
+        "sellHKD": 8.76,
+        "buyHKD": 8.3,
         "updated": "",
         "url": "https://yoyorate.com/compare/hk/hkd-to-eur"
       },
@@ -1927,18 +1924,88 @@
     ],
     "VND": [
       {
+        "shop": "小女孩找換店 (沙田)",
+        "area": "沙田 (好運中心)",
+        "sellHKD": 0.000302,
+        "buyHKD": 0.0003,
+        "url": "https://www.littlegirlexchange.com/"
+      },
+      {
+        "shop": "發達鳥找換店",
+        "area": "深水埗 (福華街)",
+        "sellHKD": 0.000302,
+        "buyHKD": 0.0003,
+        "url": "https://www.richbirdhk.com/26368260322257720729.html"
+      },
+      {
+        "shop": "飛鳥找換店",
+        "area": "油麻地 (現時點)",
+        "sellHKD": 0.000302,
+        "buyHKD": 0.000299,
+        "url": "https://www.crazybirdhk.com/"
+      },
+      {
+        "shop": "2XCHANGE",
+        "area": "尖沙咀",
+        "sellHKD": 0.000302,
+        "buyHKD": 0.000301,
+        "url": "https://hk.ttrate.com/zh_hk/"
+      },
+      {
+        "shop": "Capital 找換",
+        "area": "尖沙咀",
+        "sellHKD": 0.000302,
+        "buyHKD": 0.0003,
+        "url": "https://hk.ttrate.com/zh_hk/"
+      },
+      {
+        "shop": "小女孩找換店 (上環)",
+        "area": "上環 / 中環",
+        "sellHKD": 0.000302,
+        "buyHKD": 0.0003,
+        "url": "https://www.littlegirlexchange.com/"
+      },
+      {
+        "shop": "成記找換",
+        "area": "上環",
+        "sellHKD": 0.000302,
+        "buyHKD": 0.0003,
+        "url": "https://hk.ttrate.com/zh_hk/"
+      },
+      {
+        "shop": "利澳找換",
+        "area": "中環",
+        "sellHKD": 0.000302,
+        "buyHKD": 0.0003,
+        "url": "https://hk.ttrate.com/zh_hk/"
+      },
+      {
+        "shop": "多福找換",
+        "area": "元朗 (教育路) / 觀塘 / 尖沙咀",
+        "sellHKD": 0.000303,
+        "buyHKD": 0.000298,
+        "url": "https://www.dfexchange.com/"
+      },
+      {
         "shop": "激安の両替 DonkiFX",
         "area": "元朗 (嘉城廣場)",
         "sellHKD": 0.000303,
-        "buyHKD": 0.0003,
+        "buyHKD": 0.000299,
         "url": "https://www.donkifx.com/rate"
       },
       {
-        "shop": "小女孩找換店 (沙田)",
-        "area": "沙田 (好運中心)",
+        "shop": "City Foreign Exchange",
+        "area": "元朗",
         "sellHKD": 0.000303,
-        "buyHKD": 0.000301,
-        "url": "https://www.littlegirlexchange.com/"
+        "buyHKD": 0.000298,
+        "url": "https://yoyorate.com/compare/hk/hkd-to-jpy?district=%E5%85%83%E6%9C%97"
+      },
+      {
+        "shop": "屯門置樂找換",
+        "area": "屯門",
+        "sellHKD": 0.000303,
+        "buyHKD": 0.000298,
+        "url": "https://hk.ttrate.com/zh_hk/"
       },
       {
         "shop": "生生外幣找換",
@@ -1948,31 +2015,31 @@
         "url": "https://hk.ttrate.com/zh_hk/"
       },
       {
-        "shop": "發達鳥找換店",
-        "area": "深水埗 (福華街)",
+        "shop": "精明找換",
+        "area": "荃灣",
         "sellHKD": 0.000303,
-        "buyHKD": 0.0003,
-        "url": "https://www.richbirdhk.com/26368260322257720729.html"
+        "buyHKD": 0.000298,
+        "url": "https://hk.ttrate.com/zh_hk/"
+      },
+      {
+        "shop": "特里找換",
+        "area": "葵涌",
+        "sellHKD": 0.000303,
+        "buyHKD": 0.000298,
+        "url": "https://hk.ttrate.com/zh_hk/"
       },
       {
         "shop": "捷匯找換",
         "area": "深水埗",
         "sellHKD": 0.000303,
-        "buyHKD": 0.0003,
+        "buyHKD": 0.000299,
         "url": "https://hk.ttrate.com/zh_hk/"
-      },
-      {
-        "shop": "飛鳥找換店",
-        "area": "油麻地 (現時點)",
-        "sellHKD": 0.000303,
-        "buyHKD": 0.0003,
-        "url": "https://www.crazybirdhk.com/"
       },
       {
         "shop": "匯點通找換",
         "area": "油麻地",
         "sellHKD": 0.000303,
-        "buyHKD": 0.0003,
+        "buyHKD": 0.000299,
         "url": "https://hk.ttrate.com/zh_hk/"
       },
       {
@@ -1983,60 +2050,32 @@
         "url": "https://hk.ttrate.com/zh_hk/"
       },
       {
-        "shop": "2XCHANGE",
-        "area": "尖沙咀",
-        "sellHKD": 0.000303,
-        "buyHKD": 0.000301,
-        "url": "https://hk.ttrate.com/zh_hk/"
-      },
-      {
-        "shop": "Capital 找換",
-        "area": "尖沙咀",
-        "sellHKD": 0.000303,
-        "buyHKD": 0.000301,
-        "url": "https://hk.ttrate.com/zh_hk/"
-      },
-      {
         "shop": "堅成找換",
         "area": "尖沙咀 (重慶大廈)",
         "sellHKD": 0.000303,
-        "buyHKD": 0.0003,
+        "buyHKD": 0.000299,
         "url": "https://www.ksme.hk/"
       },
       {
-        "shop": "小女孩找換店 (上環)",
-        "area": "上環 / 中環",
+        "shop": "多福找換 (觀塘)",
+        "area": "觀塘 / 九龍灣",
         "sellHKD": 0.000303,
-        "buyHKD": 0.000301,
-        "url": "https://www.littlegirlexchange.com/"
+        "buyHKD": 0.000298,
+        "url": "https://www.dfexchange.com/"
       },
       {
         "shop": "牛記找換",
         "area": "上環 (急庇利街)",
         "sellHKD": 0.000303,
-        "buyHKD": 0.0003,
+        "buyHKD": 0.000299,
         "url": "https://www.nkcl.com.hk/zh/counter/rate"
-      },
-      {
-        "shop": "成記找換",
-        "area": "上環",
-        "sellHKD": 0.000303,
-        "buyHKD": 0.0003,
-        "url": "https://hk.ttrate.com/zh_hk/"
       },
       {
         "shop": "百年找換",
         "area": "中環",
         "sellHKD": 0.000303,
-        "buyHKD": 0.0003,
+        "buyHKD": 0.000299,
         "url": "https://bcel1985.blogspot.com/"
-      },
-      {
-        "shop": "利澳找換",
-        "area": "中環",
-        "sellHKD": 0.000303,
-        "buyHKD": 0.000301,
-        "url": "https://hk.ttrate.com/zh_hk/"
       },
       {
         "shop": "惠捷找換 GME",
@@ -2046,59 +2085,17 @@
         "url": "https://hk.ttrate.com/zh_hk/"
       },
       {
-        "shop": "多福找換",
-        "area": "元朗 (教育路) / 觀塘 / 尖沙咀",
-        "sellHKD": 0.000304,
-        "buyHKD": 0.000299,
-        "url": "https://www.dfexchange.com/"
-      },
-      {
-        "shop": "City Foreign Exchange",
-        "area": "元朗",
-        "sellHKD": 0.000304,
-        "buyHKD": 0.000299,
-        "url": "https://yoyorate.com/compare/hk/hkd-to-jpy?district=%E5%85%83%E6%9C%97"
-      },
-      {
-        "shop": "屯門置樂找換",
-        "area": "屯門",
-        "sellHKD": 0.000304,
-        "buyHKD": 0.000298,
-        "url": "https://hk.ttrate.com/zh_hk/"
-      },
-      {
-        "shop": "精明找換",
-        "area": "荃灣",
-        "sellHKD": 0.000304,
-        "buyHKD": 0.000299,
-        "url": "https://hk.ttrate.com/zh_hk/"
-      },
-      {
-        "shop": "特里找換",
-        "area": "葵涌",
-        "sellHKD": 0.000304,
-        "buyHKD": 0.000299,
-        "url": "https://hk.ttrate.com/zh_hk/"
-      },
-      {
-        "shop": "多福找換 (觀塘)",
-        "area": "觀塘 / 九龍灣",
-        "sellHKD": 0.000304,
-        "buyHKD": 0.000299,
-        "url": "https://www.dfexchange.com/"
-      },
-      {
         "shop": "滙豐銀行 (電匯參考)",
         "area": "網上銀行",
-        "sellHKD": 0.000305,
+        "sellHKD": 0.000304,
         "buyHKD": 0.000298,
         "url": "https://www.hsbc.com.hk/zh-hk/investments/products/foreign-exchange/currency-rate/"
       },
       {
         "shop": "中銀香港 (電匯參考)",
         "area": "網上銀行",
-        "sellHKD": 0.000305,
-        "buyHKD": 0.000298,
+        "sellHKD": 0.000304,
+        "buyHKD": 0.000297,
         "url": "https://www.bochk.com/tc/investment/rates/hkdrates.html"
       }
     ],
@@ -2106,176 +2103,176 @@
       {
         "shop": "2XCHANGE",
         "area": "尖沙咀",
-        "sellHKD": 1.887,
-        "buyHKD": 1.877,
+        "sellHKD": 1.883,
+        "buyHKD": 1.874,
         "url": "https://hk.ttrate.com/zh_hk/"
+      },
+      {
+        "shop": "小女孩找換店 (沙田)",
+        "area": "沙田 (好運中心)",
+        "sellHKD": 1.884,
+        "buyHKD": 1.87,
+        "url": "https://www.littlegirlexchange.com/"
       },
       {
         "shop": "Capital 找換",
         "area": "尖沙咀",
-        "sellHKD": 1.887,
-        "buyHKD": 1.875,
+        "sellHKD": 1.884,
+        "buyHKD": 1.872,
         "url": "https://hk.ttrate.com/zh_hk/"
       },
       {
         "shop": "小女孩找換店 (上環)",
         "area": "上環 / 中環",
-        "sellHKD": 1.887,
-        "buyHKD": 1.875,
-        "url": "https://www.littlegirlexchange.com/"
-      },
-      {
-        "shop": "小女孩找換店 (沙田)",
-        "area": "沙田 (好運中心)",
-        "sellHKD": 1.888,
-        "buyHKD": 1.873,
+        "sellHKD": 1.884,
+        "buyHKD": 1.872,
         "url": "https://www.littlegirlexchange.com/"
       },
       {
         "shop": "發達鳥找換店",
         "area": "深水埗 (福華街)",
-        "sellHKD": 1.888,
-        "buyHKD": 1.871,
+        "sellHKD": 1.885,
+        "buyHKD": 1.868,
         "url": "https://www.richbirdhk.com/26368260322257720729.html"
-      },
-      {
-        "shop": "利澳找換",
-        "area": "中環",
-        "sellHKD": 1.888,
-        "buyHKD": 1.873,
-        "url": "https://hk.ttrate.com/zh_hk/"
-      },
-      {
-        "shop": "飛鳥找換店",
-        "area": "油麻地 (現時點)",
-        "sellHKD": 1.889,
-        "buyHKD": 1.869,
-        "url": "https://www.crazybirdhk.com/"
-      },
-      {
-        "shop": "堅成找換",
-        "area": "尖沙咀 (重慶大廈)",
-        "sellHKD": 1.889,
-        "buyHKD": 1.869,
-        "url": "https://www.ksme.hk/"
       },
       {
         "shop": "成記找換",
         "area": "上環",
-        "sellHKD": 1.889,
-        "buyHKD": 1.871,
+        "sellHKD": 1.885,
+        "buyHKD": 1.868,
         "url": "https://hk.ttrate.com/zh_hk/"
       },
       {
-        "shop": "百年找換",
+        "shop": "利澳找換",
         "area": "中環",
-        "sellHKD": 1.889,
-        "buyHKD": 1.869,
-        "url": "https://bcel1985.blogspot.com/"
+        "sellHKD": 1.885,
+        "buyHKD": 1.87,
+        "url": "https://hk.ttrate.com/zh_hk/"
       },
       {
         "shop": "激安の両替 DonkiFX",
         "area": "元朗 (嘉城廣場)",
-        "sellHKD": 1.89,
-        "buyHKD": 1.867,
+        "sellHKD": 1.886,
+        "buyHKD": 1.864,
         "url": "https://www.donkifx.com/rate"
       },
       {
-        "shop": "捷匯找換",
-        "area": "深水埗",
-        "sellHKD": 1.89,
-        "buyHKD": 1.867,
-        "url": "https://hk.ttrate.com/zh_hk/"
+        "shop": "飛鳥找換店",
+        "area": "油麻地 (現時點)",
+        "sellHKD": 1.886,
+        "buyHKD": 1.866,
+        "url": "https://www.crazybirdhk.com/"
       },
       {
         "shop": "匯點通找換",
         "area": "油麻地",
-        "sellHKD": 1.89,
-        "buyHKD": 1.867,
+        "sellHKD": 1.886,
+        "buyHKD": 1.864,
         "url": "https://hk.ttrate.com/zh_hk/"
       },
       {
-        "shop": "牛記找換",
-        "area": "上環 (急庇利街)",
-        "sellHKD": 1.89,
-        "buyHKD": 1.867,
-        "url": "https://www.nkcl.com.hk/zh/counter/rate"
+        "shop": "堅成找換",
+        "area": "尖沙咀 (重慶大廈)",
+        "sellHKD": 1.886,
+        "buyHKD": 1.866,
+        "url": "https://www.ksme.hk/"
       },
       {
-        "shop": "生生外幣找換",
-        "area": "沙田 (沙田中心)",
-        "sellHKD": 1.891,
+        "shop": "百年找換",
+        "area": "中環",
+        "sellHKD": 1.886,
         "buyHKD": 1.866,
+        "url": "https://bcel1985.blogspot.com/"
+      },
+      {
+        "shop": "捷匯找換",
+        "area": "深水埗",
+        "sellHKD": 1.887,
+        "buyHKD": 1.864,
         "url": "https://hk.ttrate.com/zh_hk/"
       },
       {
         "shop": "玲玲子找換",
         "area": "旺角",
-        "sellHKD": 1.891,
-        "buyHKD": 1.866,
+        "sellHKD": 1.887,
+        "buyHKD": 1.862,
         "url": "https://hk.ttrate.com/zh_hk/"
       },
       {
-        "shop": "惠捷找換 GME",
-        "area": "銅鑼灣 (蘭芳道)",
-        "sellHKD": 1.891,
-        "buyHKD": 1.866,
-        "url": "https://hk.ttrate.com/zh_hk/"
+        "shop": "牛記找換",
+        "area": "上環 (急庇利街)",
+        "sellHKD": 1.887,
+        "buyHKD": 1.864,
+        "url": "https://www.nkcl.com.hk/zh/counter/rate"
       },
       {
         "shop": "多福找換",
         "area": "元朗 (教育路) / 觀塘 / 尖沙咀",
-        "sellHKD": 1.892,
-        "buyHKD": 1.864,
+        "sellHKD": 1.888,
+        "buyHKD": 1.86,
         "url": "https://www.dfexchange.com/"
       },
       {
-        "shop": "City Foreign Exchange",
-        "area": "元朗",
-        "sellHKD": 1.892,
+        "shop": "生生外幣找換",
+        "area": "沙田 (沙田中心)",
+        "sellHKD": 1.888,
         "buyHKD": 1.862,
-        "url": "https://yoyorate.com/compare/hk/hkd-to-jpy?district=%E5%85%83%E6%9C%97"
-      },
-      {
-        "shop": "精明找換",
-        "area": "荃灣",
-        "sellHKD": 1.892,
-        "buyHKD": 1.864,
         "url": "https://hk.ttrate.com/zh_hk/"
       },
       {
         "shop": "多福找換 (觀塘)",
         "area": "觀塘 / 九龍灣",
-        "sellHKD": 1.892,
-        "buyHKD": 1.864,
+        "sellHKD": 1.888,
+        "buyHKD": 1.86,
         "url": "https://www.dfexchange.com/"
+      },
+      {
+        "shop": "惠捷找換 GME",
+        "area": "銅鑼灣 (蘭芳道)",
+        "sellHKD": 1.888,
+        "buyHKD": 1.862,
+        "url": "https://hk.ttrate.com/zh_hk/"
+      },
+      {
+        "shop": "City Foreign Exchange",
+        "area": "元朗",
+        "sellHKD": 1.889,
+        "buyHKD": 1.858,
+        "url": "https://yoyorate.com/compare/hk/hkd-to-jpy?district=%E5%85%83%E6%9C%97"
+      },
+      {
+        "shop": "精明找換",
+        "area": "荃灣",
+        "sellHKD": 1.889,
+        "buyHKD": 1.86,
+        "url": "https://hk.ttrate.com/zh_hk/"
       },
       {
         "shop": "特里找換",
         "area": "葵涌",
-        "sellHKD": 1.893,
-        "buyHKD": 1.862,
+        "sellHKD": 1.89,
+        "buyHKD": 1.858,
         "url": "https://hk.ttrate.com/zh_hk/"
       },
       {
         "shop": "屯門置樂找換",
         "area": "屯門",
-        "sellHKD": 1.894,
-        "buyHKD": 1.86,
+        "sellHKD": 1.891,
+        "buyHKD": 1.857,
         "url": "https://hk.ttrate.com/zh_hk/"
       },
       {
         "shop": "滙豐銀行 (電匯參考)",
         "area": "網上銀行",
-        "sellHKD": 1.899,
-        "buyHKD": 1.858,
+        "sellHKD": 1.895,
+        "buyHKD": 1.855,
         "url": "https://www.hsbc.com.hk/zh-hk/investments/products/foreign-exchange/currency-rate/"
       },
       {
         "shop": "中銀香港 (電匯參考)",
         "area": "網上銀行",
-        "sellHKD": 1.899,
-        "buyHKD": 1.856,
+        "sellHKD": 1.896,
+        "buyHKD": 1.853,
         "url": "https://www.bochk.com/tc/investment/rates/hkdrates.html"
       }
     ]
@@ -2286,39 +2283,7 @@
       "currency": "CNY",
       "months": 3,
       "rate": 1.5,
-      "minAmount": "RMB 500000",
-      "tag": "最新參考"
-    },
-    {
-      "bank": "富融銀行",
-      "currency": "CNY",
-      "months": 3,
-      "rate": 1.5,
-      "minAmount": "沒有",
-      "tag": "最新參考"
-    },
-    {
-      "bank": "交通銀行",
-      "currency": "CNY",
-      "months": 3,
-      "rate": 1.35,
-      "minAmount": "RMB 10000",
-      "tag": "最新參考"
-    },
-    {
-      "bank": "南洋商業銀行",
-      "currency": "CNY",
-      "months": 3,
-      "rate": 1.3,
-      "minAmount": "RMB 100000",
-      "tag": "最新參考"
-    },
-    {
-      "bank": "上海商業銀行",
-      "currency": "CNY",
-      "months": 3,
-      "rate": 1.25,
-      "minAmount": "RMB 100000",
+      "minAmount": "RMB 500,000",
       "tag": "最新參考"
     },
     {
@@ -2326,23 +2291,15 @@
       "currency": "CNY",
       "months": 3,
       "rate": 1.2,
-      "minAmount": "RMB 10000",
-      "tag": "最新參考"
-    },
-    {
-      "bank": "天星/EleBank",
-      "currency": "CNY",
-      "months": 3,
-      "rate": 1.2,
-      "minAmount": "沒有",
+      "minAmount": "RMB 10,000",
       "tag": "最新參考"
     },
     {
       "bank": "工銀亞洲",
       "currency": "CNY",
       "months": 3,
-      "rate": 1.15,
-      "minAmount": "RMB 50000",
+      "rate": 1.2,
+      "minAmount": "RMB 500,000",
       "tag": "最新參考"
     },
     {
@@ -2350,23 +2307,7 @@
       "currency": "CNY",
       "months": 3,
       "rate": 1.1,
-      "minAmount": "RMB 10000",
-      "tag": "最新參考"
-    },
-    {
-      "bank": "恒生銀行",
-      "currency": "CNY",
-      "months": 3,
-      "rate": 1.1,
-      "minAmount": "RMB 10000",
-      "tag": "最新參考"
-    },
-    {
-      "bank": "大眾銀行",
-      "currency": "CNY",
-      "months": 3,
-      "rate": 1.1,
-      "minAmount": "沒有",
+      "minAmount": "RMB 10,000",
       "tag": "最新參考"
     },
     {
@@ -2374,87 +2315,7 @@
       "currency": "CNY",
       "months": 3,
       "rate": 1,
-      "minAmount": "RMB 10000",
-      "tag": "最新參考"
-    },
-    {
-      "bank": "星展銀行",
-      "currency": "CNY",
-      "months": 3,
-      "rate": 0.9,
-      "minAmount": "RMB 40000",
-      "tag": "最新參考"
-    },
-    {
-      "bank": "招商永隆",
-      "currency": "CNY",
-      "months": 3,
-      "rate": 0.85,
-      "minAmount": "RMB 10000",
-      "tag": "最新參考"
-    },
-    {
-      "bank": "創興銀行",
-      "currency": "CNY",
-      "months": 3,
-      "rate": 0.35,
-      "minAmount": "RMB 5000",
-      "tag": "最新參考"
-    },
-    {
-      "bank": "ZA Bank",
-      "currency": "CNY",
-      "months": 3,
-      "rate": 0.31,
-      "minAmount": "RMB 1",
-      "tag": "最新參考"
-    },
-    {
-      "bank": "富邦銀行",
-      "currency": "CNY",
-      "months": 6,
-      "rate": 1.5,
-      "minAmount": "RMB 500000",
-      "tag": "最新參考"
-    },
-    {
-      "bank": "富融銀行",
-      "currency": "CNY",
-      "months": 6,
-      "rate": 1.5,
-      "minAmount": "沒有",
-      "tag": "最新參考"
-    },
-    {
-      "bank": "交通銀行",
-      "currency": "CNY",
-      "months": 6,
-      "rate": 1.35,
-      "minAmount": "RMB 10000",
-      "tag": "最新參考"
-    },
-    {
-      "bank": "南洋商業銀行",
-      "currency": "CNY",
-      "months": 6,
-      "rate": 1.35,
-      "minAmount": "RMB 100000",
-      "tag": "最新參考"
-    },
-    {
-      "bank": "上海商業銀行",
-      "currency": "CNY",
-      "months": 6,
-      "rate": 1.3,
-      "minAmount": "RMB 100000",
-      "tag": "最新參考"
-    },
-    {
-      "bank": "天星/EleBank",
-      "currency": "CNY",
-      "months": 6,
-      "rate": 1.3,
-      "minAmount": "沒有",
+      "minAmount": "RMB 10,000",
       "tag": "最新參考"
     },
     {
@@ -2462,7 +2323,7 @@
       "currency": "CNY",
       "months": 6,
       "rate": 1.25,
-      "minAmount": "RMB 10000",
+      "minAmount": "RMB 10,000",
       "tag": "最新參考"
     },
     {
@@ -2470,7 +2331,7 @@
       "currency": "CNY",
       "months": 6,
       "rate": 1.25,
-      "minAmount": "RMB 50000",
+      "minAmount": "RMB 500,000",
       "tag": "最新參考"
     },
     {
@@ -2478,7 +2339,7 @@
       "currency": "CNY",
       "months": 6,
       "rate": 1.1,
-      "minAmount": "RMB 10000",
+      "minAmount": "RMB 10,000",
       "tag": "最新參考"
     },
     {
@@ -2486,95 +2347,7 @@
       "currency": "CNY",
       "months": 6,
       "rate": 1.1,
-      "minAmount": "RMB 10000",
-      "tag": "最新參考"
-    },
-    {
-      "bank": "恒生銀行",
-      "currency": "CNY",
-      "months": 6,
-      "rate": 1.1,
-      "minAmount": "RMB 10000",
-      "tag": "最新參考"
-    },
-    {
-      "bank": "大眾銀行",
-      "currency": "CNY",
-      "months": 6,
-      "rate": 1.1,
-      "minAmount": "沒有",
-      "tag": "最新參考"
-    },
-    {
-      "bank": "招商永隆",
-      "currency": "CNY",
-      "months": 6,
-      "rate": 0.9,
-      "minAmount": "RMB 10000",
-      "tag": "最新參考"
-    },
-    {
-      "bank": "星展銀行",
-      "currency": "CNY",
-      "months": 6,
-      "rate": 0.9,
-      "minAmount": "RMB 40000",
-      "tag": "最新參考"
-    },
-    {
-      "bank": "ZA Bank",
-      "currency": "CNY",
-      "months": 6,
-      "rate": 0.41,
-      "minAmount": "RMB 1",
-      "tag": "最新參考"
-    },
-    {
-      "bank": "創興銀行",
-      "currency": "CNY",
-      "months": 6,
-      "rate": 0.35,
-      "minAmount": "RMB 5000",
-      "tag": "最新參考"
-    },
-    {
-      "bank": "富邦銀行",
-      "currency": "CNY",
-      "months": 12,
-      "rate": 1.5,
-      "minAmount": "RMB 500000",
-      "tag": "最新參考"
-    },
-    {
-      "bank": "南洋商業銀行",
-      "currency": "CNY",
-      "months": 12,
-      "rate": 1.5,
-      "minAmount": "RMB 100000",
-      "tag": "最新參考"
-    },
-    {
-      "bank": "富融銀行",
-      "currency": "CNY",
-      "months": 12,
-      "rate": 1.5,
-      "minAmount": "沒有",
-      "tag": "最新參考"
-    },
-    {
-      "bank": "交通銀行",
-      "currency": "CNY",
-      "months": 12,
-      "rate": 1.35,
-      "minAmount": "RMB 10000",
-      "tag": "最新參考"
-    },
-    {
-      "bank": "天星/EleBank",
-      "currency": "CNY",
-      "months": 12,
-      "rate": 1.35,
-      "minAmount": "沒有",
+      "minAmount": "RMB 10,000",
       "tag": "最新參考"
     },
     {
@@ -2582,7 +2355,7 @@
       "currency": "CNY",
       "months": 12,
       "rate": 1.3,
-      "minAmount": "RMB 10000",
+      "minAmount": "RMB 10,000",
       "tag": "最新參考"
     },
     {
@@ -2590,15 +2363,7 @@
       "currency": "CNY",
       "months": 12,
       "rate": 1.3,
-      "minAmount": "RMB 50000",
-      "tag": "最新參考"
-    },
-    {
-      "bank": "上海商業銀行",
-      "currency": "CNY",
-      "months": 12,
-      "rate": 1.3,
-      "minAmount": "RMB 100000",
+      "minAmount": "RMB 500,000",
       "tag": "最新參考"
     },
     {
@@ -2606,7 +2371,7 @@
       "currency": "CNY",
       "months": 12,
       "rate": 1.2,
-      "minAmount": "RMB 10000",
+      "minAmount": "RMB 10,000",
       "tag": "最新參考"
     },
     {
@@ -2614,55 +2379,15 @@
       "currency": "CNY",
       "months": 12,
       "rate": 1.1,
-      "minAmount": "RMB 10000",
-      "tag": "最新參考"
-    },
-    {
-      "bank": "恒生銀行",
-      "currency": "CNY",
-      "months": 12,
-      "rate": 1.1,
-      "minAmount": "RMB 10000",
+      "minAmount": "RMB 10,000",
       "tag": "最新參考"
     },
     {
       "bank": "大眾銀行",
-      "currency": "CNY",
-      "months": 12,
-      "rate": 1.1,
-      "minAmount": "沒有",
-      "tag": "最新參考"
-    },
-    {
-      "bank": "星展銀行",
-      "currency": "CNY",
-      "months": 12,
-      "rate": 0.95,
-      "minAmount": "RMB 40000",
-      "tag": "最新參考"
-    },
-    {
-      "bank": "招商永隆",
-      "currency": "CNY",
-      "months": 12,
-      "rate": 0.9,
-      "minAmount": "RMB 10000",
-      "tag": "最新參考"
-    },
-    {
-      "bank": "ZA Bank",
-      "currency": "CNY",
-      "months": 12,
-      "rate": 0.51,
-      "minAmount": "RMB 1",
-      "tag": "最新參考"
-    },
-    {
-      "bank": "創興銀行",
-      "currency": "CNY",
-      "months": 12,
-      "rate": 0.35,
-      "minAmount": "RMB 5000",
+      "currency": "HKD",
+      "months": 3,
+      "rate": 3.45,
+      "minAmount": "HKD 500,000",
       "tag": "最新參考"
     },
     {
@@ -2706,19 +2431,19 @@
       "tag": "最新參考"
     },
     {
+      "bank": "WeLab Bank",
+      "currency": "HKD",
+      "months": 3,
+      "rate": 3.15,
+      "minAmount": "HKD 10",
+      "tag": "最新參考"
+    },
+    {
       "bank": "南洋商業銀行",
       "currency": "HKD",
       "months": 3,
       "rate": 3.1,
       "minAmount": "HKD 100,000",
-      "tag": "最新參考"
-    },
-    {
-      "bank": "大眾銀行",
-      "currency": "HKD",
-      "months": 3,
-      "rate": 3.1,
-      "minAmount": "HKD 500,000",
       "tag": "最新參考"
     },
     {
@@ -2789,8 +2514,16 @@
       "bank": "招商永隆",
       "currency": "HKD",
       "months": 3,
-      "rate": 1.9,
-      "minAmount": "HKD 10,000",
+      "rate": 1.95,
+      "minAmount": "HKD 500,000",
+      "tag": "最新參考"
+    },
+    {
+      "bank": "交通銀行",
+      "currency": "HKD",
+      "months": 3,
+      "rate": 0.12,
+      "minAmount": "HKD 500,000",
       "tag": "最新參考"
     },
     {
@@ -2799,6 +2532,14 @@
       "months": 6,
       "rate": 3.5,
       "minAmount": "HKD 1,000,000",
+      "tag": "最新參考"
+    },
+    {
+      "bank": "大眾銀行",
+      "currency": "HKD",
+      "months": 6,
+      "rate": 3.45,
+      "minAmount": "HKD 500,000",
       "tag": "最新參考"
     },
     {
@@ -2818,6 +2559,14 @@
       "tag": "最新參考"
     },
     {
+      "bank": "WeLab Bank",
+      "currency": "HKD",
+      "months": 6,
+      "rate": 3.25,
+      "minAmount": "HKD 10",
+      "tag": "最新參考"
+    },
+    {
       "bank": "信銀國際",
       "currency": "HKD",
       "months": 6,
@@ -2831,14 +2580,6 @@
       "months": 6,
       "rate": 3.2,
       "minAmount": "HKD 100,000",
-      "tag": "最新參考"
-    },
-    {
-      "bank": "大眾銀行",
-      "currency": "HKD",
-      "months": 6,
-      "rate": 3.2,
-      "minAmount": "HKD 500,000",
       "tag": "最新參考"
     },
     {
@@ -2917,8 +2658,16 @@
       "bank": "招商永隆",
       "currency": "HKD",
       "months": 6,
-      "rate": 1.95,
-      "minAmount": "HKD 10,000",
+      "rate": 2,
+      "minAmount": "HKD 500,000",
+      "tag": "最新參考"
+    },
+    {
+      "bank": "交通銀行",
+      "currency": "HKD",
+      "months": 6,
+      "rate": 0.12,
+      "minAmount": "HKD 500,000",
       "tag": "最新參考"
     },
     {
@@ -2941,7 +2690,7 @@
       "bank": "大眾銀行",
       "currency": "HKD",
       "months": 12,
-      "rate": 3.45,
+      "rate": 3.4,
       "minAmount": "HKD 500,000",
       "tag": "最新參考"
     },
@@ -2967,6 +2716,14 @@
       "months": 12,
       "rate": 3.3,
       "minAmount": "HKD 100,000",
+      "tag": "最新參考"
+    },
+    {
+      "bank": "WeLab Bank",
+      "currency": "HKD",
+      "months": 12,
+      "rate": 3.3,
+      "minAmount": "HKD 10",
       "tag": "最新參考"
     },
     {
@@ -3021,8 +2778,16 @@
       "bank": "招商永隆",
       "currency": "HKD",
       "months": 12,
-      "rate": 1.95,
-      "minAmount": "HKD 10,000",
+      "rate": 2,
+      "minAmount": "HKD 500,000",
+      "tag": "最新參考"
+    },
+    {
+      "bank": "交通銀行",
+      "currency": "HKD",
+      "months": 12,
+      "rate": 0.15,
+      "minAmount": "HKD 500,000",
       "tag": "最新參考"
     },
     {
@@ -3038,7 +2803,7 @@
       "currency": "USD",
       "months": 3,
       "rate": 4.25,
-      "minAmount": "詳見銀行條款",
+      "minAmount": "無最低存款額",
       "tag": "最新參考"
     },
     {
@@ -3102,7 +2867,7 @@
       "currency": "USD",
       "months": 3,
       "rate": 3.8,
-      "minAmount": "詳見銀行條款",
+      "minAmount": "無最低存款額",
       "tag": "最新參考"
     },
     {
@@ -3110,7 +2875,7 @@
       "currency": "USD",
       "months": 3,
       "rate": 3.6,
-      "minAmount": "詳見銀行條款",
+      "minAmount": "無最低存款額",
       "tag": "最新參考"
     },
     {
@@ -3119,6 +2884,14 @@
       "months": 3,
       "rate": 3.3,
       "minAmount": "USD 2,000",
+      "tag": "最新參考"
+    },
+    {
+      "bank": "中銀香港",
+      "currency": "USD",
+      "months": 3,
+      "rate": 3.3,
+      "minAmount": "USD 1,000",
       "tag": "最新參考"
     },
     {
@@ -3133,8 +2906,8 @@
       "bank": "招商永隆",
       "currency": "USD",
       "months": 3,
-      "rate": 3.1,
-      "minAmount": "USD 1,000",
+      "rate": 3.15,
+      "minAmount": "USD 50,000",
       "tag": "最新參考"
     },
     {
@@ -3154,14 +2927,6 @@
       "tag": "最新參考"
     },
     {
-      "bank": "渣打銀行",
-      "currency": "USD",
-      "months": 6,
-      "rate": 4.4,
-      "minAmount": "USD 2,000",
-      "tag": "最新參考"
-    },
-    {
       "bank": "富邦銀行",
       "currency": "USD",
       "months": 6,
@@ -3174,7 +2939,7 @@
       "currency": "USD",
       "months": 6,
       "rate": 4.3,
-      "minAmount": "詳見銀行條款",
+      "minAmount": "無最低存款額",
       "tag": "最新參考"
     },
     {
@@ -3190,7 +2955,7 @@
       "currency": "USD",
       "months": 6,
       "rate": 4.1,
-      "minAmount": "詳見銀行條款",
+      "minAmount": "無最低存款額",
       "tag": "最新參考"
     },
     {
@@ -3246,7 +3011,15 @@
       "currency": "USD",
       "months": 6,
       "rate": 3.6,
-      "minAmount": "詳見銀行條款",
+      "minAmount": "無最低存款額",
+      "tag": "最新參考"
+    },
+    {
+      "bank": "渣打銀行",
+      "currency": "USD",
+      "months": 6,
+      "rate": 3.4,
+      "minAmount": "USD 2,000",
       "tag": "最新參考"
     },
     {
@@ -3258,11 +3031,19 @@
       "tag": "最新參考"
     },
     {
+      "bank": "中銀香港",
+      "currency": "USD",
+      "months": 6,
+      "rate": 3.3,
+      "minAmount": "USD 1,000",
+      "tag": "最新參考"
+    },
+    {
       "bank": "招商永隆",
       "currency": "USD",
       "months": 6,
-      "rate": 3.05,
-      "minAmount": "USD 1,000",
+      "rate": 3.1,
+      "minAmount": "USD 50,000",
       "tag": "最新參考"
     },
     {
@@ -3282,19 +3063,11 @@
       "tag": "最新參考"
     },
     {
-      "bank": "渣打銀行",
-      "currency": "USD",
-      "months": 12,
-      "rate": 4.4,
-      "minAmount": "USD 2,000",
-      "tag": "最新參考"
-    },
-    {
       "bank": "大眾銀行",
       "currency": "USD",
       "months": 12,
       "rate": 4.35,
-      "minAmount": "詳見銀行條款",
+      "minAmount": "無最低存款額",
       "tag": "最新參考"
     },
     {
@@ -3318,7 +3091,7 @@
       "currency": "USD",
       "months": 12,
       "rate": 4.3,
-      "minAmount": "詳見銀行條款",
+      "minAmount": "無最低存款額",
       "tag": "最新參考"
     },
     {
@@ -3326,7 +3099,7 @@
       "currency": "USD",
       "months": 12,
       "rate": 4.15,
-      "minAmount": "USD 13,000",
+      "minAmount": "USD 100,000",
       "tag": "最新參考"
     },
     {
@@ -3374,7 +3147,15 @@
       "currency": "USD",
       "months": 12,
       "rate": 3.6,
-      "minAmount": "詳見銀行條款",
+      "minAmount": "無最低存款額",
+      "tag": "最新參考"
+    },
+    {
+      "bank": "渣打銀行",
+      "currency": "USD",
+      "months": 12,
+      "rate": 3.4,
+      "minAmount": "USD 2,000",
       "tag": "最新參考"
     },
     {
@@ -3389,8 +3170,8 @@
       "bank": "招商永隆",
       "currency": "USD",
       "months": 12,
-      "rate": 2.8,
-      "minAmount": "USD 1,000",
+      "rate": 2.85,
+      "minAmount": "USD 50,000",
       "tag": "最新參考"
     },
     {
@@ -3400,33 +3181,41 @@
       "rate": 0.25,
       "minAmount": "USD 1,000",
       "tag": "最新參考"
+    },
+    {
+      "bank": "ZA Bank",
+      "currency": "USD",
+      "months": 12,
+      "rate": 0.2,
+      "minAmount": "USD 1",
+      "tag": "最新參考"
     }
   ],
   "goldPrices": [
     {
       "brand": "周大福",
-      "jewelrySell": 41398,
-      "jewelryBuy": 32864,
-      "barSell": 39121,
-      "barBuy": 33850,
+      "jewelrySell": 41622,
+      "jewelryBuy": 33013,
+      "barSell": 39339,
+      "barBuy": 33903,
       "unit": "港幣 / 司馬兩 (37.429克)",
       "url": "https://www.chowtaifook.com/zh-hk/eshop/realtime-gold-price.html"
     },
     {
       "brand": "周生生",
-      "jewelrySell": 41322,
-      "jewelryBuy": 32862,
-      "barSell": 39049,
-      "barBuy": 33828,
+      "jewelrySell": 41547,
+      "jewelryBuy": 33012,
+      "barSell": 39268,
+      "barBuy": 33902,
       "unit": "港幣 / 司馬兩 (37.429克)",
       "url": "https://www.chowsangsang.com/tc/gold-price/"
     },
     {
       "brand": "謝瑞麟",
-      "jewelrySell": 41310,
-      "jewelryBuy": 32850,
-      "barSell": 39038,
-      "barBuy": 33836,
+      "jewelrySell": 41530,
+      "jewelryBuy": 33000,
+      "barSell": 39244,
+      "barBuy": 33990,
       "unit": "港幣 / 司馬兩 (37.429克)",
       "url": "https://hkgoldking.com/"
     }
